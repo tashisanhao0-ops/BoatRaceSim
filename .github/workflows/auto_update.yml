@@ -18,7 +18,14 @@
 #   docs/OPERATIONS.md §4）。ポーリング同士の重なりは
 #   tools/poll_beforeinfo.sh の引き継ぎ待ちが防ぐ。
 #   （旧：15分おきの beforeinfo 定期実行はポーリングと二重になるため廃止）
-# - results: 毎日 22:00 JST に当日の結果照合を行う
+# - results: 毎日 22:00 JST に当日の結果照合を行い、学習の自動追記
+#   （tools/record_learning.js）と較正レポート（tools/calibrate.py）も回す。
+#   学習ファイル data/boat_learning.json と較正レポート
+#   data/calibration_report.json も commit_race_data.sh がコミットする。
+#   較正レビューは丸亀300レース・全場1,000レースのどちらか早い方に到達した
+#   ときに行い、その後は週次。係数は自動では変えない（人間が決める）。
+#   なお日中の結果はポーリング（beforeinfo モード）が締切+3〜30分の窓で
+#   拾うため、22:00 ジョブは取りこぼしの回収も兼ねる。
 #
 # 手動実行（Actions到達性の確認も兼ねる）:
 #   GitHub リポジトリ → Actions →「BoatRaceSim データ自動取得」
@@ -204,6 +211,23 @@ jobs:
           # 診断ファイルは後続のコミットステップ（if: always()）が必ず
           # コミットするため、失敗しても診断は残る。
           python3 update_race_data.py $ARGS
+
+      - name: 学習の自動追記と較正レポート
+        if: always() && steps.mode.outputs.mode == 'results'
+        run: |
+          # 22:00 の results ジョブの後に、その日の全レース分を学習に追記する。
+          # recorder は index.html のシムエンジンをそのまま使い、買い目を再計算して
+          # 実際の 3連単と照合する（data_source="auto"）。重複は (date, jcd, rno) で排除。
+          # 較正レポートは毎晩出し、丸亀300レース・全場1,000レース到達時のレビュー
+          # （その後は週次）の判断材料にする。係数は自動では変えない。
+          # 取得ステップが失敗しても、ポーリングが日中に拾った結果分は記録できる
+          # ため、if: always() で回す。
+          ARGS=""
+          if [ -n "${{ inputs.date }}" ]; then
+            ARGS="--date ${{ inputs.date }}"
+          fi
+          node tools/record_learning.js $ARGS
+          python3 tools/calibrate.py
 
       - name: ポーリング（直前情報・2分おき）
         if: steps.mode.outputs.mode == 'poll'
