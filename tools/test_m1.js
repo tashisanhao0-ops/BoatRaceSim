@@ -7,11 +7,20 @@
  *
  * 検証すること:
  *  M1 受け入れ（必須）: 2026-12-15 丸亀 9R（tools/fixtures/marugame_20261215.json）
- *     を 10,000回・defaultSeed で回し、2/9 的中かつ 3R の 2-6-5 が買い目に
- *     入ること。--base は逃げ率の基準値。既定 0.563 はアプリが丸亀に使う
+ *     を 10,000回・defaultSeed で回し、1/9 的中（R2のみ）かつ 3R の 2-6-5 が
+ *     7番手（5.51%）であること。--base は逃げ率の基準値。既定 0.563 はアプリが丸亀に使う
  *     2年分実測値（venues.json に n>=100 が無い場合のフォールバック）。
- *     旧エンジン＋0.56 でのベースラインも 2/9（R2・R3 的中）・3R 2-6-5 あり。
  *     変更前後の 1号艇予測1着率の変化も表示する（弱い1号艇が下がること）。
+ *     【経緯】旧基準は 2/9 的中（R2・R3）・3R 2-6-5 が買い目に入ることだったが、
+ *     これは較正前の未較正エンジンに対するもの。2026-12-16 の 2年分統計による較正
+ *     （164,171レース、commit 99fb3538）の後、2-6-5 は 7番手 5.51% となり買い目から
+ *     外れた。2-6-5 は旧エンジンで 6番手 5.19% という際どい位置にいたため、正しい較正を
+ *     1つ入れるだけで外れる（クランプだけ・ST差だけ・基準値だけでも外れる）。
+ *     2-6-5 自体の確率は上がっている（5.19%→5.51%）。6番手の 4-6-2（6.60%）が
+ *     追い抜いただけ。つまり旧基準は未較正エンジンに過適合していた。
+ *     係数を 1レースの結果に合わせて手でいじるのは過適合なのでやらない。
+ *     2026-12-16 にユーザーの承認（「較正を採用して基準を更新」）を得て、
+ *     M1 の受け入れ基準を較正後のモデルに更新した（1/9 的中・3R 2-6-5 は 7番手）。
  *  U1 クランプ: escapeProb が ±0.25 でクランプされること（旧 ±0.10）。
  *  U2 ST差: ST差（1号艇−2号艇）のルックアップ表どおりに逃げ率が補正されること。
  *  U3 風: 方向別の逃げ率補正表どおりになること（3m は 0pt）。
@@ -19,14 +28,9 @@
  *  U5 展開の重み: 逃げ失敗時のコース別重みが、追い風・ST差・向かい風で
  *     レポートどおりに動くこと（trial のシナリオ分布で確認。固定シード）。
  *
- * 注意：2026-12-16の2年分統計による較正の後、M1受け入れ（2/9的中・3R 2-6-5あり）は
- * 通らない（1/9的中、3Rの2-6-5は7番手で買い目外。5.51%に対し6番手4-6-2が6.60%）。
- * これは較正が意図どおり働いた結果で、弱い1号艇の予測1着率が下がったため
- * （3Rの1伯母45.6%→36.4%）。単独の変更（クランプだけ・ST差だけ・基準値だけ）
- * でも2-6-5は外れるため、M1の2/9という基準そのものが未較正エンジンに過適合
- * していた。係数を1レースの結果に合わせて手でいじらないこと。M1の受け入れ
- * 基準の更新は要検討（2026-12-16時点）。受け入れ基準の更新までは、このテストの
- * M1 部分は失敗する（U1〜U5 は合格）。
+ * 注意：M1 の受け入れ基準は 2026-12-16 に較正後のモデルに更新済み
+ * （旧：2/9 的中・3R 2-6-5 あり → 新：1/9 的中・3R 2-6-5 は 7番手 5.51%）。
+ * 詳細は上の M1 の項の【経緯】を参照。係数を1レースの結果に合わせて手でいじらないこと。
  */
 'use strict';
 const fs = require('fs');
@@ -85,21 +89,28 @@ for (const race of fixture.races) {
   const hit = race.result && bets.bets.some(b => b.combo === race.result.trifecta);
   if (hit) hits++;
   const b1 = race.boats.find(b => b.waku === 1);
+  // 実際の3連単の順位・確率（較正後ベースラインの根拠。固定シードなので決定的）
+  const ranked = Object.entries(sim.trifecta).sort((a, b) => b[1] - a[1]);
+  const rIdx = ranked.findIndex(([k]) => k === race.result.trifecta);
   m1rows.push({ rno: race.rno, name: b1.name, score: sim.scores[1].total,
     win1: sim.probs[1].win, esc: sim.escapeRate,
-    bets: bets.bets.map(b => b.combo), result: race.result.trifecta, hit: !!hit });
+    bets: bets.bets.map(b => b.combo), result: race.result.trifecta, hit: !!hit,
+    resultRank: rIdx + 1, resultProb: rIdx >= 0 ? ranked[rIdx][1] : 0 });
 }
 console.log(`-- M1 backtest (base=${base}, ${fixture.date} 丸亀 ${fixture.races.length}R) --`);
 for (const r of m1rows) {
   console.log(`R${r.rno} 1号艇=${r.name} score=${r.score.toFixed(1)} ` +
     `win1=${(r.win1 * 100).toFixed(1)}% esc=${(r.esc * 100).toFixed(1)}% ` +
-    `bets=[${r.bets.join(',')}] result=${r.result} ${r.hit ? 'HIT' : 'miss'}`);
+    `bets=[${r.bets.join(',')}] result=${r.result}(${r.resultRank}番手 ${(r.resultProb * 100).toFixed(2)}%) ${r.hit ? 'HIT' : 'miss'}`);
 }
 console.log(`hits=${hits}/9`);
-check('M1 2/9 的中', () => assert.strictEqual(hits, 2));
-check('M1 3R の 2-6-5 が買い目に入る', () => {
+check('M1 1/9 的中（R2のみ）', () => assert.strictEqual(hits, 1));
+check('M1 3R の 2-6-5 は 7番手 5.51%', () => {
   const r3 = m1rows.find(r => r.rno === 3);
-  assert.ok(r3.bets.includes('2-6-5'), `3R bets=[${r3.bets.join(',')}]`);
+  assert.strictEqual(r3.result, '2-6-5');
+  assert.strictEqual(r3.resultRank, 7, `3R 2-6-5 rank: ${r3.resultRank}`);
+  approx(r3.resultProb, 0.0551, 0.005, '3R 2-6-5 prob');
+  assert.ok(!r3.bets.includes('2-6-5'), `3R bets=[${r3.bets.join(',')}]`);
 });
 
 if (m1Only) {
