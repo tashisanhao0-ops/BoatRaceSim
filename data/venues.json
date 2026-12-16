@@ -1,0 +1,559 @@
+{
+  "venues": [
+    {
+      "jcd": "01",
+      "name": "桐生",
+      "races_n": 6805,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3468,
+          "win_rate": 0.5096
+        }
+      }
+    },
+    {
+      "jcd": "02",
+      "name": "戸田",
+      "races_n": 6974,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 2982,
+          "win_rate": 0.4276
+        }
+      }
+    },
+    {
+      "jcd": "03",
+      "name": "江戸川",
+      "races_n": 6213,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 2985,
+          "win_rate": 0.4804
+        }
+      }
+    },
+    {
+      "jcd": "04",
+      "name": "平和島",
+      "races_n": 6337,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 2839,
+          "win_rate": 0.448
+        }
+      }
+    },
+    {
+      "jcd": "05",
+      "name": "多摩川",
+      "races_n": 6793,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3630,
+          "win_rate": 0.5344
+        }
+      }
+    },
+    {
+      "jcd": "06",
+      "name": "浜名湖",
+      "races_n": 7228,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3838,
+          "win_rate": 0.531
+        }
+      }
+    },
+    {
+      "jcd": "07",
+      "name": "蒲郡",
+      "races_n": 6973,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3990,
+          "win_rate": 0.5722
+        }
+      }
+    },
+    {
+      "jcd": "08",
+      "name": "常滑",
+      "races_n": 7308,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 4265,
+          "win_rate": 0.5836
+        }
+      }
+    },
+    {
+      "jcd": "09",
+      "name": "津",
+      "races_n": 7152,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 4058,
+          "win_rate": 0.5674
+        }
+      }
+    },
+    {
+      "jcd": "10",
+      "name": "三国",
+      "races_n": 6782,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3558,
+          "win_rate": 0.5246
+        }
+      }
+    },
+    {
+      "jcd": "11",
+      "name": "びわこ",
+      "races_n": 6766,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3616,
+          "win_rate": 0.5344
+        }
+      }
+    },
+    {
+      "jcd": "12",
+      "name": "住之江",
+      "races_n": 6887,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 4016,
+          "win_rate": 0.5831
+        }
+      }
+    },
+    {
+      "jcd": "13",
+      "name": "尼崎",
+      "races_n": 6955,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 4115,
+          "win_rate": 0.5917
+        }
+      }
+    },
+    {
+      "jcd": "14",
+      "name": "鳴門",
+      "races_n": 6429,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3100,
+          "win_rate": 0.4822
+        }
+      }
+    },
+    {
+      "jcd": "15",
+      "name": "丸亀",
+      "races_n": 7102,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3998,
+          "win_rate": 0.5629
+        }
+      }
+    },
+    {
+      "jcd": "16",
+      "name": "児島",
+      "races_n": 6648,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3701,
+          "win_rate": 0.5567
+        }
+      }
+    },
+    {
+      "jcd": "17",
+      "name": "宮島",
+      "races_n": 7057,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3946,
+          "win_rate": 0.5592
+        }
+      }
+    },
+    {
+      "jcd": "18",
+      "name": "徳山",
+      "races_n": 6612,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 4124,
+          "win_rate": 0.6237
+        }
+      }
+    },
+    {
+      "jcd": "19",
+      "name": "下関",
+      "races_n": 6801,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 4127,
+          "win_rate": 0.6068
+        }
+      }
+    },
+    {
+      "jcd": "20",
+      "name": "若松",
+      "races_n": 6745,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3911,
+          "win_rate": 0.5798
+        }
+      }
+    },
+    {
+      "jcd": "21",
+      "name": "芦屋",
+      "races_n": 6799,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 4081,
+          "win_rate": 0.6002
+        }
+      }
+    },
+    {
+      "jcd": "22",
+      "name": "福岡",
+      "races_n": 6754,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3875,
+          "win_rate": 0.5737
+        }
+      }
+    },
+    {
+      "jcd": "23",
+      "name": "唐津",
+      "races_n": 6855,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 3819,
+          "win_rate": 0.5571
+        }
+      }
+    },
+    {
+      "jcd": "24",
+      "name": "大村",
+      "races_n": 7196,
+      "date_range": {
+        "from": "2024-01-01",
+        "to": "2026-12-15"
+      },
+      "source": "Boatrace Open API 2年分（2024-01-01〜2026-12-15）",
+      "course": {
+        "1": {
+          "win": 4478,
+          "win_rate": 0.6223
+        }
+      }
+    }
+  ],
+  "summary": {
+    "total_races": 164171,
+    "venues_covered": 24,
+    "overall_course1_win_rate": 0.5514,
+    "course1_win_rate_range": {
+      "min": {
+        "rate": 0.4276,
+        "jcd": "02",
+        "name": "戸田",
+        "races_n": 6974
+      },
+      "max": {
+        "rate": 0.6237,
+        "jcd": "18",
+        "name": "徳山",
+        "races_n": 6612
+      }
+    },
+    "course1_win_rate_by_venue": [
+      {
+        "jcd": "01",
+        "name": "桐生",
+        "rate": 0.5096,
+        "races_n": 6805
+      },
+      {
+        "jcd": "02",
+        "name": "戸田",
+        "rate": 0.4276,
+        "races_n": 6974
+      },
+      {
+        "jcd": "03",
+        "name": "江戸川",
+        "rate": 0.4804,
+        "races_n": 6213
+      },
+      {
+        "jcd": "04",
+        "name": "平和島",
+        "rate": 0.448,
+        "races_n": 6337
+      },
+      {
+        "jcd": "05",
+        "name": "多摩川",
+        "rate": 0.5344,
+        "races_n": 6793
+      },
+      {
+        "jcd": "06",
+        "name": "浜名湖",
+        "rate": 0.531,
+        "races_n": 7228
+      },
+      {
+        "jcd": "07",
+        "name": "蒲郡",
+        "rate": 0.5722,
+        "races_n": 6973
+      },
+      {
+        "jcd": "08",
+        "name": "常滑",
+        "rate": 0.5836,
+        "races_n": 7308
+      },
+      {
+        "jcd": "09",
+        "name": "津",
+        "rate": 0.5674,
+        "races_n": 7152
+      },
+      {
+        "jcd": "10",
+        "name": "三国",
+        "rate": 0.5246,
+        "races_n": 6782
+      },
+      {
+        "jcd": "11",
+        "name": "びわこ",
+        "rate": 0.5344,
+        "races_n": 6766
+      },
+      {
+        "jcd": "12",
+        "name": "住之江",
+        "rate": 0.5831,
+        "races_n": 6887
+      },
+      {
+        "jcd": "13",
+        "name": "尼崎",
+        "rate": 0.5917,
+        "races_n": 6955
+      },
+      {
+        "jcd": "14",
+        "name": "鳴門",
+        "rate": 0.4822,
+        "races_n": 6429
+      },
+      {
+        "jcd": "15",
+        "name": "丸亀",
+        "rate": 0.5629,
+        "races_n": 7102
+      },
+      {
+        "jcd": "16",
+        "name": "児島",
+        "rate": 0.5567,
+        "races_n": 6648
+      },
+      {
+        "jcd": "17",
+        "name": "宮島",
+        "rate": 0.5592,
+        "races_n": 7057
+      },
+      {
+        "jcd": "18",
+        "name": "徳山",
+        "rate": 0.6237,
+        "races_n": 6612
+      },
+      {
+        "jcd": "19",
+        "name": "下関",
+        "rate": 0.6068,
+        "races_n": 6801
+      },
+      {
+        "jcd": "20",
+        "name": "若松",
+        "rate": 0.5798,
+        "races_n": 6745
+      },
+      {
+        "jcd": "21",
+        "name": "芦屋",
+        "rate": 0.6002,
+        "races_n": 6799
+      },
+      {
+        "jcd": "22",
+        "name": "福岡",
+        "rate": 0.5737,
+        "races_n": 6754
+      },
+      {
+        "jcd": "23",
+        "name": "唐津",
+        "rate": 0.5571,
+        "races_n": 6855
+      },
+      {
+        "jcd": "24",
+        "name": "大村",
+        "rate": 0.6223,
+        "races_n": 7196
+      }
+    ],
+    "notes": [
+      "2年分実測（Boatrace Open API 2024-01-01〜2026-12-15、全164,171レース）。条件付き統計レポート ~/workspace/boat-race/conditional-stats.md §5-1。",
+      "course は1コースの勝数のみ（2年分集計はコース別勝率を1コースしか持たない）。2〜6コースの値は無い。",
+      "暫定値。M3バックフィルの集計が完了すれば、そちらの集計で上書きされる。",
+      "全場 races_n>=100 のため、アプリと recorder は全場この値を使う（0.56フォールバックは使われない）。"
+    ]
+  }
+}
