@@ -1,0 +1,1410 @@
+# -*- coding: utf-8 -*-
+"""
+BoatRaceSim データ自動取得スクリプト（M2）
+
+boatrace.jp 公式ページ（出走表・直前情報・結果）と race.boatcast.jp の
+TSV（直前情報の主経路）からデータを取得し、M1 と同じスキーマの
+data/races_today.json を書き出す。
+
+取得・パース・検証・JSON書き出しに専念する。シミュレーション計算は
+行わない（シミュレーションエンジンは index.html 内の唯一の正）。
+
+守り（タクティス update_race_data.py と同型）:
+- fetch はリトライ3回・間隔2秒。403が5回連続したら残りの取得を打ち切る
+- 取得に失敗したレースは前回の data/races_today.json の同レースデータを残す
+  （前回値保持）。デフォルト値を実測のように扱わない
+- 取得状況は data/pipeline_diag.json に記録する
+
+使い方:
+  python3 update_race_data.py --mode racelist --date 2026-12-15 --jcd 15
+  python3 update_race_data.py --mode beforeinfo --date 2026-12-16 --jcd 15
+  python3 update_race_data.py --mode results --date 2026-12-15 --jcd 15
+  python3 update_race_data.py --mode all --date 2026-12-15 --jcd 15
+  python3 update_race_data.py --mode racelist --date 2026-12-16
+      （--jcd 省略時は月間スケジュールから当日の開催場を全て取得する。
+       出力は場別ファイル data/races_today_{jcd}.json に書き出す。
+       data/races_today.json は代表場（丸亀15が開催中なら丸亀、無ければ
+       当日最初の開催場）のコピーで、index.html が読む単一ファイル。
+       場選択UI（M3）まではこの方式で、複数場のデータが互いを上書きしない。
+       前回値保持も場別ファイルから読む）
+
+依存: requests, beautifulsoup4, lxml
+"""
+
+import argparse
+import datetime
+import json
+import os
+import re
+import sys
+import time
+
+import requests
+from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
+import warnings
+
+warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
+
+JST = datetime.timezone(datetime.timedelta(hours=9))
+
+BASE_PC = "https://boatrace.jp/owpc/pc/race"
+BASE_SCHEDULE = "https://boatrace.jp/owpc/pc/race/monthlyschedule"
+BASE_BOATCAST = "https://race.boatcast.jp"
+
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "ja,en-US;q=0.9,en;q=0.8",
+}
+
+SLEEP_SEC = 2.0          # 取得間隔（タクティスの HISTORY_SLEEP_SEC と同じ）
+MAX_RETRIES = 3          # fetchのリトライ回数（初回＋3回＝最大4回試行）
+RETRY_SLEEP_SEC = 2.0    # リトライ間隔
+ABORT_403_THRESHOLD = 5  # 403がこの回数連続したら残りの取得を打ち切る
+
+DATA_DIR = "data"
+OUTPUT_FILE = os.path.join(DATA_DIR, "races_today.json")
+DIAG_FILE = os.path.join(DATA_DIR, "pipeline_diag.json")
+
+JCD_NAME = {
+    "01": "桐生", "02": "戸田", "03": "江戸川", "04": "平和島",
+    "05": "多摩川", "06": "浜名湖", "07": "蒲郡", "08": "常滑",
+    "09": "津", "10": "三国", "11": "びわこ", "12": "住之江",
+    "13": "尼崎", "14": "鳴門", "15": "丸亀", "16": "児島",
+    "17": "宮島", "18": "徳山", "19": "下関", "20": "若松",
+    "21": "芦屋", "22": "福岡", "23": "唐津", "24": "大村",
+}
+
+# 風向アイコンのクラス is-windN（1〜16）→ 方位。1=北から時計回りに22.5°刻み。
+# is-wind15 が M1 の「北西」と一致することからこの対応を採用（要・別ソースでの再確認）。
+WIND_DIR_MAP = {
+    1: "北", 2: "北北東", 3: "北東", 4: "東北東", 5: "東", 6: "東南東",
+    7: "南東", 8: "南南東", 9: "南", 10: "南南西", 11: "南西", 12: "西南西",
+    13: "西", 14: "西北西", 15: "北西", 16: "北北西",
+}
+
+# 全角→半角（数字・英字・スペース）の変換表
+_FW = str.maketrans("０１２３４５６７８９ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ　",
+                    "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ")
+_FW_DIGITS = str.maketrans("０１２３４５６７８９", "0123456789")
+
+
+def norm_text(s):
+    """全角英数字・全角スペースを半角にし、空白を1つに畳む。"""
+    if s is None:
+        return ""
+    return re.sub(r"\s+", " ", s.translate(_FW)).strip()
+
+
+def norm_digits(s):
+    if s is None:
+        return ""
+    return s.translate(_FW_DIGITS).strip()
+
+
+def norm_tilt(v):
+    """チルト：0.0 は標準（M1では null として記録する）ので None にする。"""
+    if v is None or v == 0.0:
+        return None
+    return v
+
+
+def parse_float(s):
+    if s is None:
+        return None
+    # "+ 0.0" のような符号＋空白つき数値もあるため空白を除いてから変換する
+    s = norm_text(str(s)).replace(",", "").replace(" ", "")
+    if s in ("", "-", "--", "-.--", "--.-", "-.-"):
+        return None
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def parse_int(s):
+    v = parse_float(s)
+    return None if v is None else int(v)
+
+
+# ---------------------------------------------------------------------------
+# 取得まわり（タクティスと同型の守り）
+# ---------------------------------------------------------------------------
+
+class FetchState:
+    """403連続回数と打ち切り状態を、1回の実行全体で共有する。"""
+
+    def __init__(self):
+        self.consecutive_403 = 0
+        self.aborted = False
+
+
+def _is_403(exc):
+    resp = getattr(exc, "response", None)
+    if resp is not None and getattr(resp, "status_code", None) == 403:
+        return True
+    return "403" in str(exc) or "Access Denied" in str(exc)
+
+
+def fetch_html(url, state, timeout=20):
+    """HTMLを1ページ取得する。リトライ3回・間隔2秒。
+
+    戻り値: (text, http_status)。取得できなかった場合は例外を投げる。
+    403が ABORT_403_THRESHOLD 回連続したら FetchAborted を投げ、
+    呼び出し側は残りの取得を打ち切る。
+    """
+    last_exc = None
+    for attempt in range(MAX_RETRIES + 1):
+        if state.aborted:
+            raise FetchAborted("403連続のため打ち切り済み")
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=timeout)
+            if resp.status_code == 403:
+                raise requests.HTTPError("403", response=resp)
+            resp.raise_for_status()
+            state.consecutive_403 = 0
+            return resp.text, resp.status_code
+        except Exception as e:  # noqa: BLE001 - リトライ対象を広く取る
+            last_exc = e
+            if _is_403(e):
+                # Akamai の Access Denied ページ（本文に 403 が無くても）は
+                # HTMLとして200で返ることがあるため、本文でも判定する
+                pass
+            if attempt < MAX_RETRIES:
+                time.sleep(RETRY_SLEEP_SEC)
+    # リトライを使い切った
+    if _is_403(last_exc):
+        state.consecutive_403 += 1
+        if state.consecutive_403 >= ABORT_403_THRESHOLD:
+            state.aborted = True
+            raise FetchAborted(
+                f"403が{ABORT_403_THRESHOLD}回連続したため残りの取得を打ち切る"
+            )
+    raise last_exc
+
+
+class FetchAborted(Exception):
+    pass
+
+
+def fetch_text(url, state, timeout=20):
+    """boatcast TSV など、テキストファイルを1つ取得する。HTMLと同じ守り。
+
+    TSVはUTF-8で配信されているが、Content-Typeにcharsetが無く
+    requests の自動判定が誤る（日本語が文字化けする）ため、
+    生バイトからUTF-8として明示的にデコードする（ダメならShift_JIS）。
+    """
+    last_exc = None
+    for attempt in range(MAX_RETRIES + 1):
+        if state.aborted:
+            raise FetchAborted("403連続のため打ち切り済み")
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=timeout)
+            if resp.status_code == 403:
+                raise requests.HTTPError("403", response=resp)
+            resp.raise_for_status()
+            state.consecutive_403 = 0
+            raw = resp.content
+            try:
+                text = raw.decode("utf-8")
+            except UnicodeDecodeError:
+                text = raw.decode("shift_jis", errors="replace")
+            return text, resp.status_code
+        except Exception as e:  # noqa: BLE001 - リトライ対象を広く取る
+            last_exc = e
+            if attempt < MAX_RETRIES:
+                time.sleep(RETRY_SLEEP_SEC)
+    if _is_403(last_exc):
+        state.consecutive_403 += 1
+        if state.consecutive_403 >= ABORT_403_THRESHOLD:
+            state.aborted = True
+            raise FetchAborted(
+                f"403が{ABORT_403_THRESHOLD}回連続したため残りの取得を打ち切る"
+            )
+    raise last_exc
+
+
+def is_access_denied_page(html):
+    return bool(html) and ("Access Denied" in html and "errors.edgesuite.net" in html)
+
+
+def fetch_race_page(url, state):
+    """レース系ページの取得。Akamai の Access Denied ページは403扱いにする。"""
+    last_exc = None
+    for attempt in range(MAX_RETRIES + 1):
+        if state.aborted:
+            raise FetchAborted("403連続のため打ち切り済み")
+        try:
+            text, status = fetch_html(url, state)
+            if is_access_denied_page(text):
+                raise requests.HTTPError("403 (Access Denied page)")
+            return text, status
+        except FetchAborted:
+            raise
+        except Exception as e:  # noqa: BLE001
+            last_exc = e
+            if attempt < MAX_RETRIES:
+                time.sleep(RETRY_SLEEP_SEC)
+    if _is_403(last_exc) or (last_exc and "Access Denied" in str(last_exc)):
+        state.consecutive_403 += 1
+        if state.consecutive_403 >= ABORT_403_THRESHOLD:
+            state.aborted = True
+            raise FetchAborted(
+                f"403が{ABORT_403_THRESHOLD}回連続したため残りの取得を打ち切る"
+            )
+    raise last_exc
+
+
+# ---------------------------------------------------------------------------
+# スケジュール・開催一覧
+# ---------------------------------------------------------------------------
+
+def fetch_schedule(target_date, state):
+    """月間スケジュール（boatrace.jp）から target_date の開催場 jcd 一覧を返す。
+
+    ページは地区別5テーブル・行順が jcd 順（画像 text_place1_XX.png で確認）。
+    ヘッダの日付列は「27 金」〜「3 日」の約5週間分で、月またぎを含む。
+    「N月のスケジュール」の見出し月から1日の列を特定して列→日付を決める。
+    表示範囲外の日付は [] を返す（その場合は boatcast 開催一覧を試すこと）。
+    """
+    html, _ = fetch_html(BASE_SCHEDULE, state)
+    soup = BeautifulSoup(html, "lxml")
+    m = re.search(r"(\d+)月のスケジュール", soup.get_text(" ", strip=True))
+    if not m:
+        raise ValueError("月間スケジュールから表示月が読めなかった")
+    shown_month = int(m.group(1))
+    # 表示月の年を決める：今日に最も近いその月（12月表示を12月に見るのが普通）
+    today = datetime.datetime.now(JST).date()
+    year = today.year
+    if shown_month < today.month - 1:
+        year = today.year + 1
+    elif shown_month > today.month + 1:
+        year = today.year - 1
+    anchor = datetime.date(year, shown_month, 1)
+    # 曜日の日本語表記
+    wd_jp = ["月", "火", "水", "木", "金", "土", "日"]
+
+    venues = []
+    for table in soup.find_all("table", class_="is-spritedNone1"):
+        rows = table.find_all("tr")
+        if not rows:
+            continue
+        header = [c.get_text(" ", strip=True) for c in rows[0].find_all(["td", "th"])]
+        # header[0] は「ボートレース場」、以降が日付列
+        col_dates = []
+        for h in header[1:]:
+            mm = re.match(r"(\d+)\s*([月火水木金土日])", h)
+            if not mm:
+                col_dates.append(None)
+                continue
+            day = int(mm.group(1))
+            wd = mm.group(2)
+            # anchor（1日）の前後で日付を決める：1日の列を探してオフセット計算
+            col_dates.append((day, wd))
+        # 1日の列（曜日が anchor の曜日と一致するもの）を探す
+        anchor_col = None
+        for i, (day, wd) in enumerate(col_dates):
+            if day == 1 and wd == wd_jp[anchor.weekday()]:
+                anchor_col = i
+                break
+        if anchor_col is None:
+            continue
+        target_col = None
+        for i, (day, wd) in enumerate(col_dates):
+            d = anchor + datetime.timedelta(days=i - anchor_col)
+            if d == target_date:
+                target_col = i
+                break
+        if target_col is None:
+            continue
+        for tr in rows[1:]:
+            img = tr.find("img", src=re.compile(r"text_place1_(\d+)\.png"))
+            if not img:
+                continue
+            jm = re.search(r"text_place1_(\d+)\.png", img["src"])
+            jcd = jm.group(1)
+            cells = tr.find_all(["td", "th"])
+            # cells[0] は場名画像。日付セルは colspan 付き（複数日にまたがる開催は
+            # 1つのセルが複数列を占める）ため、位置インデックスでは読めない。
+            # 列を colspan 分ずつ進めながら、target_col を含むセルを探す。
+            # 開催中のセルは is-gradeColor* クラスを持つ（タイトル無しの継続セルも含む）。
+            # 開催なしのセルはクラス無し・中身は &nbsp; のみ。
+            col = 0  # 日付列の通し番号（0 = header[1] の列）
+            holding = False
+            for cell in cells[1:]:
+                span = int(cell.get("colspan", 1))
+                if col <= target_col < col + span:
+                    cls = " ".join(cell.get("class", []))
+                    if "is-gradeColor" in cls or cell.get_text(" ", strip=True):
+                        holding = True
+                    break
+                col += span
+            if holding:
+                venues.append(jcd)
+    return sorted(set(venues))
+
+
+def fetch_holding_list(date, state):
+    """boatcast の当日開催一覧JSON（公式SPAと同じデータ）を取得する。
+
+    戻り値: {jcd: {"title": 開催タイトル, "daily_title": "3日目",
+    "deadlines": ["15:21", ...], "race_titles": [...], "entry_fixed": [...]}}}
+    取得できない場合は {} を返す（呼び出し側はHTMLにフォールバックする）。
+    """
+    url = f"{BASE_BOATCAST}/api_txt/getHoldingList2_{date.strftime('%Y%m%d')}.json"
+    try:
+        text, _ = fetch_text(url, state)
+        data = json.loads(text)
+    except Exception as e:  # noqa: BLE001 - フォールバック前提のため握る
+        print(f"  holding list fetch failed: {e}")
+        return {}
+    if data.get("res_cd") != 0:
+        return {}
+    out = {}
+    for v in data.get("return_info", []):
+        jcd = v.get("RaceStudiumNo")
+        if not jcd:
+            continue
+        out[jcd] = {
+            "title": norm_text(v.get("HoldingTitle", "")),
+            "daily_title": norm_text(v.get("DailyTitle", "")),
+            "deadlines": [norm_text(x) for x in v.get("DeadlineTimeAll", [])],
+            "race_titles": [norm_text(x) for x in v.get("RaceTitleAll", [])],
+            "entry_fixed": [norm_text(x) for x in v.get("EntryFixedAll", [])],
+        }
+    return out
+
+
+# ---------------------------------------------------------------------------
+# パース：出走表
+# ---------------------------------------------------------------------------
+
+def _find_racelist_table(soup):
+    for t in soup.find_all("table"):
+        if t.find("th", string=re.compile("ボートレーサー")):
+            return t
+    return None
+
+
+def _find_deadline_table(soup):
+    for t in soup.find_all("table"):
+        rows = t.find_all("tr")
+        if len(rows) >= 2:
+            first = [c.get_text(" ", strip=True) for c in rows[0].find_all(["td", "th"])]
+            second = [c.get_text(" ", strip=True) for c in rows[1].find_all(["td", "th"])]
+            if first and first[0] == "レース" and second and second[0] == "締切予定時刻":
+                return t
+    return None
+
+
+def parse_deadlines(soup):
+    """締切予定時刻テーブルから {rno: "HH:MM"} を返す。"""
+    out = {}
+    t = _find_deadline_table(soup)
+    if not t:
+        return out
+    rows = t.find_all("tr")
+    heads = [c.get_text(" ", strip=True) for c in rows[0].find_all(["td", "th"])]
+    vals = [c.get_text(" ", strip=True) for c in rows[1].find_all(["td", "th"])]
+    for h, v in zip(heads[1:], vals[1:]):
+        m = re.match(r"(\d+)R", h)
+        if m and re.match(r"\d{1,2}:\d{2}", v):
+            out[int(m.group(1))] = v
+    return out
+
+
+def grade_from_title(title, fixed_entry):
+    """レースタイトル文字列から M1 の grade 表記を作る。
+
+    - 「予選」→「予選」/「予選選抜」→「予選選抜」
+    - 「準優」を含む→「準優勝戦」/「優勝戦」を含む→「優勝戦」
+    - 「特賞」を含む→「予選」（特賞レースは予選の一種として扱う）
+    - それ以外の固有タイトル（丸亀の「かけうどん６」等）→「予選・企画」
+    - 進入固定なら末尾に「（進入固定）」を付ける
+    """
+    t = norm_text(title)
+    if "優勝戦" in t:
+        grade = "優勝戦"
+    elif "準優" in t or "準優勝戦" in t:
+        grade = "準優勝戦"
+    elif t.startswith("予選選抜"):
+        grade = "予選選抜"
+    elif t.startswith("予選"):
+        grade = "予選"
+    elif "特賞" in t:
+        grade = "予選"
+    elif t == "":
+        grade = "予選"
+    else:
+        grade = "予選・企画"
+    if fixed_entry:
+        grade += "（進入固定）"
+    return grade
+
+
+def parse_racelist_html(html, jcd, rno):
+    """出走表ページ1レース分をパースする。M1のレーススキーマの骨格を返す。
+
+    戻り値: race dict（boats・deadline・distance・grade・fixed_entry・
+    venue_title・day_label を含む。exhibition/result/weather は None で初期化）
+    ページに「データがありません。」があれば None を返す（開催なし・未発表）。
+    """
+    if "データがありません" in html:
+        return None
+    soup = BeautifulSoup(html, "lxml")
+    # タイトル・距離・進入固定（h3.title16_titleDetail__add2020）
+    title_text = ""
+    distance = 1800
+    fixed_from_page = False
+    h3 = soup.find("h3", class_="title16_titleDetail__add2020")
+    if h3:
+        raw = norm_text(h3.get_text(" ", strip=True))
+        m = re.match(r"^(.*?)\s*(\d{3,4})m(?:\s*(進入固定))?$", raw)
+        if m:
+            title_text = m.group(1)
+            distance = int(m.group(2))
+            fixed_from_page = bool(m.group(3))
+        else:
+            title_text = raw
+    # 開催タイトル・何日目
+    venue_title = ""
+    h2 = soup.find("h2", class_="heading2_titleName")
+    if h2:
+        venue_title = norm_text(h2.get_text(" ", strip=True))
+    day_label = ""
+    li = soup.find("li", class_="is-active2")
+    if li:
+        day_m = re.search(r"(\d+)日目", norm_text(li.get_text(" ", strip=True)))
+        if day_m:
+            day_label = f"{day_m.group(1)}日目"
+
+    deadlines = parse_deadlines(soup)
+    table = _find_racelist_table(soup)
+    if table is None:
+        raise ValueError("出走表テーブルが見つからなかった")
+    rows = table.find_all("tr")
+    # 先頭3行がヘッダ、以降6艇×4行
+    body = rows[3:]
+    if len(body) < 24:
+        raise ValueError(f"出走表の行数が足りない（{len(body)}行）")
+    boats = []
+    for bi in range(6):
+        r0, r1, r2, r3 = body[bi * 4: bi * 4 + 4]
+        c0 = r0.find_all(["td", "th"])
+        waku = parse_int(norm_digits(c0[0].get_text(" ", strip=True)))
+        name_cell = norm_text(c0[2].get_text(" ", strip=True))
+        # "3656 / B1 伯母 芳恒 東京/山梨 53歳/54.2kg"
+        nm = re.match(
+            r"(\d+)\s*/\s*([A-Z]\d)\s+(.+?)\s+(\S+)/\S+\s+(\d+)歳/([\d.]+)kg",
+            name_cell,
+        )
+        if not nm:
+            raise ValueError(f"選手セルが読めなかった: {name_cell!r}")
+        racer_id = int(nm.group(1))
+        grade = nm.group(2)
+        name = re.sub(r"\s+", " ", nm.group(3)).strip()
+        branch = nm.group(4)
+        age = int(nm.group(5))
+        weight = float(nm.group(6))
+        fl = norm_text(c0[3].get_text(" ", strip=True))
+        fm = re.match(r"F(\d+)\s+L(\d+)\s+([\d.]+|-)", fl)
+        f_count = int(fm.group(1)) if fm else 0
+        l_count = int(fm.group(2)) if fm else 0
+        avg_st = None if (not fm or fm.group(3) == "-") else float(fm.group(3))
+
+        def _rates(cell):
+            parts = norm_text(cell.get_text(" ", strip=True)).split(" ")
+            vals = [parse_float(p) for p in parts]
+            return vals
+
+        nat = _rates(c0[4])   # 勝率 2連率 3連率
+        loc = _rates(c0[5])
+        mot = _rates(c0[6])   # No 2連率 3連率
+        boa = _rates(c0[7])
+        # 今節成績：12スロット（6日×2）。rno行・コース行・ST行・着順行
+        session = []
+        rno_cells = r0.find_all(["td", "th"])[9:21]
+        course_cells = r1.find_all(["td", "th"])[0:12]
+        st_cells = r2.find_all(["td", "th"])[0:12]
+        fin_cells = r3.find_all(["td", "th"])[0:12]
+        for slot in range(12):
+            rno_txt = norm_digits(rno_cells[slot].get_text(" ", strip=True)) if slot < len(rno_cells) else ""
+            if not rno_txt:
+                continue
+            day = slot // 2 + 1
+            course = parse_int(norm_digits(course_cells[slot].get_text(" ", strip=True))) if slot < len(course_cells) else None
+            st = parse_float(st_cells[slot].get_text(" ", strip=True)) if slot < len(st_cells) else None
+            fin = parse_int(norm_digits(fin_cells[slot].get_text(" ", strip=True))) if slot < len(fin_cells) else None
+            if fin is None:
+                continue
+            session.append({
+                "day": day,
+                "rno": parse_int(rno_txt),
+                "course": course,
+                "st": st,
+                "finish": fin,
+            })
+        boats.append({
+            "waku": waku,
+            "racer_id": racer_id,
+            "name": name,
+            "grade": grade,
+            "branch": branch,
+            "age": age,
+            "weight": weight,
+            "f": f_count,
+            "l": l_count,
+            "avg_st": avg_st,
+            "win_rate": nat[0] if len(nat) > 0 else None,
+            "local_win_rate": loc[0] if len(loc) > 0 else None,
+            "motor_no": int(mot[0]) if mot and mot[0] is not None else None,
+            "motor_quinella": mot[1] if len(mot) > 1 else None,
+            "boat_no": int(boa[0]) if boa and boa[0] is not None else None,
+            "boat_quinella": boa[1] if len(boa) > 1 else None,
+            "session_results": session,
+            "exhibition_time": None,
+            "exhibition_st": None,
+            "exhibition_f": False,
+            "tilt": None,
+        })
+    boats.sort(key=lambda b: b["waku"])
+    # 今節成績は前日までの分だけ採用する（M1の決定を踏襲）。
+    # 出走表ページはライブで、当日（何日目か）の欄にはその日の既走レースが
+    # 入ってしまう。レースごとに当日分の有無が変わるとスコアがぶれるため、
+    # 当日分は一律に除く（当日分の取り込みはM4の検討事項）。
+    current_day = None
+    dm = re.match(r"(\d+)日目", day_label)
+    if dm:
+        current_day = int(dm.group(1))
+    if current_day:
+        for b in boats:
+            b["session_results"] = [s for s in b["session_results"]
+                                    if s["day"] < current_day]
+    return {
+        "rno": rno,
+        "deadline": deadlines.get(rno),
+        "distance": distance,
+        "grade": title_text,          # 呼び出し側で grade_from_title に通す
+        "fixed_entry": fixed_from_page,
+        "entry": [1, 2, 3, 4, 5, 6],  # 枠なり既定。直前情報で更新する
+        "boats": boats,
+        "weather": None,
+        "result": None,
+        "prev_inside_win": False,
+        "prev_big_payout": False,
+        "night_temp_drop": False,
+        "tide": None,
+        "_venue_title": venue_title,  # 出力時に venue.title へ移す内部フィールド
+        "_day_label": day_label,
+        "_race_title": title_text,
+    }
+
+
+# ---------------------------------------------------------------------------
+# パース：直前情報（TSV主経路・HTMLフォールバック）
+# ---------------------------------------------------------------------------
+
+def parse_weather_block(soup):
+    """div.weather1 から気象をパースする。無ければ None。"""
+    w = soup.find("div", class_="weather1")
+    if not w:
+        return None
+    title_el = w.find("p", class_="weather1_title")
+    asof = norm_text(title_el.get_text(" ", strip=True)) if title_el else ""
+    out = {"temp": None, "condition": None, "wind_speed": None,
+           "wind_dir": None, "water_temp": None, "wave": None, "_asof": asof}
+    for unit in w.find_all("div", class_="weather1_bodyUnit"):
+        classes = " ".join(unit.get("class", []))
+        label = unit.find("div", class_="weather1_bodyUnitLabel")
+        text = norm_text(label.get_text(" ", strip=True)) if label else ""
+        img = unit.find("p", class_="weather1_bodyUnitImage")
+        icon = " ".join(img.get("class", [])) if img else ""
+        if "is-direction" in classes:
+            m = re.search(r"([\d.]+)℃", text)
+            out["temp"] = float(m.group(1)) if m else None
+        elif "is-weather" in classes:
+            out["condition"] = text or None
+        elif "is-windDirection" in classes:
+            m = re.search(r"is-wind(\d+)", icon)
+            if m:
+                out["wind_dir"] = WIND_DIR_MAP.get(int(m.group(1)))
+        elif "is-wind" in classes:
+            m = re.search(r"([\d.]+)m", text)
+            out["wind_speed"] = int(float(m.group(1))) if m else None
+        elif "is-waterTemperature" in classes:
+            m = re.search(r"([\d.]+)℃", text)
+            out["water_temp"] = float(m.group(1)) if m else None
+        elif "is-wave" in classes:
+            m = re.search(r"([\d.]+)cm", text)
+            out["wave"] = int(float(m.group(1))) if m else None
+    return out
+
+
+def parse_beforeinfo_tsv(tkz_text, stt_text):
+    """boatcast TSV（tkz＋stt）から直前情報をパースする。
+
+    tkz: 1艇1行「氏名 展示タイム … 体重 … チルト」＋最終行にスタート展示
+    stt: 1艇1行「枠 進入コース 氏名 … 展示ST F …」
+    戻り値: {"boats": {waku: {exhibition_time, exhibition_st, exhibition_f,
+    tilt, weight}}, "entry": [course順のwaku]}。未発表の項目は None。
+    """
+    boats = {}
+    entry = None
+    st_by_waku = {}
+    trailing_entry = None
+    if tkz_text:
+        lines = tkz_text.replace("\r\n", "\n").split("\n")
+        # "data=" の次の行がステータス行、その後6行が艇データ、最終行がスタート展示
+        try:
+            di = lines.index("data=")
+        except ValueError:
+            di = -1
+        body = lines[di + 2: di + 2 + 6] if di >= 0 else []
+        for i, line in enumerate(body):
+            if not line.strip():
+                continue
+            f = line.split("\t")
+            if len(f) < 7:
+                continue
+            name = norm_text(f[0])
+            boats[i + 1] = {
+                "name": name,
+                "exhibition_time": parse_float(f[1]),
+                "weight": parse_float(f[4]),
+                "tilt": norm_tilt(parse_float(f[6])),
+                "exhibition_st": None,
+                "exhibition_f": False,
+            }
+        # 最終行（スタート展示）: (コース, ST, F) の3つ組が枠順に並ぶ。
+        # 例：1Rの最終行「1 .12 | 2 .01 | 3 .04 | 4 .19 | 6 .21 | 5 .31」は
+        # 5枠→6コース・6枠→5コースを表す。stt が取れなかった場合の予備。
+        tail = lines[di + 2 + 6] if di >= 0 and len(lines) > di + 2 + 6 else ""
+        st_by_waku = {}
+        trailing_entry = None
+        if tail.strip():
+            parts = tail.split("\t")
+            groups = [parts[i: i + 3] for i in range(0, len(parts) - 2, 3)]
+            if len(groups) == 6:
+                trailing_entry = [None] * 6
+                for wi, g in enumerate(groups):
+                    if len(g) < 2:
+                        continue
+                    course = parse_int(g[0])
+                    st = parse_float(g[1])
+                    is_f = (len(g) > 2 and g[2].strip() == "F")
+                    if course and 1 <= course <= 6:
+                        trailing_entry[course - 1] = wi + 1
+                        st_by_waku[wi + 1] = {"exhibition_st": st,
+                                              "exhibition_f": is_f}
+    if stt_text:
+        lines = stt_text.replace("\r\n", "\n").split("\n")
+        try:
+            di = lines.index("data=")
+        except ValueError:
+            di = -1
+        body = lines[di + 2: di + 2 + 6] if di >= 0 else []
+        course_to_waku = {}
+        for line in body:
+            if not line.strip():
+                continue
+            f = line.split("\t")
+            if len(f) < 6:
+                continue
+            # stt の列は「コース 枠 氏名 … 展示ST F …」。
+            # （2Rの検証で判明：1列目がコース、2列目が枠。逆に読むと進入がずれる）
+            course = parse_int(f[0])
+            waku = parse_int(f[1])
+            st = parse_float(f[4])
+            is_f = (len(f) > 5 and f[5].strip() == "F")
+            if not waku:
+                continue
+            b = boats.setdefault(waku, {})
+            b["exhibition_st"] = st
+            b["exhibition_f"] = is_f
+            if course:
+                course_to_waku[course] = waku
+        if course_to_waku and len(course_to_waku) == 6:
+            entry = [course_to_waku[c] for c in range(1, 7)]
+    if entry is None and trailing_entry and all(trailing_entry):
+        # stt が取れなかった場合は tkz 最終行から進入とスタート展示を補う
+        entry = trailing_entry
+        for waku, v in st_by_waku.items():
+            boats.setdefault(waku, {}).update(v)
+    return {"boats": boats, "entry": entry}
+
+
+def parse_beforeinfo_html(html):
+    """直前情報ページ（HTML）から直前情報をパースする。TSVのフォールバック。"""
+    if "データがありません" in html:
+        return {"boats": {}, "entry": None, "weather": None}
+    soup = BeautifulSoup(html, "lxml")
+    boats = {}
+    main = None
+    for t in soup.find_all("table", class_="is-w748"):
+        main = t
+        break
+    if main is not None:
+        rows = main.find_all("tr")
+        # 1艇4行：行0に枠・氏名・体重・展示タイム・チルト
+        for gi in range(6):
+            base = 2 + gi * 4
+            if base >= len(rows):
+                break
+            cells = rows[base].find_all(["td", "th"])
+            if len(cells) < 6:
+                continue
+            waku = parse_int(norm_digits(cells[0].get_text(" ", strip=True)))
+            name = norm_text(cells[2].get_text(" ", strip=True))
+            weight = parse_float(cells[3].get_text(" ", strip=True))
+            exh = parse_float(cells[4].get_text(" ", strip=True))
+            tilt = parse_float(cells[5].get_text(" ", strip=True))
+            if waku:
+                boats[waku] = {
+                    "name": name,
+                    "exhibition_time": exh,
+                    "weight": weight,
+                    "tilt": norm_tilt(tilt),
+                    "exhibition_st": None,
+                    "exhibition_f": False,
+                }
+    entry = None
+    for t in soup.find_all("table", class_="is-w238"):
+        # スタート展示テーブルは行がコース順（上から1コース）に並び、
+        # 番号・艇画像の数字が枠を表す（2Rの検証で判明。番号をコースと読むとずれる）。
+        course_to_waku = {}
+        st_by_waku = {}
+        for ci, tr in enumerate(
+                [tr for tr in t.find_all("tr")
+                 if tr.find("div", class_="table1_boatImage1")]):
+            div = tr.find("div", class_="table1_boatImage1")
+            num = div.find("span", class_="table1_boatImage1Number")
+            img = div.find("img", src=re.compile(r"img_boat2_(\d+)\.png"))
+            tm = div.find("span", class_="table1_boatImage1Time")
+            if not (num and img and tm):
+                continue
+            wm = re.search(r"img_boat2_(\d+)\.png", img["src"])
+            waku = int(wm.group(1)) if wm else parse_int(
+                num.get_text(" ", strip=True))
+            raw = norm_text(tm.get_text(" ", strip=True))
+            is_f = raw.startswith("F")
+            st = parse_float(raw.lstrip("F"))
+            course = ci + 1
+            if waku:
+                course_to_waku[course] = waku
+                st_by_waku[waku] = {"exhibition_st": st, "exhibition_f": is_f}
+        if len(course_to_waku) == 6:
+            entry = [course_to_waku[c] for c in range(1, 7)]
+        for waku, v in st_by_waku.items():
+            boats.setdefault(waku, {}).update(v)
+        break
+    weather = parse_weather_block(soup)
+    return {"boats": boats, "entry": entry, "weather": weather}
+
+
+def fetch_sui_weather(jcd, date, state):
+    """boatcast の水面気象TSV（場単位・最新値）を1つ取得する。
+
+    形式: 時刻\\t天候コード\\t風速\\t風向（向い風/追い風）\\t波高\\t気温\\t水温\\t…
+    例: 2039\\t1\\t3\\t北　　(向い風)\\t3\\t+10.0\\t+16.0\\t2150\\t1518
+    天候コードは 1=晴のみ確認済み（他は未解読のため condition=None）。
+    取得できない場合は None（呼び出し側は気象なしで進む）。
+    """
+    url = (f"{BASE_BOATCAST}/m_txt/{jcd}/"
+           f"bc_sui_{date.strftime('%Y%m%d')}_{jcd}.txt")
+    try:
+        text, _ = fetch_text(url, state)
+    except Exception:  # noqa: BLE001 - 気象は任意項目のため握る
+        return None
+    fields = text.replace("\r\n", "\n").split("\n")[0].split("\t")
+    if len(fields) < 7:
+        return None
+    wind_raw = norm_text(fields[3])
+    wind_dir = wind_raw.split("(")[0].strip() or None
+    cond_code = parse_int(fields[1])
+    return {
+        "temp": parse_float(fields[5]),
+        "condition": "晴" if cond_code == 1 else None,
+        "wind_speed": parse_int(fields[2]),
+        "wind_dir": wind_dir,
+        "water_temp": parse_float(fields[6]),
+        "wave": parse_int(fields[4]),
+        "_sui_raw": text.strip().split("\n")[0],
+    }
+
+
+def fetch_beforeinfo(jcd, date, rno, state):
+    """直前情報を取得する。TSV（boatcast）を主経路、HTMLをフォールバックにする。
+
+    戻り値: (parsed, source, http_status)
+    parsed は parse_beforeinfo_tsv / parse_beforeinfo_html と同じ形。
+    両方とも取れなければ例外を投げる。
+    """
+    hd = date.strftime("%Y%m%d")
+    rr = f"{rno:02d}"
+    tkz_url = f"{BASE_BOATCAST}/hp_txt/{jcd}/bc_j_tkz_{hd}_{jcd}_{rr}.txt"
+    stt_url = f"{BASE_BOATCAST}/hp_txt/{jcd}/bc_j_stt_{hd}_{jcd}_{rr}.txt"
+    last_exc = None
+    try:
+        tkz_text, _ = fetch_text(tkz_url, state)
+        try:
+            stt_text, _ = fetch_text(stt_url, state)
+        except Exception as e:  # noqa: BLE001 - stt無しでもtkzだけで進む
+            last_exc = e
+            stt_text = None
+        parsed = parse_beforeinfo_tsv(tkz_text, stt_text)
+        if parsed["boats"]:
+            # stt が取れなかった場合は、進入とスタート展示だけHTML版から補う。
+            if not parsed.get("entry"):
+                try:
+                    url = f"{BASE_PC}/beforeinfo?rno={rno}&jcd={jcd}&hd={hd}"
+                    html, _ = fetch_race_page(url, state)
+                    hparsed = parse_beforeinfo_html(html)
+                    if hparsed.get("entry"):
+                        parsed["entry"] = hparsed["entry"]
+                    for waku, hv in hparsed.get("boats", {}).items():
+                        if waku in parsed["boats"]:
+                            if hv.get("exhibition_st") is not None:
+                                parsed["boats"][waku]["exhibition_st"] = hv["exhibition_st"]
+                                parsed["boats"][waku]["exhibition_f"] = hv["exhibition_f"]
+                    if hparsed.get("weather"):
+                        parsed["weather"] = hparsed["weather"]
+                except Exception:  # noqa: BLE001 - 補完失敗時はTSV分だけで進む
+                    pass
+            # TSVには気象が無いため、気象だけHTML版から補うのは別経路で行う。
+            # ここでは気象なしで返し、呼び出し側でHTMLフォールバック時に上書きする。
+            parsed.setdefault("weather", None)
+            return parsed, "boatcast-tsv", 200
+    except Exception as e:  # noqa: BLE001 - HTMLフォールバックへ
+        last_exc = e
+    # HTMLフォールバック
+    url = f"{BASE_PC}/beforeinfo?rno={rno}&jcd={jcd}&hd={hd}"
+    html, status = fetch_race_page(url, state)
+    parsed = parse_beforeinfo_html(html)
+    return parsed, "boatrace-html", status
+
+
+# ---------------------------------------------------------------------------
+# パース：結果
+# ---------------------------------------------------------------------------
+
+def parse_raceresult_html(html):
+    """結果ページをパースする。戻り値: {finish, trifecta, payout, weather}。"""
+    if "データがありません" in html:
+        return None
+    soup = BeautifulSoup(html, "lxml")
+    tables = soup.find_all("table", class_="is-w495")
+    if len(tables) < 3:
+        raise ValueError("結果テーブルが見つからなかった")
+    # 着順テーブル
+    finish = []
+    for tr in tables[0].find_all("tr")[1:]:
+        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+        if len(cells) >= 2:
+            waku = parse_int(norm_digits(cells[1]))
+            if waku:
+                finish.append(waku)
+    if len(finish) != 6:
+        raise ValueError(f"着順が6艇分読めなかった（{len(finish)}艇）")
+    # 払戻テーブル（3番目の is-w495）
+    trifecta = None
+    payout = None
+    for tr in tables[2].find_all("tr"):
+        cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
+        if len(cells) >= 3 and norm_text(cells[0]) == "3連単":
+            trifecta = norm_text(cells[1]).replace(" ", "")
+            payout = parse_int(cells[2].replace("¥", "").replace(",", ""))
+            break
+    weather = parse_weather_block(soup)
+    return {"finish": finish, "trifecta": trifecta, "payout": payout,
+            "weather": weather}
+
+
+# ---------------------------------------------------------------------------
+# 安全弁・前回値保持・診断
+# ---------------------------------------------------------------------------
+
+def validate_race_data(race):
+    """安全弁。戻り値: (ok, problems)。
+
+    - 6艇そろっているか、登録番号が数値か → 通らなければレース全体が無効
+    - 展示タイムが 6.0〜7.5 の範囲内か → 外れていれば展示を null にする
+    - 結果が1〜6の順列か、3連単が着順上位3艇と一致するか → 外れていれば結果を null にする
+    通らない項目は「未取得」として明示し、デフォルト値を実測のように扱わない。
+    """
+    problems = []
+    boats = race.get("boats", [])
+    if len(boats) != 6:
+        problems.append(f"艇数が6ではない（{len(boats)}艇）")
+        return False, problems
+    for b in boats:
+        rid = b.get("racer_id")
+        if not isinstance(rid, int) or rid <= 0:
+            problems.append(f"枠{b.get('waku')}の登録番号が不正（{rid!r}）")
+        if not b.get("name"):
+            problems.append(f"枠{b.get('waku')}の選手名が空")
+        wr = b.get("win_rate")
+        if wr is not None and not (0.0 <= wr <= 10.0):
+            problems.append(f"枠{b.get('waku')}の全国勝率が範囲外（{wr}）")
+        et = b.get("exhibition_time")
+        if et is not None and not (6.0 <= et <= 7.5):
+            problems.append(f"枠{b.get('waku')}の展示タイムが範囲外（{et}）")
+    if problems:
+        return False, problems
+    return True, problems
+
+
+def sanitize_exhibition(race):
+    """展示タイムの範囲外チェック：外れている艇の展示を null にする。"""
+    for b in race.get("boats", []):
+        et = b.get("exhibition_time")
+        if et is not None and not (6.0 <= et <= 7.5):
+            b["exhibition_time"] = None
+            b["exhibition_st"] = None
+            b["exhibition_f"] = False
+
+
+def sanitize_result(race):
+    """結果の整合チェック：着順が1〜6の順列でなければ結果を null にする。"""
+    res = race.get("result")
+    if not res:
+        return
+    fin = res.get("finish") or []
+    if sorted(fin) != [1, 2, 3, 4, 5, 6]:
+        race["result"] = None
+        return
+    tri = res.get("trifecta")
+    expect = "-".join(str(x) for x in fin[:3])
+    if tri and tri != expect:
+        race["result"] = None
+        return
+    if res.get("payout") is not None and res["payout"] <= 0:
+        race["result"] = None
+
+
+def _venue_output_path(out_dir, jcd):
+    return os.path.join(out_dir, f"races_today_{jcd}.json")
+
+
+def load_previous_races(out_dir, date_str, jcd):
+    """前回の出力JSONから同日・同場のレースを {rno: race} で返す。
+    場別ファイル races_today_{jcd}.json を優先し、無ければ旧来の
+    races_today.json（venue.jcd が一致する場合のみ）を読む。"""
+    for path in (_venue_output_path(out_dir, jcd),
+                 os.path.join(out_dir, "races_today.json")):
+        try:
+            with open(path, encoding="utf-8") as f:
+                prev = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if prev.get("date") != date_str:
+            continue
+        venue = prev.get("venue") or {}
+        if venue.get("jcd") != jcd:
+            continue
+        return {r["rno"]: r for r in prev.get("races", []) if "rno" in r}
+    return {}
+
+
+def load_previous_weather(out_dir, date_str, jcd):
+    """前回の出力JSONから同日・同場の気象を {rno: weather} で返す。"""
+    races = load_previous_races(out_dir, date_str, jcd)
+    return {rno: r.get("weather") for rno, r in races.items() if r.get("weather")}
+
+
+def write_pipeline_diag(diag, out_dir):
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+        with open(os.path.join(out_dir, "pipeline_diag.json"), "w", encoding="utf-8") as f:
+            json.dump(diag, f, ensure_ascii=False, indent=2)
+        print(f"pipeline diag written: {os.path.join(out_dir, 'pipeline_diag.json')}")
+    except Exception as e:  # noqa: BLE001 - 診断の書き出し失敗で本処理を止めない
+        print(f"pipeline diag write warning: {e}")
+
+
+def clean_race_for_output(race):
+    """内部フィールド（_venue_title 等）を除いた M1 スキーマの race を返す。"""
+    out = {k: v for k, v in race.items() if not k.startswith("_")}
+    if out.get("weather"):
+        out["weather"] = {k: v for k, v in out["weather"].items()
+                          if not k.startswith("_")}
+    return out
+
+
+def build_output(date_str, venue, races, source_note):
+    races_out = [clean_race_for_output(r) for r in sorted(races, key=lambda x: x["rno"])]
+    notes = [
+        "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
+        "潮位は未取得（潮位の自動取得はM4の宿題）。tide は null。",
+        "今節成績は出走表発表時点のもの（当日の走りは含まない）。",
+        "風向は直前情報・結果ページの風向アイコン（is-windN）から推定したもの。",
+    ]
+    return {
+        "date": date_str,
+        "last_updated": datetime.datetime.now(JST).isoformat(timespec="seconds"),
+        "notes": notes,
+        "races": races_out,
+        "source": source_note,
+        "venue": venue,
+    }
+
+
+def write_output(data, out_dir, filename="races_today.json"):
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, filename)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    print(f"output written: {path} ({len(data['races'])} races)")
+
+
+# ---------------------------------------------------------------------------
+# 場単位の更新
+# ---------------------------------------------------------------------------
+
+def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
+    """1場1日分の取得〜レース一覧の構築。戻り値: (races, venue_info, diag_venue)。
+
+    mode: racelist / beforeinfo / results / all
+    beforeinfo 単独モードでは締切20分以内のレースだけを対象にする。
+    """
+    date_str = date.strftime("%Y-%m-%d")
+    hd = date.strftime("%Y%m%d")
+    venue_name = JCD_NAME.get(jcd, jcd)
+    prev = load_previous_races(out_dir, date_str, jcd)
+    diag_races = {}
+    races_by_rno = {}
+    venue_title = ""
+    day_label = ""
+
+    def diag(rno, kind, status, http_status=None, reason=None):
+        d = diag_races.setdefault(rno, {})
+        d[kind] = {"status": status, "http_status": http_status, "reason": reason}
+
+    # --- 出走表（racelist / all モード。beforeinfo 単独では既存JSONが無ければ取得） ---
+    need_racelist = mode in ("racelist", "all")
+    if mode == "beforeinfo" and not prev:
+        need_racelist = True
+    if need_racelist:
+        for rno in range(1, 13):
+            if state.aborted:
+                diag(rno, "racelist", "aborted", reason="403連続で打ち切り")
+                continue
+            url = f"{BASE_PC}/racelist?rno={rno}&jcd={jcd}&hd={hd}"
+            try:
+                html, status = fetch_race_page(url, state)
+                race = parse_racelist_html(html, jcd, rno)
+                if race is None:
+                    diag(rno, "racelist", "no_data", http_status=status,
+                         reason="開催なし／未発表（データがありません）")
+                    continue
+                # 開催タイトル・何日目（1R目から取る）
+                if not venue_title:
+                    venue_title = race.pop("_venue_title")
+                    day_label = race.pop("_day_label")
+                else:
+                    race.pop("_venue_title", None)
+                    race.pop("_day_label", None)
+                # 開催一覧JSONがあれば grade / 進入固定をそちらで補強する
+                if holding and jcd in holding:
+                    h = holding[jcd]
+                    titles = h.get("race_titles", [])
+                    fixed = h.get("entry_fixed", [])
+                    if rno - 1 < len(titles):
+                        race["_race_title"] = titles[rno - 1]
+                    if rno - 1 < len(fixed):
+                        race["fixed_entry"] = (fixed[rno - 1] == "1")
+                race["grade"] = grade_from_title(race.get("_race_title", ""),
+                                                 race.get("fixed_entry", False))
+                # 前回値があれば展示・結果・気象を引き継ぐ（後で上書きされる）
+                if rno in prev:
+                    old = prev[rno]
+                    for i, b in enumerate(race["boats"]):
+                        ob = old["boats"][i] if i < len(old.get("boats", [])) else {}
+                        for k in ("exhibition_time", "exhibition_st",
+                                  "exhibition_f", "tilt"):
+                            b[k] = ob.get(k, b.get(k))
+                    race["weather"] = old.get("weather")
+                    race["result"] = old.get("result")
+                    race["entry"] = old.get("entry", race["entry"])
+                    race["prev_inside_win"] = old.get("prev_inside_win", False)
+                    race["prev_big_payout"] = old.get("prev_big_payout", False)
+                    race["night_temp_drop"] = old.get("night_temp_drop", False)
+                    race["tide"] = old.get("tide")
+                ok, problems = validate_race_data(race)
+                if not ok:
+                    diag(rno, "racelist", "invalid", http_status=status,
+                         reason="; ".join(problems))
+                    if rno in prev:
+                        races_by_rno[rno] = prev[rno]
+                        diag(rno, "racelist", "kept_previous",
+                             reason="検証失敗のため前回値を保持: " + "; ".join(problems))
+                    continue
+                races_by_rno[rno] = race
+                diag(rno, "racelist", "ok", http_status=status)
+            except FetchAborted as e:
+                diag(rno, "racelist", "aborted", reason=str(e))
+                break
+            except Exception as e:  # noqa: BLE001 - 1レースの失敗で全体を止めない
+                diag(rno, "racelist", "failed", reason=f"{type(e).__name__}: {e}")
+                if rno in prev:
+                    races_by_rno[rno] = prev[rno]
+                    diag(rno, "racelist", "kept_previous", reason=str(e))
+            time.sleep(SLEEP_SEC)
+    else:
+        # beforeinfo / results 単独モード：既存JSONを土台にする
+        races_by_rno = dict(prev)
+        for rno, r in races_by_rno.items():
+            diag(rno, "racelist", "skipped",
+                 reason="既存JSONを土台にした（racelist未取得）")
+
+    if not races_by_rno:
+        return [], {"jcd": jcd, "name": venue_name, "title": venue_title}, {
+            "name": venue_name, "status": "no_races", "races": diag_races}
+
+    # 開催タイトルが未取得なら holding から補う
+    if not venue_title and holding and jcd in holding:
+        h = holding[jcd]
+        venue_title = h.get("title", "")
+        day_label = h.get("daily_title", "")
+    venue_title_full = f"{venue_title}・{day_label}" if day_label else venue_title
+
+    # --- 直前情報（beforeinfo / all モード） ---
+    if mode in ("beforeinfo", "all"):
+        # ライブ運用（beforeinfo 単独）では場単位の最新気象（sui TSV）を1回だけ取る。
+        # all モードでは結果ページのレース別気象が後で入るため使わない。
+        sui_weather = None
+        if mode == "beforeinfo":
+            sui_weather = fetch_sui_weather(jcd, date, state)
+        target_rnos = sorted(races_by_rno.keys())
+        if mode == "beforeinfo":
+            # 締切20分以内のレースだけを対象にする
+            if now_jst is None:
+                now_jst = datetime.datetime.now(JST)
+            kept = []
+            for rno in target_rnos:
+                dl = races_by_rno[rno].get("deadline")
+                if not dl:
+                    continue
+                hh, mm = dl.split(":")
+                dl_dt = now_jst.replace(hour=int(hh), minute=int(mm),
+                                        second=0, microsecond=0)
+                delta_min = (dl_dt - now_jst).total_seconds() / 60.0
+                if 0 <= delta_min <= 20:
+                    kept.append(rno)
+            target_rnos = kept
+        for rno in target_rnos:
+            if state.aborted:
+                diag(rno, "beforeinfo", "aborted", reason="403連続で打ち切り")
+                continue
+            race = races_by_rno[rno]
+            try:
+                parsed, source, status = fetch_beforeinfo(jcd, date, rno, state)
+                pb = parsed.get("boats", {})
+                n_filled = 0
+                for b in race["boats"]:
+                    p = pb.get(b["waku"], {})
+                    # 氏名が食い違う場合は枠ずれの恐れがあるためその艇は更新しない
+                    if p.get("name") and p["name"] != b["name"]:
+                        continue
+                    if p.get("exhibition_time") is not None:
+                        b["exhibition_time"] = p["exhibition_time"]
+                        n_filled += 1
+                    if p.get("exhibition_st") is not None:
+                        b["exhibition_st"] = p["exhibition_st"]
+                        b["exhibition_f"] = bool(p.get("exhibition_f"))
+                    if p.get("tilt") is not None:
+                        b["tilt"] = p["tilt"]
+                if parsed.get("entry"):
+                    race["entry"] = parsed["entry"]
+                # 気象：結果の気象が未設定の場合のみ入れる。
+                # ライブ運用では sui（場単位・最新値）を優先し、無ければ直前情報ページの気象を使う。
+                if race.get("weather") is None:
+                    if sui_weather is not None:
+                        w = dict(sui_weather)
+                        w.pop("_sui_raw", None)
+                        race["weather"] = w
+                    elif parsed.get("weather"):
+                        w = dict(parsed["weather"])
+                        w.pop("_asof", None)
+                        race["weather"] = w
+                sanitize_exhibition(race)
+                diag(rno, "beforeinfo", "ok" if n_filled else "no_exhibition",
+                     http_status=status,
+                     reason=f"via {source}（展示タイム取得 {n_filled}/6艇）")
+            except FetchAborted as e:
+                diag(rno, "beforeinfo", "aborted", reason=str(e))
+                break
+            except Exception as e:  # noqa: BLE001
+                diag(rno, "beforeinfo", "failed",
+                     reason=f"{type(e).__name__}: {e}（前回値を保持）")
+            time.sleep(SLEEP_SEC)
+
+    # --- 結果（results / all モード） ---
+    if mode in ("results", "all"):
+        for rno in sorted(races_by_rno.keys()):
+            if state.aborted:
+                diag(rno, "result", "aborted", reason="403連続で打ち切り")
+                continue
+            race = races_by_rno[rno]
+            url = f"{BASE_PC}/raceresult?rno={rno}&jcd={jcd}&hd={hd}"
+            try:
+                html, status = fetch_race_page(url, state)
+                res = parse_raceresult_html(html)
+                if res is None:
+                    diag(rno, "result", "no_data", http_status=status,
+                         reason="未確定（データがありません）")
+                    continue
+                race["result"] = {"finish": res["finish"],
+                                  "payout": res["payout"],
+                                  "trifecta": res["trifecta"]}
+                sanitize_result(race)
+                if res.get("weather"):
+                    w = dict(res["weather"])
+                    w.pop("_asof", None)
+                    race["weather"] = w
+                diag(rno, "result", "ok" if race["result"] else "invalid_result",
+                     http_status=status,
+                     reason=None if race["result"] else "結果の整合チェックで null にした")
+            except FetchAborted as e:
+                diag(rno, "result", "aborted", reason=str(e))
+                break
+            except Exception as e:  # noqa: BLE001
+                diag(rno, "result", "failed",
+                     reason=f"{type(e).__name__}: {e}（前回値を保持）")
+            time.sleep(SLEEP_SEC)
+        # 前走フラグを結果から再計算する（M1の手作業フラグと同一の定義）
+        races_sorted = [races_by_rno[r] for r in sorted(races_by_rno.keys())]
+        first_temp = None
+        for i, race in enumerate(races_sorted):
+            w = race.get("weather") or {}
+            if first_temp is None and w.get("temp") is not None:
+                first_temp = w["temp"]
+            if i == 0:
+                race["prev_inside_win"] = False
+                race["prev_big_payout"] = False
+            else:
+                prev = races_sorted[i - 1]
+                pr = prev.get("result") or {}
+                fin = pr.get("finish") or []
+                race["prev_inside_win"] = bool(fin and fin[0] == 1)
+                race["prev_big_payout"] = bool(
+                    pr.get("payout") is not None and pr["payout"] >= 10000)
+            race["night_temp_drop"] = bool(
+                race["rno"] >= 9 and first_temp is not None
+                and w.get("temp") is not None and w["temp"] < first_temp)
+
+    races = [races_by_rno[r] for r in sorted(races_by_rno.keys())]
+    venue = {"jcd": jcd, "name": venue_name, "title": venue_title_full}
+    return races, venue, {"name": venue_name, "title": venue_title_full,
+                          "status": "ok", "races": diag_races}
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description="BoatRaceSim データ自動取得（M2）")
+    p.add_argument("--mode", required=True,
+                   choices=["racelist", "beforeinfo", "results", "all"],
+                   help="取得モード")
+    p.add_argument("--date", default=None,
+                   help="対象日 YYYY-MM-DD（省略時は当日 JST）")
+    p.add_argument("--jcd", default=None,
+                   help="場コード（2桁）。カンマ区切りで複数指定可。"
+                        "省略時は月間スケジュールから当日の開催場を全て取得する")
+    p.add_argument("--out-dir", default=DATA_DIR,
+                   help="出力先ディレクトリ（既定: data）。テスト時は別ディレクトリを指定する")
+    return p.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    if args.date:
+        date = datetime.date.fromisoformat(args.date)
+    else:
+        date = datetime.datetime.now(JST).date()
+    date_str = date.strftime("%Y-%m-%d")
+    state = FetchState()
+    now_jst = datetime.datetime.now(JST)
+
+    holding = {}
+    try:
+        holding = fetch_holding_list(date, state)
+        if holding:
+            print(f"holding list: {len(holding)} venues for {date_str}")
+    except FetchAborted:
+        print("holding list aborted (403連続)")
+
+    if args.jcd:
+        jcds = [c.strip() for c in args.jcd.split(",") if c.strip()]
+    else:
+        try:
+            jcds = fetch_schedule(date, state)
+            print(f"schedule: {len(jcds)} venues for {date_str}: {','.join(jcds)}")
+        except FetchAborted:
+            print("schedule fetch aborted (403連続)")
+            jcds = []
+        except Exception as e:  # noqa: BLE001 - holding へのフォールバック
+            print(f"schedule fetch failed ({e}); holding list にフォールバック")
+            jcds = sorted(holding.keys())
+        if not jcds and holding:
+            print("schedule が空のため holding list を使う")
+            jcds = sorted(holding.keys())
+    if not jcds:
+        print("対象の開催場が見つからなかった")
+        return 1
+
+    diag = {
+        "generated_at": now_jst.isoformat(timespec="seconds"),
+        "date": date_str,
+        "mode": args.mode,
+        "venues": {},
+        "aborted_403": False,
+    }
+    # 代表場：丸亀(15)が当日開催中なら丸亀、無ければ当日最初の開催場。
+    # data/races_today.json は代表場のコピー（index.html が読む単一ファイル）。
+    # 全ての場は data/races_today_{jcd}.json にも書き出し、互いを上書きしない。
+    primary_jcd = "15" if "15" in jcds else jcds[0]
+    updated = 0
+    for jcd in jcds:
+        if state.aborted:
+            diag["venues"][jcd] = {"name": JCD_NAME.get(jcd, jcd),
+                                   "status": "aborted_403", "races": {}}
+            continue
+        print(f"== {jcd} {JCD_NAME.get(jcd, jcd)} {date_str} mode={args.mode} ==")
+        try:
+            races, venue, vdiag = update_venue(
+                jcd, date, args.mode, state, args.out_dir,
+                holding=holding, now_jst=now_jst)
+        except FetchAborted as e:
+            print(f"  aborted: {e}")
+            diag["venues"][jcd] = {"name": JCD_NAME.get(jcd, jcd),
+                                   "status": "aborted_403",
+                                   "reason": str(e), "races": {}}
+            continue
+        diag["venues"][jcd] = vdiag
+        if races:
+            source_note = (
+                "boatrace.jp 公式出走表・直前情報・結果"
+                "（直前情報は race.boatcast.jp のTSVを主経路とし、"
+                "取れない場合は公式HTMLにフォールバック）。"
+                "カード類のデータは使っていない。"
+            )
+            data = build_output(date_str, venue, races, source_note)
+            write_output(data, args.out_dir, f"races_today_{jcd}.json")
+            if jcd == primary_jcd:
+                write_output(data, args.out_dir, "races_today.json")
+            updated += len(races)
+        else:
+            print(f"  no races for {jcd} ({date_str})")
+    diag["aborted_403"] = state.aborted
+    diag["updated_races"] = updated
+    write_pipeline_diag(diag, args.out_dir)
+    print(f"done: {updated} races updated, aborted_403={state.aborted}")
+    return 0 if updated > 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
