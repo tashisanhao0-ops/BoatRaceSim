@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-16T13:35:10+09:00",
+  "generated_at": "2026-12-16T14:36:39+09:00",
   "date": "2026-12-16",
-  "mode": "racelist",
+  "mode": "beforeinfo",
   "venues": {
     "15": {
       "name": "丸亀",
@@ -10,91 +10,101 @@
       "races": {
         "1": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "2": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "3": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "4": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "5": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
     }
   },
   "aborted_403": false,
-  "updated_races": 12
+  "updated_races": 12,
+  "poll_heartbeat": {
+    "last_poll_at": "2026-12-16T14:36:39+09:00",
+    "last_success_at": "2026-12-16T14:36:39+09:00",
+    "last_exhibition_at": null,
+    "consecutive_failures": 0,
+    "last_error": null,
+    "fetched": [],
+    "exhibition_fetched": [],
+    "next_deadline_at": "2026-12-16T15:21:00+09:00"
+  }
 }
