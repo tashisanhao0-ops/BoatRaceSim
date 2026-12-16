@@ -421,7 +421,28 @@
         }
       ],
       "weather": null,
-      "result": null,
+      "result": {
+        "finish": [
+          2,
+          3,
+          1,
+          4,
+          5,
+          6
+        ],
+        "trifecta": "2-3-1",
+        "payout": 8040,
+        "kimarite": "差し",
+        "weather": {
+          "temp": 10,
+          "condition": "曇り",
+          "wind_speed": 1,
+          "wind_dir": "北東",
+          "water_temp": 17,
+          "wave": 1,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -868,7 +889,28 @@
         }
       ],
       "weather": null,
-      "result": null,
+      "result": {
+        "finish": [
+          3,
+          4,
+          2,
+          6,
+          1,
+          5
+        ],
+        "trifecta": "3-4-2",
+        "payout": 31880,
+        "kimarite": "まくり",
+        "weather": {
+          "temp": 11,
+          "condition": "曇り",
+          "wind_speed": 1,
+          "wind_dir": "東",
+          "water_temp": 17,
+          "wave": 1,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -1315,9 +1357,30 @@
         }
       ],
       "weather": null,
-      "result": null,
+      "result": {
+        "finish": [
+          1,
+          2,
+          4,
+          6,
+          3,
+          5
+        ],
+        "trifecta": "1-2-4",
+        "payout": 3560,
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 11,
+          "condition": "曇り",
+          "wind_speed": 1,
+          "wind_dir": "東",
+          "water_temp": 17,
+          "wave": 1,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": false,
-      "prev_big_payout": false,
+      "prev_big_payout": true,
       "night_temp_drop": false,
       "tide": null
     },
@@ -1734,8 +1797,29 @@
         }
       ],
       "weather": null,
-      "result": null,
-      "prev_inside_win": false,
+      "result": {
+        "finish": [
+          1,
+          3,
+          5,
+          2,
+          6,
+          4
+        ],
+        "trifecta": "1-3-5",
+        "payout": 1200,
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 11,
+          "condition": "曇り",
+          "wind_speed": 2,
+          "wind_dir": "東",
+          "water_temp": 18,
+          "wave": 1,
+          "_asof": ""
+        }
+      },
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": null
@@ -2188,8 +2272,29 @@
         }
       ],
       "weather": null,
-      "result": null,
-      "prev_inside_win": false,
+      "result": {
+        "finish": [
+          1,
+          3,
+          4,
+          2,
+          5,
+          6
+        ],
+        "trifecta": "1-3-4",
+        "payout": 1150,
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 11,
+          "condition": "曇り",
+          "wind_speed": 1,
+          "wind_dir": "東",
+          "water_temp": 17,
+          "wave": 1,
+          "_asof": ""
+        }
+      },
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": null
@@ -2621,8 +2726,29 @@
         }
       ],
       "weather": null,
-      "result": null,
-      "prev_inside_win": false,
+      "result": {
+        "finish": [
+          1,
+          3,
+          6,
+          4,
+          5,
+          2
+        ],
+        "trifecta": "1-3-6",
+        "payout": 6510,
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 12,
+          "condition": "曇り",
+          "wind_speed": 0,
+          "wind_dir": "無風",
+          "water_temp": 17,
+          "wave": 0,
+          "_asof": ""
+        }
+      },
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": null
@@ -3061,8 +3187,29 @@
         }
       ],
       "weather": null,
-      "result": null,
-      "prev_inside_win": false,
+      "result": {
+        "finish": [
+          1,
+          3,
+          2,
+          6,
+          4,
+          5
+        ],
+        "trifecta": "1-3-2",
+        "payout": 1440,
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 12,
+          "condition": "曇り",
+          "wind_speed": 1,
+          "wind_dir": "東",
+          "water_temp": 17,
+          "wave": 1,
+          "_asof": ""
+        }
+      },
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": null
@@ -3501,8 +3648,29 @@
         }
       ],
       "weather": null,
-      "result": null,
-      "prev_inside_win": false,
+      "result": {
+        "finish": [
+          2,
+          6,
+          1,
+          3,
+          4,
+          5
+        ],
+        "trifecta": "2-6-1",
+        "payout": 14830,
+        "kimarite": "差し",
+        "weather": {
+          "temp": 12,
+          "condition": "晴",
+          "wind_speed": 1,
+          "wind_dir": "東",
+          "water_temp": 17,
+          "wave": 1,
+          "_asof": ""
+        }
+      },
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": null
@@ -3927,9 +4095,30 @@
         }
       ],
       "weather": null,
-      "result": null,
+      "result": {
+        "finish": [
+          1,
+          5,
+          3,
+          2,
+          4,
+          6
+        ],
+        "trifecta": "1-5-3",
+        "payout": 4900,
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 12,
+          "condition": "晴",
+          "wind_speed": 3,
+          "wind_dir": "東",
+          "water_temp": 18,
+          "wave": 2,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": false,
-      "prev_big_payout": false,
+      "prev_big_payout": true,
       "night_temp_drop": false,
       "tide": null
     },
@@ -4395,8 +4584,29 @@
         }
       ],
       "weather": null,
-      "result": null,
-      "prev_inside_win": false,
+      "result": {
+        "finish": [
+          1,
+          3,
+          2,
+          4,
+          5,
+          6
+        ],
+        "trifecta": "1-3-2",
+        "payout": 730,
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 13,
+          "condition": "晴",
+          "wind_speed": 1,
+          "wind_dir": "東",
+          "water_temp": 18,
+          "wave": 1,
+          "_asof": ""
+        }
+      },
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": null
@@ -4856,8 +5066,29 @@
         }
       ],
       "weather": null,
-      "result": null,
-      "prev_inside_win": false,
+      "result": {
+        "finish": [
+          1,
+          3,
+          4,
+          5,
+          2,
+          6
+        ],
+        "trifecta": "1-3-4",
+        "payout": 640,
+        "kimarite": "抜き",
+        "weather": {
+          "temp": 13,
+          "condition": "晴",
+          "wind_speed": 1,
+          "wind_dir": "東",
+          "water_temp": 18,
+          "wave": 1,
+          "_asof": ""
+        }
+      },
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": null
@@ -5324,8 +5555,29 @@
         }
       ],
       "weather": null,
-      "result": null,
-      "prev_inside_win": false,
+      "result": {
+        "finish": [
+          1,
+          2,
+          4,
+          3,
+          5,
+          6
+        ],
+        "trifecta": "1-2-4",
+        "payout": 880,
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 13,
+          "condition": "曇り",
+          "wind_speed": 0,
+          "wind_dir": "無風",
+          "water_temp": 17,
+          "wave": 0,
+          "_asof": ""
+        }
+      },
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": null
