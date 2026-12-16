@@ -2,9 +2,12 @@
 """
 BoatRaceSim データ自動取得スクリプト（M2）
 
-boatrace.jp 公式ページ（出走表・直前情報・結果）と race.boatcast.jp の
-TSV（直前情報の主経路）からデータを取得し、M1 と同じスキーマの
-data/races_today.json を書き出す。
+boatrace.jp 公式ページ（出走表・直前情報）と race.boatcast.jp の
+TSV（直前情報の主経路）、Boatrace Open API（結果の主経路）からデータを
+取得し、M1 と同じスキーマの data/races_today.json を書き出す。
+結果ページは boatrace.jp HTML では Actions からも 403 で弾かれるため
+（2026-12-16 の run #8 で判明）、Open API を主経路にし、HTML は
+フォールバックに残す。
 
 取得・パース・検証・JSON書き出しに専念する。シミュレーション計算は
 行わない（シミュレーションエンジンは index.html 内の唯一の正）。
@@ -58,6 +61,22 @@ JST = datetime.timezone(datetime.timedelta(hours=9))
 BASE_PC = "https://boatrace.jp/owpc/pc/race"
 BASE_SCHEDULE = "https://boatrace.jp/owpc/pc/race/monthlyschedule"
 BASE_BOATCAST = "https://race.boatcast.jp"
+
+# Boatrace Open API（結果取得の主経路）。非公式JSON・GitHub Pages 配信。
+# 2026-12-16 17:11 の手動 results run #8 で判明：GitHub Actions からも
+# boatrace.jp の結果ページ（HTML）が 403 で弾かれる（江戸川1Rで403が5回
+# 連続し、残り13場も全て aborted_403、結果0件）。出走表・展示は boatcast
+# （TSV）経由で届くため、前に「Actions なら boatrace.jp に届く」と言った
+# のは見落としだった。結果ページは HTML 経路では取れない。
+# そこで結果取得は Open API を主経路にする。1日1ファイル・全24場。
+# boatrace.jp HTML はフォールバックに残す（Open API が取れないときだけ）。
+OPEN_API_BASE = "https://boatraceopenapi.github.io/api/v1"
+OPEN_API_ARCHIVE_BASE = "https://boatraceopenapi.github.io/api-archive/v1"
+OPEN_API_V1_SINCE = "2025-01-01"        # v1 本体は 2025-01-01〜現在
+OPEN_API_ARCHIVE_SINCE = "2020-01-01"   # アーカイブは 2020-01-01〜2024-12-31
+
+# 決まり手の正規形（日本語）。parse_kimarite_html / KIMARITE_MAP と同じ集合。
+KIMARITE_SET = {"逃げ", "差し", "まくり", "まくり差し", "抜き", "恵まれ"}
 
 HEADERS = {
     "User-Agent": (
@@ -147,6 +166,9 @@ class FetchState:
     def __init__(self):
         self.consecutive_403 = 0
         self.aborted = False
+        # Open API の日次ファイル（date_str -> dict。取れなければ None）。
+        # 1回の実行で全場・全レースが同じファイルを共有する。
+        self.open_api_cache = {}
 
 
 def _is_403(exc):
@@ -1006,6 +1028,106 @@ def parse_kimarite_html(soup):
     return None
 
 
+def fetch_openapi_day(date_str, state):
+    """Open API の日次ファイル（全24場・1日分）を1回だけ取って state に
+    キャッシュする。戻り値: 日次JSONの dict。取れなければ None。
+    1回の実行（＝1プロセス）で全場・全レースが同じファイルを共有するため、
+    ポーリングの各 tick でも1回だけの取得で済む。
+    Open API は GitHub Pages 配信のため、ここの失敗は boatrace.jp の
+    403連続カウント（state.consecutive_403）には入れない。"""
+    if date_str in state.open_api_cache:
+        return state.open_api_cache[date_str]
+    data = None
+    ymd = date_str.replace("-", "")
+    if date_str >= OPEN_API_V1_SINCE:
+        url = f"{OPEN_API_BASE}/{date_str[:4]}/{ymd}.json"
+    elif date_str >= OPEN_API_ARCHIVE_SINCE:
+        url = f"{OPEN_API_ARCHIVE_BASE}/{date_str[:4]}/{ymd}.json"
+    else:
+        state.open_api_cache[date_str] = None
+        return None
+    last_exc = None
+    for attempt in range(3):
+        try:
+            resp = requests.get(url, headers=HEADERS, timeout=30)
+            if resp.status_code == 404:
+                # 対象日が範囲外（まだ配信されていない等）。フォールバックへ。
+                break
+            resp.raise_for_status()
+            data = resp.json()
+            break
+        except Exception as e:  # noqa: BLE001
+            last_exc = e
+            if attempt < 2:
+                time.sleep(RETRY_SLEEP_SEC)
+    if data is None and last_exc is not None:
+        print(f"  openapi day fetch failed ({date_str}): {last_exc}")
+    state.open_api_cache[date_str] = data
+    return data
+
+
+def parse_openapi_result(api_result):
+    """Open API の result をアプリの result 形式に変換する。
+    戻り値: {finish, trifecta, payout, kimarite, weather}。
+    未終了（全艇の place_number が null）の場合は None。
+    finish は place_number 順の艇番（entry_number）リスト。アプリの finish・
+    trifecta は艇番で統一されている（公式の結果表の「枠」欄も艇番で、
+    HTML パーサーも同じ欄を読む）。前付けでコースと艇番が違うレースでも、
+    艇番で揃える。着順が付かない艇（フライング place=16、失格 place=7/9/10
+    等、place が null）は末尾に回す。艇番は常に 1〜6 の順列になるため、
+    末尾回しでも順列は崩れない。"""
+    if not api_result:
+        return None
+    racers = api_result.get("racers") or {}
+    if not racers:
+        return None
+    # 未終了：全艇の place_number が null
+    if all((r or {}).get("place_number") is None for r in racers.values()):
+        return None
+    valid = []   # (place, entry)
+    others = []  # (place_key, entry)
+    for key, r in racers.items():
+        r = r or {}
+        place = r.get("place_number")
+        entry = r.get("entry_number")
+        if not isinstance(entry, int):
+            try:
+                entry = int(key)
+            except (TypeError, ValueError):
+                continue
+        if isinstance(place, int) and 1 <= place <= 6:
+            valid.append((place, entry))
+        else:
+            # place が null の艇は最後尾扱い（place_key=99）。
+            place_key = place if isinstance(place, int) else 99
+            others.append((place_key, entry))
+    valid.sort(key=lambda x: x[0])
+    finish = [e for _, e in valid]
+    others.sort(key=lambda x: (x[0], x[1]))
+    finish.extend(e for _, e in others)
+    if len(finish) != 6 or sorted(finish) != [1, 2, 3, 4, 5, 6]:
+        # 艇数が6でない等、想定外の形。でっち上げず None を返す。
+        return None
+    tri_list = (api_result.get("payouts") or {}).get("trifecta") or []
+    tri = tri_list[0] if tri_list else {}
+    trifecta = tri.get("combination")
+    payout = tri.get("amount")
+    kimarite = api_result.get("technique_number_source")
+    if kimarite is not None and kimarite not in KIMARITE_SET:
+        kimarite = "その他"
+    weather = {
+        "temp": api_result.get("air_temperature"),
+        "condition": api_result.get("weather_number_source"),
+        "wind_speed": api_result.get("wind_speed"),
+        "wind_dir": api_result.get("wind_direction_number_source"),
+        "water_temp": api_result.get("water_temperature"),
+        "wave": api_result.get("wave_height"),
+        "_asof": "",
+    }
+    return {"finish": finish, "trifecta": trifecta, "payout": payout,
+            "kimarite": kimarite, "weather": weather}
+
+
 def parse_raceresult_html(html):
     """結果ページをパースする。戻り値: {finish, trifecta, payout, kimarite, weather}。"""
     if "データがありません" in html:
@@ -1425,12 +1547,51 @@ def write_venues_today(out_dir, date_str):
 # 場単位の更新
 # ---------------------------------------------------------------------------
 
+def _apply_result(race, res, diag, rno, source, http_status=None):
+    """結果を race に入れる（Open API・HTML 共通）。
+    race["result"] は {finish, payout, trifecta, kimarite, weather}、
+    race["weather"] は weather から _asof を除いたもの。"""
+    race["result"] = {"finish": res["finish"],
+                      "payout": res["payout"],
+                      "trifecta": res["trifecta"],
+                      "kimarite": res.get("kimarite"),
+                      "weather": res.get("weather")}
+    sanitize_result(race)
+    if res.get("weather"):
+        w = dict(res["weather"])
+        w.pop("_asof", None)
+        race["weather"] = w
+    diag(rno, "result", "ok" if race["result"] else "invalid_result",
+         http_status=http_status,
+         reason=(f"via {source}" if race["result"]
+                 else "結果の整合チェックで null にした"))
+    return bool(race["result"])
+
+
 def fetch_result_for_race(race, jcd, hd, state, diag):
     """1レース分の結果を取って race["result"]（決まり手込み）に入れる。
     取れなければ result は None のまま（でっち上げない）。
     results モードと beforeinfo モード（ポーリング中の結果拾い）の両方で使う。
-    戻り値: 結果が入ったかどうか。FetchAborted は呼び出し元へ伝える。"""
+    戻り値: 結果が入ったかどうか。FetchAborted は呼び出し元へ伝える。
+    主経路は Boatrace Open API。Open API の日次ファイルが取れないときだけ
+    boatrace.jp HTML にフォールバックする。Open API のファイルは取れたが
+    そのレースの結果がまだ無い場合（未終了）は、HTML には行かない
+    （HTML は Actions から 403 で弾かれるため、無駄な 403 を増やさない）。"""
     rno = race["rno"]
+    date_str = f"{hd[:4]}-{hd[4:6]}-{hd[6:8]}"
+    # --- 主経路：Boatrace Open API ---
+    day = fetch_openapi_day(date_str, state)
+    if day is not None:
+        jcd_key = str(int(jcd))
+        api_race = ((day.get("programs") or {}).get("stadiums") or {}).get(
+            jcd_key, {}).get("races", {}).get(str(rno))
+        res = parse_openapi_result((api_race or {}).get("result"))
+        if res is not None:
+            return _apply_result(race, res, diag, rno, "openapi")
+        # Open API のファイルはあるが結果がまだ無い（未終了）。
+        diag(rno, "result", "no_data", reason="未確定（Open API に結果なし）")
+        return False
+    # --- フォールバック：boatrace.jp HTML ---
     url = f"{BASE_PC}/raceresult?rno={rno}&jcd={jcd}&hd={hd}"
     try:
         html, status = fetch_race_page(url, state)
@@ -1439,19 +1600,7 @@ def fetch_result_for_race(race, jcd, hd, state, diag):
             diag(rno, "result", "no_data", http_status=status,
                  reason="未確定（データがありません）")
             return False
-        race["result"] = {"finish": res["finish"],
-                          "payout": res["payout"],
-                          "trifecta": res["trifecta"],
-                          "kimarite": res.get("kimarite")}
-        sanitize_result(race)
-        if res.get("weather"):
-            w = dict(res["weather"])
-            w.pop("_asof", None)
-            race["weather"] = w
-        diag(rno, "result", "ok" if race["result"] else "invalid_result",
-             http_status=status,
-             reason=None if race["result"] else "結果の整合チェックで null にした")
-        return bool(race["result"])
+        return _apply_result(race, res, diag, rno, "html", http_status=status)
     except FetchAborted as e:
         diag(rno, "result", "aborted", reason=str(e))
         raise
