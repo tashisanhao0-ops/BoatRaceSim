@@ -1,6 +1,6 @@
 {
   "date": "2026-12-16",
-  "last_updated": "2026-12-16T13:37:29+09:00",
+  "last_updated": "2026-12-16T15:02:21+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は未取得（潮位の自動取得はM4の宿題）。tide は null。",
@@ -132,7 +132,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 3,
@@ -236,7 +236,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 5,
@@ -354,10 +354,17 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 12.0,
+        "condition": null,
+        "wind_speed": 2,
+        "wind_dir": "北",
+        "water_temp": 16.0,
+        "wave": 2
+      },
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
