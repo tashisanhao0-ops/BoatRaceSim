@@ -160,8 +160,9 @@ function scoreRace(race) {
 function escapeProb(race, scores) {
   const s1 = scores[1].total;
   let p = VENUE_ESCAPE_BASE + clamp((s1 - 85) * 0.01, -0.10, 0.10); // 場別1コース勝率を基準に1号艇の実力で±10pt（既定は丸亀56%）
-  const w = race.weather.wind_speed;
-  if (w >= 3) p -= (0.03 + (w - 3) * (0.08 / 3)); // 風速3mが分岐点（3mで−3pt、6mで−11pt）
+  // weather は出走表だけの時点では未取得（null）のことがある。風速不明なら補正なし。
+  const w = race.weather ? race.weather.wind_speed : null;
+  if (w != null && w >= 3) p -= (0.03 + (w - 3) * (0.08 / 3)); // 風速3mが分岐点（3mで−3pt、6mで−11pt）
   if (race.tide === 'toward_high') p += 0.02; // 追い潮はイン有利
   if (race.tide === 'toward_low') p -= 0.02; // 向かい潮はセンター有利
   if (race.prev_inside_win) p += 0.038; // インの流れ（検証で支持）
