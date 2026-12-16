@@ -1,6 +1,6 @@
 {
   "date": "2026-12-16",
-  "last_updated": "2026-12-16T17:04:48+09:00",
+  "last_updated": "2026-12-16T17:06:53+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は未取得（潮位の自動取得はM4の宿題）。tide は null。",
@@ -1179,7 +1179,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.01,
           "exhibition_f": false,
           "tilt": null
         },
@@ -1210,7 +1210,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.01,
           "exhibition_f": false,
           "tilt": null
         },
@@ -1241,7 +1241,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.01,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -1272,8 +1272,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.01,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -1310,8 +1310,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.03,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -1341,8 +1341,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.04,
+          "exhibition_f": true,
           "tilt": null
         }
       ],
