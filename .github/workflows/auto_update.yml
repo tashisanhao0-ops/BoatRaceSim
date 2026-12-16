@@ -1,17 +1,23 @@
 # BoatRaceSim データ自動取得
 #
-# 3つのジョブで update_race_data.py を回す。
+# 3種類のジョブで update_race_data.py を回す。
 # - racelist: 毎日 07:00 JST に当日開催場の出走表を取得する
-# - beforeinfo: 毎日 08:00〜21:00 JST のあいだ15分おきに、
-#   締切20分以内のレースだけ直前情報（展示タイム・スタート展示）を取得する
-#   （展示は締切の約10分前に公開されるため、15分おきの実行で拾う）
+# - poll: 毎日 08:00〜21:00 JST のあいだ、直前情報を2分おきに取得する
+#   常駐ポーリング（tools/poll_beforeinfo.sh）。締切20分以内のレースだけ
+#   対象にし、データに差分があったときだけ commit＋push する。
+#   展示は締切の約9分前に公開されるため、15分おきの定期実行では
+#   締切5〜7分前の反映に間に合わない。1ジョブは約4時間20分のシフト制で、
+#   1日3シフト（08:00〜12:20、12:20〜16:40、16:40〜21:00 JST）。
+#   ジョブが死んだら次のシフトの定時ジョブが再開する。
+#   （旧：15分おきの beforeinfo 定期実行はポーリングと二重になるため廃止）
 # - results: 毎日 22:00 JST に当日の結果照合を行う
 #
 # 手動実行（Actions到達性の確認も兼ねる）:
 #   GitHub リポジトリ → Actions →「BoatRaceSim データ自動取得」
 #   → Run workflow → mode / date / jcd を指定して実行する。
+#   mode=poll の場合は poll_minutes（分）だけポーリングを回す。
 #   実行後は data/pipeline_diag.json のコミットを確認すること。
-#   （Actions から boatrace.jp に到達できるかは初回実行で確認。
+#   （Actions から boatrace.jp / race.boatcast.jp に到達できるかは初回実行で確認。
 #   もし403等で取れない場合は、このワークフローの実行ログと
 #   data/pipeline_diag.json に失敗が記録される。
 #   その場合はVM・ブラウザ経由の手動取得に切り替える。タクティスと同じ運用）
@@ -20,10 +26,31 @@
 #   - スクリプトは1レースの失敗で全体を止めない（前回値を保持して続行する）
 #   - 失敗しても診断ファイルだけはコミットする（if: always() のステップ）
 #   - 403が5回連続したらスクリプト側で残りの取得を打ち切る
+#   - push競合は pull --rebase＋リトライ1回で対応する
+#     （tools/commit_race_data.sh。rebase競合時は origin/main に戻して
+#     次のtickで再取得する）
+#   - ポーリングの警報（ハートビート）: 各tickで update_race_data.py が
+#     data/pipeline_diag.json の "poll_heartbeat" を更新する。
+#     ウォッチドッグ（別途 cron）が2段階で判定する。
+#     第1段（ポーリングの生死）: last_poll_at / last_success_at が10分以上
+#     更新なしなら警報。ハートビートだけのコミットは5分おきに間引くため、
+#     リポジトリ上の last_poll_at は最大で約5分遅れる（10分判定に約4分の余裕）。
+#     第2段（展示データの到着）: last_exhibition_at が30分以上更新なし＋
+#     next_deadline_at が30分以内なら警報。レースが控えていない時間帯は鳴らさない。
+#     一時的な取得失敗は次tickへ進むが、連続失敗が5回を超えたら
+#     poll_beforeinfo.sh は終了コード1で終わり、このrunは失敗として残る。
+#     次の定時シフトが再開する。末尾の診断コミット（if: always()）が
+#     失敗記録入りの診断ファイルを push する。
 #
 # 注意：1場あたり12レース分のページ取得で、VM実測では1場あたり約4〜5分。
-# 14場の出走表取得は約60〜70分かかるため timeout-minutes は90にしている。
-# Actions のランナーはVMより速い見込みだが、遅い場合は場を分割すること（M3）。
+# 14場の出走表取得は約60〜70分かかるため、mode=all の手動実行は
+# 90分の壁に当たることがある（2026-12-16の run #1 がタイムアウト）。
+# racelist / results の単独実行は90分以内に収まる見込みだが、遅い場合は
+# 場を分割すること（M3）。ポーリング（beforeinfo）は boatcast TSV が
+# 主経路のため1回の取得は1〜2分程度で、2分おきの刻みに収まる。
+# ポーリングの反映速度：展示公開（締切約9分前）から2分以内のtickで拾い、
+# push直後にアプリが raw.githubusercontent.com から読むため、締切5分前
+# までにはほぼ全部、7分前は6〜7割が間に合う見込み。
 
 name: BoatRaceSim データ自動取得
 
@@ -31,16 +58,18 @@ on:
   schedule:
     # 07:00 JST = 22:00 UTC（前日）
     - cron: "0 22 * * *"
-    # 08:00〜21:00 JST = 23:00〜12:00 UTC、15分おき
-    # （最終実行は 12:45 UTC = 21:45 JST。beforeinfo 側で締切20分以内の
-    #  レースだけを対象にするため、範囲外の実行は実質何もしない）
-    - cron: "*/15 23,0-12 * * *"
     # 22:00 JST = 13:00 UTC
     - cron: "0 13 * * *"
+    # ポーリング開始（JST）: 08:00 = 23:00 UTC、12:20 = 03:20 UTC、16:40 = 07:40 UTC
+    # 各シフトは約4時間20分。ジョブ開始が遅れても終了時刻は変わらない
+    # （poll_beforeinfo.sh --until が吸収する）。
+    - cron: "0 23 * * *"
+    - cron: "20 3 * * *"
+    - cron: "40 7 * * *"
   workflow_dispatch:
     inputs:
       mode:
-        description: "取得モード（racelist / beforeinfo / results / all）"
+        description: "取得モード（racelist / beforeinfo / results / all / poll）"
         required: true
         default: "all"
         type: choice
@@ -49,6 +78,7 @@ on:
           - beforeinfo
           - results
           - all
+          - poll
       date:
         description: "対象日 YYYY-MM-DD（空欄なら当日 JST）"
         required: false
@@ -59,6 +89,11 @@ on:
         required: false
         default: ""
         type: string
+      poll_minutes:
+        description: "poll モードの実行時間（分）"
+        required: false
+        default: "30"
+        type: string
 
 permissions:
   contents: write
@@ -66,10 +101,15 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # ポーリングの1シフトは約4時間20分＋セットアップのため300分。
+    # 単独実行は早く終わる。
+    timeout-minutes: 300
     steps:
+      # pull --rebase を使うためフルクローンにしておく（shallow だと失敗する）。
       - name: チェックアウト
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Python セットアップ
         uses: actions/setup-python@v5
@@ -83,22 +123,33 @@ jobs:
         id: mode
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            HOUR_UTC=$(date -u +%H)
-            MIN_UTC=$(date -u +%M)
-            # 22:00 UTC → racelist、13:00 UTC → results、それ以外 → beforeinfo
-            if [ "$HOUR_UTC" = "22" ]; then
+            H=$((10#$(date -u +%H)))
+            M=$((10#$(date -u +%M)))
+            # 22:00 UTC → racelist（07:00 JST）、13:00 UTC → results（22:00 JST）。
+            # それ以外（08:00〜21:00 JST = 23:00〜12:00 UTC）はポーリング。
+            # 開始が遅れてもシフトの終了時刻（UTC）は変わらない。
+            if [ "$H" = 22 ]; then
               echo "mode=racelist" >> "$GITHUB_OUTPUT"
-            elif [ "$HOUR_UTC" = "13" ]; then
+            elif [ "$H" = 13 ]; then
               echo "mode=results" >> "$GITHUB_OUTPUT"
             else
-              echo "mode=beforeinfo" >> "$GITHUB_OUTPUT"
+              echo "mode=poll" >> "$GITHUB_OUTPUT"
+              if [ "$H" = 23 ] || [ "$H" -lt 3 ]; then
+                echo "poll_until=03:20" >> "$GITHUB_OUTPUT"
+              elif [ "$H" -lt 7 ] || { [ "$H" = 7 ] && [ "$M" -lt 40 ]; }; then
+                echo "poll_until=07:40" >> "$GITHUB_OUTPUT"
+              else
+                echo "poll_until=12:00" >> "$GITHUB_OUTPUT"
+              fi
             fi
           else
             echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+            echo "poll_minutes=${{ inputs.poll_minutes }}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: データ取得
+      - name: データ取得（単独モード）
         id: fetch
+        if: steps.mode.outputs.mode != 'poll'
         run: |
           ARGS="--mode ${{ steps.mode.outputs.mode }}"
           if [ -n "${{ inputs.date }}" ]; then
@@ -110,20 +161,21 @@ jobs:
           # 一部失敗しても診断を残すため、終了コードはここでは見ない
           python3 update_race_data.py $ARGS || echo "fetch exited non-zero (partial failure, see pipeline_diag.json)"
 
+      - name: ポーリング（直前情報・2分おき）
+        if: steps.mode.outputs.mode == 'poll'
+        run: |
+          if [ -n "${{ steps.mode.outputs.poll_until }}" ]; then
+            # 定時シフト：終了時刻（UTC）まで回す
+            bash tools/poll_beforeinfo.sh --until "${{ steps.mode.outputs.poll_until }}"
+          else
+            # 手動実行：指定分数だけ回す
+            bash tools/poll_beforeinfo.sh --minutes "${{ steps.mode.outputs.poll_minutes }}"
+          fi
+
       - name: 診断とデータのコミット
         if: always()
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          # data/ 以下を丸ごと add しない。バックフィルの生データ
-          # （data/results/ 等）が混ざると肥大化するため、対象ファイルだけ add する。
-          git add -- data/races_today.json data/pipeline_diag.json
-          for f in data/races_today_*.json data/venues.json data/boat_learning.json; do
-            [ -e "$f" ] && git add -- "$f"
-          done
-          if git diff --cached --quiet; then
-            echo "no changes to commit"
-          else
-            git commit -m "Update race data: ${{ steps.mode.outputs.mode }} $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            git push
-          fi
+          # 単独モード：レースデータ＋診断をコミット。
+          # ポーリング：レースデータはループ内で逐次コミット済みのため、
+          # ここでは最終の診断ファイルだけをコミットする。
+          bash tools/commit_race_data.sh --with-diag || echo "commit/push failed (see log)"
