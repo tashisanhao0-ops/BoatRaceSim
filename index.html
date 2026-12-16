@@ -551,6 +551,12 @@ function toMinutes(hhmm) {
   return (isNaN(h) || isNaN(m)) ? null : h * 60 + m;
 }
 function nowMinutes(d) { return d.getHours() * 60 + d.getMinutes(); }
+// 今日の日付（YYYY-MM-DD、ローカル時刻）。データの日付と比べて古い日の
+// データを見ているときは全レース終了扱いにするため。
+function todayStr(d) {
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + dd;
+}
 
 // 「現在のレース」＝締切が過ぎていない直近のレース。全レース終了済みなら
 // 最終レースを allDone=true で返す（締切時刻つきで表示する）。
@@ -594,13 +600,15 @@ function gradeBadgeHtml(grade) {
   return '<span class="text-slate-600">一般</span>';
 }
 
-function venueCellHtml(v, data, nowMin) {
+function venueCellHtml(v, data, nowMin, stale) {
   if (!data || !data.races || !data.races.length) {
     return '<div class="venue-cell off"><div class="venue-name">' + v.name + '</div>' +
       '<div class="venue-off">--</div><div class="venue-off">--</div></div>';
   }
   const venue = data.venue || {};
-  const cur = currentRaceFor(data.races, nowMin);
+  // データが今日のものでない（前日の残り等）ときは、時刻だけの比較では
+  // 翌日の午前中に1Rが「これから」に見えてしまうため、終日終了扱いにする。
+  const cur = currentRaceFor(data.races, stale ? 24 * 60 : nowMin);
   const day = dayLabelOf(venue);
   const flag = nighterFlagOf(venue);
   const icon = flag === 'N' ? '<span class="venue-icon">🌙</span>'
@@ -617,9 +625,11 @@ function venueCellHtml(v, data, nowMin) {
 }
 
 function renderVenueGrid(now) {
-  const nowMin = nowMinutes(now || new Date());
+  const d = now || new Date();
+  const nowMin = nowMinutes(d);
+  const stale = DATA.date !== todayStr(d);
   const el = document.getElementById('venueGrid');
-  el.innerHTML = VENUE_ORDER.map(v => venueCellHtml(v, VENUE_DATA[v.jcd], nowMin)).join('');
+  el.innerHTML = VENUE_ORDER.map(v => venueCellHtml(v, VENUE_DATA[v.jcd], nowMin, stale)).join('');
   el.querySelectorAll('.venue-cell.on').forEach(btn => {
     btn.addEventListener('click', () => openVenue(btn.dataset.jcd));
   });
