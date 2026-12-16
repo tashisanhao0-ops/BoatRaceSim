@@ -8,7 +8,7 @@
 #
 # 使い方:
 #   bash tools/poll_beforeinfo.sh --until HH:MM [--date YYYY-MM-DD]
-#     UTCの HH:MM まで回す（GitHub Actions のシフト用。開始が遅れても
+#     UTCの HH:MM まで回す（GitHub Actions の毎時起動用。開始が遅れても
 #     終了時刻は変わらない。終了時刻を過ぎていたら即終了する）。
 #   bash tools/poll_beforeinfo.sh --minutes N [--date YYYY-MM-DD]
 #     N分間回す（手動実行・テスト用。既定30分）。
@@ -20,10 +20,20 @@
 # ファイルが現れた後の tick から自動で拾い始める。ファイルが無い場の
 # 出走表HTML取得（遅い・403の恐れ）に時間を取られないための絞り込み。
 #
-# 1ジョブは最大で約4時間20分（シフト制）。Actionsの上限6時間を大きく
-# 下回る。ジョブが死んだら次のシフトの定時ジョブが再開する。
+# 起動は毎時（08:00〜21:00 JST）。1 run は次の毎時起動＋5分まで回す
+# （65分。21:00 JST の run だけ22:00 JST の結果ジョブと重ならないよう
+# 22:00 JST で終える）。開始時にリポジトリ上のハートビートを見て、
+# 他のポーリングが生きていればその予定終了時刻まで待ってから引き継ぐ
+# （下の wait_for_handover）。前の run が死んでも次の毎時起動が
+# 最大で約1時間後には引き継ぐ（旧3シフト制の最大約4時間20分から短縮）。
+# 引き継ぎ待ちのあいだは1分おきにハートビートを読み直し、古くなれば
+# 予定終了時刻を待たずに即座に引き継ぐ。
 # push競合は tools/commit_race_data.sh が pull --rebase＋リトライ1回で
 # 処理し、rebase競合時は origin/main に戻して次のtickで再取得する。
+# 長い出走表 run（07:00 JST・60〜70分）は別 run として並行に走るため、
+# ポーリングをブロックしない。concurrency グループは使わない（使えば
+# 出走表・結果の run まで直列化／キャンセルしてしまうため。詳細は
+# docs/OPERATIONS.md §4）。
 #
 # 警報（ハートビート）:
 #   各tickで update_race_data.py が data/pipeline_diag.json の
@@ -45,9 +55,173 @@
 #   で数え、5回でジョブを失敗終了させる。
 #   一時的な取得失敗はリトライ＋次tickへ進むが、連続失敗が5回を超えたら
 #   このスクリプトは終了コード1で終わる（Actionsのrunが失敗として残り、
-#   次の定時ジョブが再開する）。末尾の診断コミット（if: always()）が
+#   次の毎時起動が再開する）。末尾の診断コミット（if: always()）が
 #   失敗記録入りの診断ファイルを push する。
+#
+# 引き継ぎ用のリース（poll_expected_end_at）:
+#   このスクリプトは各 tick のコミット直前に、自分の予定終了時刻を
+#   data/pipeline_diag.json の poll_heartbeat.poll_expected_end_at
+#   （JST ISO）に書き込む。次の毎時起動が「他のポーリングが生きている」
+#   と見たとき、この時刻まで待ってから引き継ぐ（引き継ぎギャップ対策）。
+#   毎 tick 書き直すのは、update_race_data.py と record_poll_failure.py
+#   がハートビートを毎回作り直すため（未知のフィールドは消える）。
+#   トップレベルのキーにも置けない（update_race_data.py の main() が
+#   診断ファイル全体を作り直し、poll_heartbeat 以外は消えるため）。
 set -u
+
+# --- 引き継ぎ（alive check）とリース ---
+# 毎時起動の run は、開始時にリポジトリ上のハートビートを見て、他の
+# ポーリングが生きていればその予定終了時刻まで待ってから引き継ぐ。
+# 「生きていれば exit」だけだと引き継ぎギャップができる（例：08:00 の run が
+# 09:05 に終わるのに 09:00 の run が exit 済みで、10:00 まで誰も回さない）。
+# そのため生きているポーリングの予定終了時刻（リース）を待ち、
+# 待つあいだも1分おきにハートビートを読み直して、古くなれば即座に引き継ぐ。
+#
+# 生死判定のしきい値 POLL_STALE_SECONDS（既定900秒=15分）の根拠:
+#   生きているポーリングでも、リポジトリ上の last_poll_at は
+#   (a) ハートビートだけのコミットの間引き（5分おき）で最大約5分、
+#   (b) raw.githubusercontent.com の CDN キャッシュ（max-age=300）で最大約5分、
+#   (c) 1 tick の取得時間で約1〜2分、遅れて見える。最悪で約12分。
+#   「3分以内なら生きている」では (a) だけでも満たせず、生きている
+#   ポーリングを死んだと誤判定して二重起動する。15分なら最悪の遅れ
+#   （約12分）に約3分の余裕があり、生きているものを死んだと誤ることは
+#   ほぼない。逆に死んでからの検出は最大15分遅れるが、待ちのあいだの
+#   再読で古くなった時点で即引き継ぐため実害は小さい（回復は毎時起動が担う）。
+# 環境変数（テスト用に上書きできる）:
+#   POLL_DIAG_URL: 読む診断ファイルのURL（既定は本リポジトリの raw URL）
+#   POLL_STALE_SECONDS: 生死判定のしきい値（秒。既定900）
+#   POLL_ALIVE_RECHECK_SECONDS: 引き継ぎ待ちの再読間隔（秒。既定60）
+#   POLL_MAX_WAIT_SECONDS: 引き継ぎ待ちの上限（秒。既定4500=75分）
+#   POLL_FALLBACK_WAIT_SECONDS: リースが無いときの待ち時間（秒。既定300=5分）
+#   POLL_SKIP_ALIVE_CHECK=1: alive check をしない（テスト用）
+POLL_DIAG_URL="${POLL_DIAG_URL:-https://raw.githubusercontent.com/tashisanhao0-ops/BoatRaceSim/main/data/pipeline_diag.json}"
+POLL_STALE_SECONDS="${POLL_STALE_SECONDS:-900}"
+POLL_ALIVE_RECHECK_SECONDS="${POLL_ALIVE_RECHECK_SECONDS:-60}"
+POLL_MAX_WAIT_SECONDS="${POLL_MAX_WAIT_SECONDS:-4500}"
+POLL_FALLBACK_WAIT_SECONDS="${POLL_FALLBACK_WAIT_SECONDS:-300}"
+POLL_SKIP_ALIVE_CHECK="${POLL_SKIP_ALIVE_CHECK:-0}"
+
+# リモートの診断ファイルから poll_heartbeat を読む。
+# 成功すれば "LAST_EPOCH EXPECTED_END_EPOCH" を出力する（欠けている項目は空）。
+# 取得失敗・JSON不正・ハートビート無しの場合は非0で終了する。
+remote_poll_state() {
+  curl -fsSL --max-time 20 "$POLL_DIAG_URL" 2>/dev/null | python3 -c '
+import datetime, json, sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    sys.exit(1)
+hb = d.get("poll_heartbeat")
+if not isinstance(hb, dict):
+    sys.exit(1)
+def to_epoch(s):
+    if not isinstance(s, str) or not s:
+        return ""
+    try:
+        return str(int(datetime.datetime.fromisoformat(s).timestamp()))
+    except ValueError:
+        return ""
+print(to_epoch(hb.get("last_poll_at")) + " " + to_epoch(hb.get("poll_expected_end_at")))
+'
+}
+
+# この run の予定終了時刻（END）を data/pipeline_diag.json の
+# poll_heartbeat.poll_expected_end_at（JST ISO）に書き込む。
+# update_race_data.py と record_poll_failure.py はハートビートを毎回
+# 作り直すため、このフィールドは tick ごとに消える。コミットの直前に
+# 毎回書き直すことで、リポジトリ上のコピーに残す。失敗しても
+# ポーリングは止めない（リースが無ければ次の run は時刻枠から推定する）。
+stamp_lease() {
+  python3 - "$END_JST_ISO" <<'PYEOF' || true
+import json, sys
+iso = sys.argv[1]
+try:
+    with open("data/pipeline_diag.json", encoding="utf-8") as f:
+        d = json.load(f)
+except Exception:
+    d = {}
+if not isinstance(d, dict):
+    d = {}
+hb = d.get("poll_heartbeat")
+if not isinstance(hb, dict):
+    hb = {}
+hb["poll_expected_end_at"] = iso
+d["poll_heartbeat"] = hb
+with open("data/pipeline_diag.json", "w", encoding="utf-8") as f:
+    json.dump(d, f, ensure_ascii=False)
+PYEOF
+}
+
+# 他のポーリングが生きていれば、引き継ぎ時刻まで待つ。
+# 戻り値 0: この run がポーリングしてよい。1: 窓（END）が終わったので静かに終了する。
+wait_for_handover() {
+  if [ "$POLL_SKIP_ALIVE_CHECK" = 1 ]; then
+    return 0
+  fi
+  local wait_deadline wait_until announced_until now state last_epoch end_epoch age sleep_for
+  wait_deadline=$(( $(date +%s) + POLL_MAX_WAIT_SECONDS ))
+  announced_until=""
+  while :; do
+    now=$(date +%s)
+    if [ "$now" -ge "$END" ]; then
+      echo "poll: window ended while waiting for handover; exiting quietly"
+      return 1
+    fi
+    if ! state=$(remote_poll_state); then
+      # 読めない（ネットワーク障害・まだ一度も走っていない等）場合は
+      # 進むことを優先する（fail open）。最悪は短時間の二重起動で、
+      # 止まる（ギャップ）よりまし。
+      echo "poll: could not read remote heartbeat; proceeding (fail open)"
+      return 0
+    fi
+    read -r last_epoch end_epoch <<< "$state"
+    if [ -z "$last_epoch" ]; then
+      echo "poll: no remote heartbeat; proceeding"
+      return 0
+    fi
+    age=$(( now - last_epoch ))
+    if [ "$age" -gt "$POLL_STALE_SECONDS" ]; then
+      echo "poll: remote heartbeat is ${age}s old (stale); taking over"
+      return 0
+    fi
+    # 生きている。他のポーリングの予定終了時刻まで待つ。
+    if [ -n "$end_epoch" ] && [ "$end_epoch" -gt "$now" ]; then
+      wait_until=$end_epoch
+    else
+      # リース無し（旧バージョンの run・リースのコミット前等）:
+      # 毎時起動の設計上、前の run は次の毎時起動＋5分で終わるはずなので、
+      # 5分だけ待つ。遅れて開始した run だと早めに引き継いで短時間の
+      # 二重起動になる（リースがあれば回避できる）。
+      wait_until=$(( now + POLL_FALLBACK_WAIT_SECONDS ))
+    fi
+    if [ "$wait_until" -gt "$wait_deadline" ]; then
+      wait_until=$wait_deadline
+    fi
+    if [ "$now" -ge "$wait_until" ]; then
+      echo "poll: handover time reached; taking over"
+      return 0
+    fi
+    if [ "$wait_until" != "$announced_until" ]; then
+      announced_until=$wait_until
+      if [ -n "$end_epoch" ] && [ "$end_epoch" -gt "$now" ]; then
+        echo "poll: another poller is alive (heartbeat ${age}s old); waiting for handover until $(TZ=Asia/Tokyo date -d "@$wait_until" '+%H:%M' 2>/dev/null || echo "$wait_until") JST"
+      else
+        echo "poll: another poller is alive (heartbeat ${age}s old) but no lease; waiting until scheduled handover"
+      fi
+    fi
+    sleep_for=$(( wait_until - now ))
+    if [ "$sleep_for" -gt "$POLL_ALIVE_RECHECK_SECONDS" ]; then
+      sleep_for=$POLL_ALIVE_RECHECK_SECONDS
+    fi
+    if [ $(( now + sleep_for )) -gt "$END" ]; then
+      sleep_for=$(( END - now ))
+    fi
+    if [ "$sleep_for" -gt 0 ]; then
+      sleep "$sleep_for"
+    fi
+  done
+}
+
 
 UNTIL=""
 MINUTES=30
@@ -85,7 +259,13 @@ else
   REMAIN=$(( MINUTES * 60 ))
 fi
 END=$(( $(date +%s) + REMAIN ))
+END_JST_ISO=$(TZ=Asia/Tokyo date -d "@$END" '+%Y-%m-%dT%H:%M:%S%:z')
 echo "poll: running for ${REMAIN}s (until $(date -u -d "@$END" +%H:%M) UTC, interval ${INTERVAL}s)"
+
+# 他のポーリングが生きていれば引き継ぎ時刻まで待つ（戻り値1なら窓が終わったので終了）。
+if ! wait_for_handover; then
+  exit 0
+fi
 
 # 当日分の場ファイルがある場コードだけをカンマ区切りで返す。
 # 日付が当日でないファイル（前日の残り）は対象外。
@@ -144,6 +324,9 @@ while [ "$(date +%s)" -lt "$END" ]; do
         --tick-start-epoch "$TICK_START" || true
       RECORDED_THIS_TICK=1
     fi
+    # リースを書き込んでからコミットする（fetch がハートビートを作り直して
+    # リースを消すため。commit_race_data.sh は diag を同梱する）。
+    stamp_lease
     bash tools/commit_race_data.sh --heartbeat
     RC=$?
     COMMIT_FAILED=0
@@ -161,6 +344,7 @@ while [ "$(date +%s)" -lt "$END" ]; do
           --tick-start-epoch "$REFETCH_START" || true
         RECORDED_THIS_TICK=1
       fi
+      stamp_lease
       bash tools/commit_race_data.sh --heartbeat
       RC=$?
       if [ "$RC" -ne 0 ]; then
@@ -186,13 +370,13 @@ while [ "$(date +%s)" -lt "$END" ]; do
         --tick-start-epoch "$TICK_START" --force || true
     fi
     if [ "$PUSH_FAILS" -ge 5 ]; then
-      echo "poll tick $TICK: $PUSH_FAILS consecutive push failures; failing the job so the next scheduled shift restarts it" >&2
+      echo "poll tick $TICK: $PUSH_FAILS consecutive push failures; failing the job so the next hourly run restarts it" >&2
       exit 1
     fi
-    # 連続失敗が5回を超えたらジョブを失敗終了させる（次の定時ジョブが再開する）。
+    # 連続失敗が5回を超えたらジョブを失敗終了させる（次の毎時起動が再開する）。
     CONSEC_FAIL=$(consecutive_failures)
     if [ "${CONSEC_FAIL:-0}" -ge 5 ]; then
-      echo "poll tick $TICK: $CONSEC_FAIL consecutive failures; failing the job so the next scheduled shift restarts it" >&2
+      echo "poll tick $TICK: $CONSEC_FAIL consecutive failures; failing the job so the next hourly run restarts it" >&2
       exit 1
     fi
   fi
