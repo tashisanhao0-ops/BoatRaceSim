@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BoatRaceSim v0 — 丸亀最小版</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
+  .waku-chip { display:inline-flex; align-items:center; justify-content:center; width:1.6rem; height:1.6rem; border-radius:9999px; font-weight:700; font-size:.85rem; border:1.5px solid #94a3b8; }
+  .w1 { background:#fff; color:#111; } .w2 { background:#111; color:#fff; }
+  .w3 { background:#dc2626; color:#fff; } .w4 { background:#2563eb; color:#fff; }
+  .w5 { background:#facc15; color:#111; } .w6 { background:#16a34a; color:#fff; }
+  .tab-btn.active { background:#0369a1; color:#fff; border-color:#0369a1; }
+  .bar { height:.55rem; border-radius:9999px; background:#e2e8f0; overflow:hidden; }
+  .bar > div { height:100%; border-radius:9999px; }
+</style>
+</head>
+<body class="bg-sky-50 text-slate-800">
+<div class="max-w-md mx-auto px-3 pb-10">
+
+  <header class="pt-4 pb-3">
+    <h1 class="text-2xl font-bold text-sky-900">🚤 BoatRaceSim <span class="text-sm font-normal text-sky-700">v0 丸亀最小版</span></h1>
+    <p class="text-xs text-slate-500 mt-1">公式出走表・モーター・展示・展開をモンテカルロで回すシミュレーションアプリ</p>
+    <div class="flex flex-wrap gap-1 mt-2">
+      <span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">⚠ 未較正モデル（手作業の閾値を初期係数にしたもの）</span>
+      <span class="text-[11px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">オッズなし（確率順）</span>
+      <span class="text-[11px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">1レース600円・6点以内</span>
+    </div>
+    <p id="metaLine" class="text-sm mt-2 text-slate-600">読み込み中…</p>
+  </header>
+
+  <div id="raceTabs" class="grid grid-cols-3 gap-1.5 mb-3"></div>
+
+  <main id="raceDetail"></main>
+
+  <footer class="mt-6 text-xs text-slate-500 leading-relaxed">
+    <h2 class="font-bold text-slate-700 text-sm mb-1">ボート版の鉄則（6つ）</h2>
+    <ol class="list-decimal list-inside space-y-0.5">
+      <li>公式出走表だけを正とする。カード類の選手データは使わない。</li>
+      <li>展示Fだけで艇を切らない。切るなら展示F以外の根拠を1行で明記する。</li>
+      <li>展示1番時計の艇は3着以内に最低1点残す。</li>
+      <li>1頭への依存は全体の2/3以下。準優勝戦・優勝戦・進入固定は例外。</li>
+      <li>直前情報が未取得のレースは「展示なし」と明示し、展示スコアを0（中立）で回す。</li>
+      <li>1レース600円・6点以内を必ず守る。合計は出す前に足し直す。</li>
+    </ol>
+    <p class="mt-2">舟券は買いません。買うのはユーザー自身です。予想はシミュレーションの結果であり、的中を保証しません。</p>
+    <p class="mt-1">M1 v0：丸亀1場・2026-12-15の再現版。データは <code>data/races_today.json</code>。設計書は goal ワークスペース参照。</p>
+  </footer>
+</div>
+
+<script>
+/*__SIM_ENGINE_START__*/
+/* BoatRaceSim シミュレーションエンジン v0（設計書 design-v0.md §4・§7 の実装）
+   ブラウザ・Node 共通で動く。DOM には触らない。 */
+function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function makeRng(seed) {
+  const r = mulberry32(seed);
+  return {
+    random: r,
+    normal: function () {
+      let u = 0, v = 0;
+      while (u === 0) u = r();
+      v = r();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+  };
+}
+function defaultSeed(dateStr, rno) {
+  // 日付＋レース番号から決まる固定シード（同じレースは同じ結果を返す）
+  return parseInt(dateStr.replace(/-/g, ''), 10) * 100 + rno;
+}
+function motorAdj(q) {
+  if (q >= 40) return 6;
+  if (q >= 35) return 3;
+  if (q >= 30) return 0;
+  if (q >= 25) return -3;
+  return -6;
+}
+function scoreBoat(b, race) {
+  const racer = clamp(40 + b.win_rate * 8, 40, 100);
+  const local = clamp((b.local_win_rate - b.win_rate) * 4, -8, 8);
+  let session = 0, sessionAvg = null;
+  if (b.session_results && b.session_results.length) {
+    sessionAvg = b.session_results.reduce((s, x) => s + x.finish, 0) / b.session_results.length;
+    if (sessionAvg <= 2.0) session = 5;
+    else if (sessionAvg <= 3.0) session = 2;
+    else if (sessionAvg >= 5.0) session = -4;
+  }
+  const motor = motorAdj(b.motor_quinella);
+  const boat = motorAdj(b.boat_quinella) / 2;
+  let st;
+  if (b.avg_st == null) st = -6;
+  else if (b.avg_st <= 0.15) st = 4;
+  else if (b.avg_st <= 0.17) st = 1;
+  else if (b.avg_st <= 0.19) st = -2;
+  else st = -5;
+  let exh = 0, exhSt = 0;
+  const times = race.boats.map(x => x.exhibition_time).filter(t => t != null);
+  if (times.length === 6) {
+    const fastest = Math.min.apply(null, times);
+    const slowest = Math.max.apply(null, times);
+    const diff = b.exhibition_time - fastest;
+    if (b.exhibition_time === fastest) exh = 5;
+    else if (diff <= 0.05) exh = 2;
+    else if (b.exhibition_time === slowest && slowest > fastest) exh = -6;
+    else if (diff >= 0.10) exh = -4;
+  }
+  const sts = race.boats.map(x => x.exhibition_st).filter(t => t != null);
+  if (sts.length === 6) {
+    const sorted = sts.slice().sort((a, c) => a - c);
+    const rank = sorted.indexOf(b.exhibition_st);
+    if (rank <= 1) exhSt = 2;
+    else if (rank >= 4) exhSt = -2;
+    else exhSt = 0;
+  }
+  const total = racer + local + session + motor + boat + st + exh + exhSt;
+  return { total: total, sessionAvg: sessionAvg,
+    parts: { racer: racer, local: local, session: session, motor: motor, boat: boat, st: st, exh: exh, exhSt: exhSt } };
+}
+function scoreRace(race) {
+  const out = {};
+  race.boats.forEach(b => { out[b.waku] = scoreBoat(b, race); });
+  return out;
+}
+function escapeProb(race, scores) {
+  const s1 = scores[1].total;
+  let p = 0.56 + clamp((s1 - 85) * 0.01, -0.10, 0.10); // 丸亀1コース勝率56%を基準に1号艇の実力で±10pt
+  const w = race.weather.wind_speed;
+  if (w >= 3) p -= (0.03 + (w - 3) * (0.08 / 3)); // 風速3mが分岐点（3mで−3pt、6mで−11pt）
+  if (race.tide === 'toward_high') p += 0.02; // 追い潮はイン有利
+  if (race.tide === 'toward_low') p -= 0.02; // 向かい潮はセンター有利
+  if (race.prev_inside_win) p += 0.038; // インの流れ（検証で支持）
+  if (race.prev_big_payout) p -= 0.012; // 大穴の後には大穴（1番人気の敗北率+1.2pt）
+  if (race.night_temp_drop) p += 0.02; // ナイター後半の気温低下でイン信頼度アップ
+  if (race.fixed_entry) p += 0.15; // 進入固定は堅い（丸亀8Rは1コース73〜78%）
+  return clamp(p, 0.10, 0.90);
+}
+function trial(race, scores, rng) {
+  // 1. STをサンプリング（平均ST中心、σ=0.05。展示F・F2は分散を広げ、F2は平均+0.02）
+  const stSample = {};
+  race.boats.forEach(b => {
+    let center = (b.avg_st == null) ? 0.20 : b.avg_st;
+    if (b.session_results && b.session_results.length) {
+      const sAvg = b.session_results.reduce((s, x) => s + x.st, 0) / b.session_results.length;
+      center = 0.8 * center + 0.2 * sAvg;
+    }
+    let sigma = 0.05;
+    if (b.exhibition_f) sigma = 0.07;
+    if (b.f >= 2) { center += 0.02; sigma = 0.07; }
+    stSample[b.waku] = center + rng.normal() * sigma;
+  });
+  // 2. 1マーク到達順（ST順＋展示タイム順＋選手力）
+  const times = race.boats.map(b => b.exhibition_time).filter(t => t != null);
+  const fastest = times.length ? Math.min.apply(null, times) : null;
+  const arrival = race.boats.map(b => {
+    const exhBonus = (b.exhibition_time != null && fastest != null) ? (fastest - b.exhibition_time) * 100 : 0;
+    return { waku: b.waku, a: scores[b.waku].total * 0.5 - stSample[b.waku] * 100 + exhBonus };
+  }).sort((x, y) => y.a - x.a).map(x => x.waku);
+  // 3. 逃げ判定
+  const pEsc = escapeProb(race, scores);
+  let order;
+  let scenario;
+  if (rng.random() < pEsc) {
+    scenario = 'escape';
+    const rest = race.boats.filter(b => b.waku !== 1).map(b => ({
+      waku: b.waku, s: scores[b.waku].total + rng.normal() * 6 + (b.waku === 2 ? 3 : 0)
+    })).sort((x, y) => y.s - x.s).map(x => x.waku);
+    order = [1].concat(rest);
+  } else {
+    // 逃げ失敗：コース別決まり手分布（丸亀のコース別勝率を正規化）×選手力で抽選
+    const base = { 2: 0.329, 3: 0.279, 4: 0.219, 5: 0.132, 6: 0.041 };
+    const weights = race.boats.filter(b => b.waku !== 1).map(b => {
+      let w = base[b.waku] * (scores[b.waku].total / 85);
+      if (race.tide === 'toward_low' && b.waku >= 3 && b.waku <= 5) w *= 1.15; // 干潮に向かう時間は3〜5コースのまくり有利
+      return { waku: b.waku, w: w };
+    });
+    const tot = weights.reduce((s, x) => s + x.w, 0);
+    let r = rng.random() * tot, winWaku = 2;
+    for (const x of weights) { r -= x.w; if (r <= 0) { winWaku = x.waku; break; } }
+    scenario = 'course' + winWaku;
+    const rest = race.boats.filter(b => b.waku !== winWaku).map(b => ({
+      waku: b.waku, s: scores[b.waku].total + rng.normal() * 6 + (b.waku === 1 ? 3 : 0)
+    })).sort((x, y) => y.s - x.s).map(x => x.waku);
+    order = [winWaku].concat(rest);
+  }
+  // 4. 事故率1.5%（該当艇を着外＝6着へ）
+  if (rng.random() < 0.015) {
+    const idx = Math.floor(rng.random() * 6);
+    const acc = order.splice(idx, 1)[0];
+    order.push(acc);
+  }
+  return { order: order, scenario: scenario, escape: scenario === 'escape' };
+}
+function simulateRace(race, n, seed) {
+  const scores = scoreRace(race);
+  const rng = makeRng(seed);
+  const win = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  const quin = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  const trio = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  const trifecta = {};
+  const scen = { escape: 0, course2: 0, course3: 0, course4: 0, course5: 0, course6: 0 };
+  for (let i = 0; i < n; i++) {
+    const t = trial(race, scores, rng);
+    const o = t.order;
+    win[o[0]]++; quin[o[0]]++; quin[o[1]]++;
+    trio[o[0]]++; trio[o[1]]++; trio[o[2]]++;
+    const key = o[0] + '-' + o[1] + '-' + o[2];
+    trifecta[key] = (trifecta[key] || 0) + 1;
+    scen[t.scenario]++;
+  }
+  const div = x => x / n;
+  const probs = {};
+  [1, 2, 3, 4, 5, 6].forEach(w => {
+    probs[w] = { win: div(win[w]), quinella: div(quin[w]), trio: div(trio[w]) };
+  });
+  const triProbs = {};
+  Object.keys(trifecta).forEach(k => { triProbs[k] = trifecta[k] / n; });
+  return { scores: scores, probs: probs, trifecta: triProbs,
+    escapeRate: scen.escape / n,
+    scenario: { escape: scen.escape / n, course2: scen.course2 / n, course3: scen.course3 / n, course4: scen.course4 / n, course5: scen.course5 / n, course6: scen.course6 / n },
+    n: n };
+}
+function enforceCaps(bets, combos) {
+  // 鉄則4：1頭への依存は全体の2/3以下（軸＝1着、対抗＝2着の出現回数で判定）。
+  // 両方の位置のうち最も違反の大きいものから直す。差し替えは、相手の位置で新たな違反を
+  // 作らない組み合わせを優先する（作ってしまうと振動するため）。最大8回で打ち切る。
+  for (let iter = 0; iter < 8; iter++) {
+    let worst = null;
+    [0, 1].forEach(pos => {
+      const cnt = {};
+      bets.forEach(c => { const w = c.combo.split('-')[pos]; cnt[w] = (cnt[w] || 0) + 1; });
+      Object.keys(cnt).forEach(k => {
+        if (cnt[k] > 4 && (!worst || cnt[k] > worst.count)) worst = { pos: pos, boat: k, count: cnt[k] };
+      });
+    });
+    if (!worst) return bets;
+    const other = worst.pos ^ 1;
+    const cand = bets.map((c, i) => ({ c: c, i: i }))
+      .filter(x => x.c.combo.split('-')[worst.pos] === worst.boat)
+      .sort((a, b) => a.c.prob - b.c.prob)[0];
+    const used = {};
+    bets.forEach(c => { used[c.combo] = true; });
+    const candOther = cand.c.combo.split('-')[other];
+    const okReplacement = c => {
+      if (used[c.combo]) return false;
+      const p = c.combo.split('-');
+      if (p[worst.pos] === worst.boat) return false;
+      const cnt2 = {};
+      bets.forEach(b => { const w = b.combo.split('-')[other]; cnt2[w] = (cnt2[w] || 0) + 1; });
+      const newCount = (cnt2[p[other]] || 0) - (candOther === p[other] ? 1 : 0) + 1;
+      return newCount <= 4;
+    };
+    const repl = combos.find(okReplacement)
+      || combos.find(c => !used[c.combo] && c.combo.split('-')[worst.pos] !== worst.boat);
+    if (!repl) return bets;
+    bets[cand.i] = { combo: repl.combo, prob: repl.prob, adjusted: true };
+  }
+  return bets;
+}
+function generateBets(race, sim) {
+  const combos = Object.keys(sim.trifecta).map(k => ({ combo: k, prob: sim.trifecta[k] }))
+    .sort((a, b) => b.prob - a.prob);
+  let bets = combos.slice(0, 6).map(c => ({ combo: c.combo, prob: c.prob, adjusted: false }));
+  // 鉄則4：1頭への依存は全体の2/3以下（軸＝1着、対抗＝2着の出現回数で判定。準優勝戦・優勝戦・進入固定は例外）
+  // 注意：全ての位置での出現回数で数えると、強い2艇が絡む買い目ばかりになり満たせないうえ
+  // 良い買い目を壊して振動するため、軸・対抗の位置だけで判定する（設計書§7.1の文言通り）。
+  const exempt = race.fixed_entry || race.grade.indexOf('準優勝戦') >= 0 || race.grade.indexOf('優勝戦') >= 0;
+  if (!exempt) bets = enforceCaps(bets, combos);
+  // 鉄則3：展示1番時計の艇は3着以内（＝買い目の3艇のどこか）に最低1点残す（展示タイムがあるレースのみ）
+  // 鉄則4の後に行う（3着だけの差し替えなので軸・対抗の回数は変わらない）。
+  const times = race.boats.map(b => b.exhibition_time).filter(t => t != null);
+  if (times.length === 6) {
+    const fastest = Math.min.apply(null, times);
+    const fastBoat = race.boats.find(b => b.exhibition_time === fastest);
+    const fw = String(fastBoat.waku);
+    const has = bets.some(c => c.combo.split('-').indexOf(fw) >= 0);
+    if (!has) {
+      // 最も確率の低い買い目のうち、1・2着にfastBoatがいないものを選び、3着だけ差し替える
+      const idxs = bets.map((c, i) => ({ c: c, i: i })).sort((a, b) => a.c.prob - b.c.prob);
+      for (const x of idxs) {
+        const parts = x.c.combo.split('-');
+        if (parts[0] === fw || parts[1] === fw) continue;
+        const nc = parts[0] + '-' + parts[1] + '-' + fw;
+        if (bets.some(c => c.combo === nc)) continue;
+        bets[x.i] = { combo: nc, prob: sim.trifecta[nc] || 0, adjusted: true };
+        break;
+      }
+    }
+  }
+  const total = bets.length * 100; // 鉄則6：合計は出す前に足し直す（100円×点数）
+  return { bets: bets, total: total };
+}
+/*__SIM_ENGINE_END__*/
+</script>
+
+<script>
+/* ===== UI（ブラウザ専用） ===== */
+const WAKU_COLOR = { 1: 'w1', 2: 'w2', 3: 'w3', 4: 'w4', 5: 'w5', 6: 'w6' };
+const N_TRIALS = 10000;
+let DATA = null;
+let SIMS = {}; // rno -> {sim, bets}
+let currentRno = 3;
+let currentSeed = null;
+
+function pct(x) { return (x * 100).toFixed(1) + '%'; }
+function fmtTime(t) { return (t == null) ? '—' : t.toFixed(2); }
+function fmtSt(s, f) { if (s == null) return '—'; return (f ? 'F.' : '') + s.toFixed(2).replace(/^0\./, '.'); }
+
+function runAll(dateStr) {
+  SIMS = {};
+  DATA.races.forEach(race => {
+    const seed = defaultSeed(dateStr, race.rno);
+    const sim = simulateRace(race, N_TRIALS, seed);
+    const bets = generateBets(race, sim);
+    SIMS[race.rno] = { sim: sim, bets: bets, seed: seed };
+  });
+}
+
+function renderTabs() {
+  const el = document.getElementById('raceTabs');
+  el.innerHTML = DATA.races.map(race => {
+    const s = SIMS[race.rno];
+    const hit = s && race.result && s.bets.bets.some(b => b.combo === race.result.trifecta);
+    const badge = race.result
+      ? (hit ? '<span class="text-[10px] bg-emerald-500 text-white px-1 rounded">的中</span>'
+             : '<span class="text-[10px] bg-slate-400 text-white px-1 rounded">ハズレ</span>')
+      : '';
+    return '<button data-rno="' + race.rno + '" class="tab-btn ' + (race.rno === currentRno ? 'active' : '') +
+      ' border border-sky-300 bg-white rounded-lg py-1.5 px-1 text-sm font-bold">' +
+      race.rno + 'R <span class="font-normal text-xs">' + race.deadline + '</span><br>' + badge + '</button>';
+  }).join('');
+  el.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => { currentRno = parseInt(btn.dataset.rno, 10); renderTabs(); renderRace(); });
+  });
+}
+
+function renderRace() {
+  const race = DATA.races.find(r => r.rno === currentRno);
+  const s = SIMS[race.rno];
+  const sim = s.sim, bets = s.bets;
+  const noExhAtAll = race.boats.every(b => b.exhibition_time == null && b.exhibition_st == null);
+  const noExhTime = race.boats.every(b => b.exhibition_time == null);
+  const exhBadge = noExhAtAll
+    ? '<span class="text-[11px] bg-red-100 text-red-700 px-2 py-0.5 rounded-full">展示なし（展示スコアは中立0で計算）</span>'
+    : (noExhTime
+      ? '<span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">展示タイム未発表（スタート展示のみ）</span>'
+      : '<span class="text-[11px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">展示あり</span>');
+  const w = race.weather;
+  const tideTxt = race.tide === 'toward_high' ? '満潮に向かう（追い潮・イン有利）' : '干潮に向かう（向かい潮・センター有利）';
+  const flags = [];
+  if (race.prev_inside_win) flags.push('インの流れ +3.8pt');
+  if (race.prev_big_payout) flags.push('大穴の後には大穴（前走3連単1万円超）');
+  if (race.night_temp_drop) flags.push('ナイター後半・気温低下でイン信頼度アップ');
+  if (race.fixed_entry) flags.push('進入固定（1コース73〜78%）');
+
+  const boatsHtml = race.boats.map(b => {
+    const sc = sim.scores[b.waku];
+    const p = sim.probs[b.waku];
+    const sessionTxt = sc.sessionAvg == null ? '今節 —' : '今節平均' + sc.sessionAvg.toFixed(1) + '着';
+    return '<div class="bg-white rounded-xl border border-sky-100 p-2.5 mb-2">' +
+      '<div class="flex items-center gap-2">' +
+        '<span class="waku-chip ' + WAKU_COLOR[b.waku] + '">' + b.waku + '</span>' +
+        '<div class="flex-1 min-w-0"><span class="font-bold">' + b.name + '</span> ' +
+        '<span class="text-xs text-slate-500">' + b.grade + '・' + b.branch + '・' + b.age + '歳</span>' +
+        (b.f > 0 ? ' <span class="text-[11px] bg-orange-100 text-orange-700 px-1 rounded">F' + b.f + '</span>' : '') +
+        '<div class="text-xs text-slate-500">全国' + b.win_rate.toFixed(2) + '／当地' + b.local_win_rate.toFixed(2) +
+        '・モーター' + b.motor_no + '号 ' + b.motor_quinella.toFixed(2) + '%・ST' + (b.avg_st == null ? '—' : b.avg_st.toFixed(2)) +
+        '・' + sessionTxt + '</div></div>' +
+        '<div class="text-right"><div class="text-lg font-bold text-sky-800">' + sc.total.toFixed(1) + '</div><div class="text-[10px] text-slate-400">スコア</div></div>' +
+      '</div>' +
+      '<div class="grid grid-cols-3 gap-2 mt-2 text-xs">' +
+        '<div>1着率 <b>' + pct(p.win) + '</b><div class="bar"><div style="width:' + Math.min(100, p.win * 220) + '%;background:#0284c7"></div></div></div>' +
+        '<div>2連対率 <b>' + pct(p.quinella) + '</b><div class="bar"><div style="width:' + Math.min(100, p.quinella * 130) + '%;background:#0ea5e9"></div></div></div>' +
+        '<div>3連対率 <b>' + pct(p.trio) + '</b><div class="bar"><div style="width:' + Math.min(100, p.trio * 110) + '%;background:#38bdf8"></div></div></div>' +
+      '</div>' +
+      '<div class="text-[11px] text-slate-500 mt-1.5">展示 ' + fmtTime(b.exhibition_time) +
+        '（スタート展示 ' + fmtSt(b.exhibition_st, b.exhibition_f) + '）' +
+        (b.tilt != null ? '・チルト' + b.tilt : '') +
+        ' ／ スコア内訳：選手' + sc.parts.racer.toFixed(1) + ' 当地' + (sc.parts.local >= 0 ? '+' : '') + sc.parts.local.toFixed(1) +
+        ' 今節' + (sc.parts.session >= 0 ? '+' : '') + sc.parts.session +
+        ' モーター' + (sc.parts.motor >= 0 ? '+' : '') + sc.parts.motor +
+        ' ボート' + (sc.parts.boat >= 0 ? '+' : '') + sc.parts.boat +
+        ' ST' + (sc.parts.st >= 0 ? '+' : '') + sc.parts.st +
+        ' 展示' + (sc.parts.exh >= 0 ? '+' : '') + sc.parts.exh +
+        ' 展示ST' + (sc.parts.exhSt >= 0 ? '+' : '') + sc.parts.exhSt + '</div>' +
+    '</div>';
+  }).join('');
+
+  const scen = sim.scenario;
+  const betsHtml = bets.bets.map((b, i) => {
+    const parts = b.combo.split('-');
+    return '<div class="flex items-center gap-2 bg-white border border-sky-100 rounded-lg px-2.5 py-2 mb-1.5">' +
+      '<span class="text-xs text-slate-400 w-4">' + (i + 1) + '</span>' +
+      parts.map(wk => '<span class="waku-chip ' + WAKU_COLOR[wk] + '">' + wk + '</span>').join('<span class="text-slate-400 text-xs">-</span>') +
+      '<span class="font-bold">' + b.combo + '</span>' +
+      '<span class="ml-auto text-sm text-slate-600">' + pct(b.prob) + '</span>' +
+      (b.adjusted ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-1 rounded">調整</span>' : '') +
+      '<span class="text-sm">100円</span></div>';
+  }).join('');
+
+  const res = race.result;
+  const hit = res && bets.bets.some(b => b.combo === res.trifecta);
+  const resHtml = res
+    ? '<div class="bg-white rounded-xl border p-3 mt-3 ' + (hit ? 'border-emerald-300' : 'border-slate-200') + '">' +
+      '<div class="font-bold text-sm">結果：' + res.trifecta + '（3連単 ¥' + res.payout.toLocaleString() + '）' +
+      (hit ? ' <span class="text-emerald-600">🎯 的中！</span>' : ' <span class="text-slate-500">ハズレ</span>') + '</div>' +
+      '<div class="text-xs text-slate-500 mt-1">着順：' + res.finish.join(' - ') +
+      ' ／ 買い目6点（600円）' + (hit ? ' → 払戻 ¥' + res.payout.toLocaleString() + '（買っていた場合）' : ' → 払戻 0円（買っていた場合）') + '</div></div>'
+    : '<div class="bg-white rounded-xl border p-3 mt-3 text-sm text-slate-500">結果はまだありません。</div>';
+
+  document.getElementById('raceDetail').innerHTML =
+    '<section class="bg-white rounded-xl border border-sky-100 p-3 mb-3">' +
+      '<div class="flex items-center gap-2 flex-wrap">' +
+        '<h2 class="text-lg font-bold">' + race.rno + 'R ' + race.grade + '</h2>' +
+        '<span class="text-sm text-slate-500">締切 ' + race.deadline + '・1800m</span>' + exhBadge +
+      '</div>' +
+      '<div class="text-xs text-slate-600 mt-1.5 leading-relaxed">' +
+        '☀ ' + w.condition + ' ' + w.temp.toFixed(1) + '℃・水温' + w.water_temp.toFixed(1) + '℃・風速' + w.wind_speed + 'm' +
+        (w.wind_dir ? w.wind_dir : '（風向未確認）') + '・波高' + w.wave + 'cm<br>' +
+        '🌊 潮位：' + tideTxt + '<br>' +
+        '進入：' + race.entry.join('-') + (race.fixed_entry ? '（進入固定）' : '') +
+        (flags.length ? '<br>📌 ' + flags.join(' ／ ') : '') +
+      '</div>' +
+      '<div class="text-xs text-slate-500 mt-2">逃げ率 ' + pct(sim.escapeRate) + '（1コース勝率の基準56%から調整）・' +
+      '決まり手の内訳：逃げ ' + pct(scen.escape) + '／2差し ' + pct(scen.course2) + '／3まくり系 ' + pct(scen.course3) +
+      '／4まくり ' + pct(scen.course4) + '／5まくり差し ' + pct(scen.course5) + '／6 ' + pct(scen.course6) + '</div>' +
+      '<button id="rerollBtn" class="mt-2 text-xs bg-sky-600 text-white px-3 py-1.5 rounded-full">🎲 もう一度回す（10,000回）</button>' +
+      '<span class="text-[11px] text-slate-400 ml-2">試行回数 ' + sim.n.toLocaleString() + '回・シード ' + s.seed + '</span>' +
+    '</section>' +
+    '<section><h3 class="font-bold text-sm mb-1.5">出走表＋スコア（90中心スケール）</h3>' + boatsHtml + '</section>' +
+    '<section class="mt-3"><h3 class="font-bold text-sm mb-1.5">買い目（3連単・100円×6点）</h3>' + betsHtml +
+      '<div class="text-right font-bold text-sky-900">合計 ' + bets.total.toLocaleString() + '円（' + bets.bets.length + '点×100円）</div>' +
+    '</section>' +
+    resHtml;
+
+  document.getElementById('rerollBtn').addEventListener('click', () => {
+    const seed = Math.floor(Math.random() * 1e9);
+    const sim2 = simulateRace(race, N_TRIALS, seed);
+    const bets2 = generateBets(race, sim2);
+    SIMS[race.rno] = { sim: sim2, bets: bets2, seed: seed };
+    renderTabs(); renderRace();
+  });
+}
+
+fetch('data/races_today.json')
+  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(d => {
+    DATA = d;
+    document.getElementById('metaLine').textContent =
+      d.date + '（火） ' + d.venue.name + ' ' + d.venue.title + ' ／ 出典：boatrace.jp 公式';
+    runAll(d.date);
+    renderTabs();
+    renderRace();
+  })
+  .catch(err => {
+    document.getElementById('metaLine').textContent = 'データの読み込みに失敗しました：' + err.message + '（GitHub Pagesで開くか、data/races_today.json を確認してください）';
+  });
+</script>
+</body>
+</html>
