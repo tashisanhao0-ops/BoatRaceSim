@@ -87,8 +87,29 @@ python3 update_race_data.py --mode results --date 2026-12-15 --jcd 15
 - **Actions到達性の確認**：Actions から boatrace.jp に到達できるかは初回実行で確認する（VMからは直接確認できない）。失敗時はワークフローの実行ログと `data/pipeline_diag.json` に記録される。失敗しても診断ファイルだけはコミットする設計（`if: always()`）。ダメな場合はVM・ブラウザ経由の手動取得に切り替える。
 - 1リクエストあたり約9秒かかる（VM実測）。14場の出走表取得は約60〜70分のため、ワークフローの `timeout-minutes` は90にしている。
 
+#### ワークフローファイルの追加方法（初回のみ・Web UIから手動で）
+
+`.github/workflows/auto_update.yml` は GitHub API 経由で push できない。GitHub App は `.github/workflows/` 配下のファイルを API で書き換えられない（403 Resource not accessible by integration）。README.md と `update_race_data.py` は contents API で push 済みだが、ワークフローファイルだけはユーザーが GitHub の Web UI から手動で追加する必要がある。手順：
+
+1. GitHub リポジトリ → Add file → Create new file。
+2. ファイル名に `.github/workflows/auto_update.yml` と入力する。
+3. ローカルの同ファイル（`~/workspace/boat-sim/.github/workflows/auto_update.yml`）の内容を貼り付けてコミットする。
+
+#### リポジトリへの push 方法
+
+- 通常ファイルは contents API（create_or_update_file）で1ファイルずつ push する。
+- push-files（git tree API）は、ツリーにワークフローファイルが含まれると403になるため使わない。ワークフローファイルを含まないツリーで push-files が通るかは未検証。
+
+## M4 較正・学習ループ（2026-12-16実装）
+
+- 学習データ：`data/boat_learning.json`（1レース1レコード：予想の各艇1着率・買い目6点・期待値＋結果の着順・3連単・払戻・決まり手・ST・気象＋的中/回収）。シードは2026-12-15丸亀1〜9Rの9レース。予想は `/tmp/test-sim.js` と同じエンジンでM1データから再生成したもの。
+- 較正：`tools/calibrate.py` を実行すると、較正曲線（予測1着率の帯別実績勝率）・3連単的中率・回収率を標準出力と `data/calibration_report.json` に出す。n=9では「較正には不十分（目標：丸亀300レース・全場1,000レース）」と明記され、係数提案はしない。係数の変更は月次レビューで人間が決める。
+- 場別係数：`index.html` は `data/venues.json` の場別1コース勝率を逃げ率の基準値に使う（集計レース数100以上の場のみ。未取得の場は丸亀基準56%で計算する旨を画面に明示）。場選択は `data/races_today_{場コード}.json` がある場だけプルダウンに出る。
+- 正直な記録：M1データでの受け入れテスト（2/9的中・3R 2-6-5あり）は今も通るが、修正済みデータ（M2の公式取得で訂正した今節成績・チルト・進入・気象）でシムを回すと3Rの2-6-5は買い目に入らず、12レースで1/12的中になる。これはエンジンの破壊ではなく入力訂正によるもので、モデルは未較正。較正ではこの事実を正直に扱い、n=9の的中を過大評価しない。係数を1レースの結果に合わせて手でいじらないこと。
+- 運用手順：`docs/OPERATIONS.md` 参照（毎日の取得ジョブ・手動実行・取得失敗時の対応・展示ポーリング・学習データの追記タイミング・月次較正）。
+
 ## 今後（マイルストーン）
 
-- M3 全24場化、M4 較正（丸亀300レース→全場1,000レース）、M5 運用ルーティン化。
+- M3 全24場化（バックフィル実行中。`data/venues.json` は集計前で、丸亀だけ12レース分の暫定値が入っている状態）、M4 較正（丸亀300レース→全場1,000レース。機構は実装済み、本較正はデータをためてから）、M5 運用ルーティン化（対象場・対象レース・ルーティン時刻は要ユーザー指定）。
 
 設計書：goal ワークスペース `workspace/goals/ai/hidden_files/design-v0.md` 参照。

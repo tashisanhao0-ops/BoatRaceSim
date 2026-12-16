@@ -28,6 +28,11 @@
       <span class="text-[11px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">1レース600円・6点以内</span>
     </div>
     <p id="metaLine" class="text-sm mt-2 text-slate-600">読み込み中…</p>
+    <div class="flex items-center gap-2 mt-2">
+      <label for="venueSelect" class="text-xs text-slate-500 whitespace-nowrap">場：</label>
+      <select id="venueSelect" class="text-sm border border-sky-300 rounded-lg px-2 py-1 bg-white flex-1 min-w-0"></select>
+    </div>
+    <p id="venueNote" class="text-[11px] text-slate-500 mt-1">場別勝率を確認中…</p>
   </header>
 
   <div id="raceTabs" class="grid grid-cols-3 gap-1.5 mb-3"></div>
@@ -46,6 +51,7 @@
     </ol>
     <p class="mt-2">舟券は買いません。買うのはユーザー自身です。予想はシミュレーションの結果であり、的中を保証しません。</p>
     <p class="mt-1">M1 v0：丸亀1場・2026-12-15の再現版。データは <code>data/races_today.json</code>。設計書は goal ワークスペース参照。</p>
+    <p class="mt-1">M4：場別1コース勝率は <code>data/venues.json</code> から読む（集計レース数100以上ある場のみ。未取得の場は丸亀基準56%で計算する旨を表示）。場選択は <code>data/races_today_{場コード}.json</code> がある場だけ表示する。学習データは <code>data/boat_learning.json</code>、較正は <code>tools/calibrate.py</code>、運用手順は <code>docs/OPERATIONS.md</code> 参照。</p>
   </footer>
 </div>
 
@@ -53,6 +59,11 @@
 /*__SIM_ENGINE_START__*/
 /* BoatRaceSim シミュレーションエンジン v0（設計書 design-v0.md §4・§7 の実装）
    ブラウザ・Node 共通で動く。DOM には触らない。 */
+// 場別1コース勝率の基準値（escapeProbの起点）。UI側が data/venues.json から
+// 場別に設定する。未設定の場合は丸亀基準 0.56（M1の受け入れテストと同じ値）。
+// venues.json の値を使うのは races_n >= 100 の場合のみ（M4の機構。標本が小さい
+// 値は較正値として使わずフォールバックする。判定はUI側の venueEscapeBase()）。
+var VENUE_ESCAPE_BASE = 0.56;
 function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
 function mulberry32(a) {
   return function () {
@@ -133,7 +144,7 @@ function scoreRace(race) {
 }
 function escapeProb(race, scores) {
   const s1 = scores[1].total;
-  let p = 0.56 + clamp((s1 - 85) * 0.01, -0.10, 0.10); // 丸亀1コース勝率56%を基準に1号艇の実力で±10pt
+  let p = VENUE_ESCAPE_BASE + clamp((s1 - 85) * 0.01, -0.10, 0.10); // 場別1コース勝率を基準に1号艇の実力で±10pt（既定は丸亀56%）
   const w = race.weather.wind_speed;
   if (w >= 3) p -= (0.03 + (w - 3) * (0.08 / 3)); // 風速3mが分岐点（3mで−3pt、6mで−11pt）
   if (race.tide === 'toward_high') p += 0.02; // 追い潮はイン有利
@@ -354,8 +365,9 @@ function renderRace() {
     : (noExhTime
       ? '<span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">展示タイム未発表（スタート展示のみ）</span>'
       : '<span class="text-[11px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">展示あり</span>');
-  const w = race.weather;
-  const tideTxt = race.tide === 'toward_high' ? '満潮に向かう（追い潮・イン有利）' : '干潮に向かう（向かい潮・センター有利）';
+  const w = race.weather || {};
+  const fmtTemp = t => (t == null ? '—' : t.toFixed(1));
+  const tideTxt = race.tide === 'toward_high' ? '満潮に向かう（追い潮・イン有利）' : (race.tide === 'toward_low' ? '干潮に向かう（向かい潮・センター有利）' : '潮位未取得');
   const flags = [];
   if (race.prev_inside_win) flags.push('インの流れ +3.8pt');
   if (race.prev_big_payout) flags.push('大穴の後には大穴（前走3連単1万円超）');
@@ -424,13 +436,13 @@ function renderRace() {
         '<span class="text-sm text-slate-500">締切 ' + race.deadline + '・1800m</span>' + exhBadge +
       '</div>' +
       '<div class="text-xs text-slate-600 mt-1.5 leading-relaxed">' +
-        '☀ ' + w.condition + ' ' + w.temp.toFixed(1) + '℃・水温' + w.water_temp.toFixed(1) + '℃・風速' + w.wind_speed + 'm' +
-        (w.wind_dir ? w.wind_dir : '（風向未確認）') + '・波高' + w.wave + 'cm<br>' +
+        '☀ ' + (w.condition || '天候未取得') + ' ' + fmtTemp(w.temp) + '℃・水温' + fmtTemp(w.water_temp) + '℃・風速' + (w.wind_speed == null ? '—' : w.wind_speed) + 'm' +
+        (w.wind_dir ? w.wind_dir : '（風向未確認）') + '・波高' + (w.wave == null ? '—' : w.wave) + 'cm<br>' +
         '🌊 潮位：' + tideTxt + '<br>' +
         '進入：' + race.entry.join('-') + (race.fixed_entry ? '（進入固定）' : '') +
         (flags.length ? '<br>📌 ' + flags.join(' ／ ') : '') +
       '</div>' +
-      '<div class="text-xs text-slate-500 mt-2">逃げ率 ' + pct(sim.escapeRate) + '（1コース勝率の基準56%から調整）・' +
+      '<div class="text-xs text-slate-500 mt-2">逃げ率 ' + pct(sim.escapeRate) + '（1コース勝率の基準' + (VENUE_ESCAPE_BASE * 100).toFixed(1).replace(/\.0$/, '') + '%から調整）・' +
       '決まり手の内訳：逃げ ' + pct(scen.escape) + '／2差し ' + pct(scen.course2) + '／3まくり系 ' + pct(scen.course3) +
       '／4まくり ' + pct(scen.course4) + '／5まくり差し ' + pct(scen.course5) + '／6 ' + pct(scen.course6) + '</div>' +
       '<button id="rerollBtn" class="mt-2 text-xs bg-sky-600 text-white px-3 py-1.5 rounded-full">🎲 もう一度回す（10,000回）</button>' +
@@ -451,19 +463,91 @@ function renderRace() {
   });
 }
 
-fetch('data/races_today.json')
-  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(d => {
-    DATA = d;
-    document.getElementById('metaLine').textContent =
-      d.date + '（火） ' + d.venue.name + ' ' + d.venue.title + ' ／ 出典：boatrace.jp 公式';
-    runAll(d.date);
-    renderTabs();
-    renderRace();
-  })
-  .catch(err => {
-    document.getElementById('metaLine').textContent = 'データの読み込みに失敗しました：' + err.message + '（GitHub Pagesで開くか、data/races_today.json を確認してください）';
-  });
+/* ===== 場別係数（M4）と場選択 ===== */
+// venues.json の場別1コース勝率を escapeProb の基準値にする。
+// 使うのは races_n >= MIN_VENUE_RACES の場合のみ。標本が小さい値（例：集計途中の
+// 12レースだけの 25%）は較正値として使わず、丸亀基準 56% にフォールバックする。
+const MIN_VENUE_RACES = 100;
+const FALLBACK_ESCAPE_BASE = 0.56;
+let VENUES = null; // venues.json の venues 配列（読めなければ null）
+
+function venueEscapeBase(jcd) {
+  const v = (VENUES || []).find(x => x.jcd === jcd);
+  const rate = v && v.course && v.course['1'] ? v.course['1'].win_rate : null;
+  if (v && typeof rate === 'number' && (v.races_n || 0) >= MIN_VENUE_RACES) {
+    return { base: rate, note: '場別1コース勝率 ' + (rate * 100).toFixed(1).replace(/\.0$/, '') + '%（n=' + v.races_n + '・' + v.name + '）で計算', fromVenues: true };
+  }
+  return { base: FALLBACK_ESCAPE_BASE, note: '場別勝率は未取得のため丸亀基準56%で計算', fromVenues: false };
+}
+
+function applyVenue(jcd) {
+  const r = venueEscapeBase(jcd);
+  VENUE_ESCAPE_BASE = r.base;
+  document.getElementById('venueNote').textContent = r.note;
+}
+
+function weekdayJa(dateStr) {
+  // 日付文字列そのものの曜日（実行環境のタイムゾーンに依存しないようUTCで計算）
+  const wd = ['日', '月', '火', '水', '木', '金', '土'];
+  const p = dateStr.split('-').map(Number);
+  return wd[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
+}
+
+function showRaceData(d) {
+  DATA = d;
+  document.getElementById('metaLine').textContent =
+    d.date + '（' + weekdayJa(d.date) + '） ' + d.venue.name + ' ' + d.venue.title + ' ／ 出典：boatrace.jp 公式';
+  applyVenue(d.venue.jcd);
+  if (!DATA.races.some(r => r.rno === currentRno)) currentRno = DATA.races[0].rno;
+  runAll(d.date);
+  renderTabs();
+  renderRace();
+}
+
+// 場別ファイルの有無を確認してプルダウンを作る。存在する場だけ選択肢に出す。
+// 代表場（data/races_today.json）は常に先頭の選択肢。
+function buildVenueSelect() {
+  const sel = document.getElementById('venueSelect');
+  sel.innerHTML = '<option value="data/races_today.json">' + DATA.venue.name + '（代表）</option>';
+  if (!VENUES) return Promise.resolve();
+  const probes = VENUES
+    .filter(v => v.jcd !== DATA.venue.jcd)
+    .map(v => fetch('data/races_today_' + v.jcd + '.json', { method: 'HEAD' })
+      .then(r => {
+        if (r.ok) {
+          const opt = document.createElement('option');
+          opt.value = 'data/races_today_' + v.jcd + '.json';
+          opt.textContent = v.name;
+          sel.appendChild(opt);
+        }
+      })
+      .catch(() => {}));
+  return Promise.all(probes);
+}
+
+document.getElementById('venueSelect').addEventListener('change', (e) => {
+  const file = e.target.value;
+  fetch(file)
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => { showRaceData(d); })
+    .catch(err => {
+      document.getElementById('metaLine').textContent = '場データの読み込みに失敗しました：' + err.message;
+      e.target.value = 'data/races_today.json';
+    });
+});
+
+// 初期読み込み：代表場データと venues.json を並行取得する。
+// venues.json が読めなくても代表場データだけで動く（場別係数はフォールバック）。
+Promise.all([
+  fetch('data/races_today.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+  fetch('data/venues.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(() => null)
+]).then(([d, venues]) => {
+  if (venues && Array.isArray(venues.venues)) VENUES = venues.venues;
+  showRaceData(d);
+  buildVenueSelect();
+}).catch(err => {
+  document.getElementById('metaLine').textContent = 'データの読み込みに失敗しました：' + err.message + '（GitHub Pagesで開くか、data/races_today.json を確認してください）';
+});
 </script>
 </body>
 </html>

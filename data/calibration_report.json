@@ -1,0 +1,122 @@
+{
+  "generated": "tools/calibrate.py（M4）",
+  "races_n": 9,
+  "per_venue_races": {
+    "15 丸亀": 9
+  },
+  "trifecta": {
+    "hits": 2,
+    "hit_rate": 0.2222
+  },
+  "recovery": {
+    "total_cost": 5400,
+    "total_payout": 29990,
+    "recovery_rate": 5.5537,
+    "note": "nが小さい間の回収率は偶然のブレが大きく、期待値ではない。"
+  },
+  "calibration_curve": [
+    {
+      "band": "0-10%",
+      "n_boats": 23,
+      "wins": 1,
+      "mean_pred": 0.0506,
+      "actual_win_rate": 0.0435,
+      "gap": -0.0071
+    },
+    {
+      "band": "10-20%",
+      "n_boats": 21,
+      "wins": 6,
+      "mean_pred": 0.1518,
+      "actual_win_rate": 0.2857,
+      "gap": 0.134
+    },
+    {
+      "band": "20-30%",
+      "n_boats": 1,
+      "wins": 1,
+      "mean_pred": 0.2017,
+      "actual_win_rate": 1.0,
+      "gap": 0.7983
+    },
+    {
+      "band": "30-40%",
+      "n_boats": 0,
+      "wins": 0,
+      "mean_pred": null,
+      "actual_win_rate": null,
+      "gap": null
+    },
+    {
+      "band": "40-50%",
+      "n_boats": 8,
+      "wins": 1,
+      "mean_pred": 0.4609,
+      "actual_win_rate": 0.125,
+      "gap": -0.3359
+    },
+    {
+      "band": "50%以上",
+      "n_boats": 1,
+      "wins": 0,
+      "mean_pred": 0.7605,
+      "actual_win_rate": 0.0,
+      "gap": -0.7605
+    }
+  ],
+  "by_waku": [
+    {
+      "waku": 1,
+      "n_races": 9,
+      "mean_pred_win": 0.4942,
+      "actual_wins": 1,
+      "actual_win_rate": 0.1111
+    },
+    {
+      "waku": 2,
+      "n_races": 9,
+      "mean_pred_win": 0.1593,
+      "actual_wins": 2,
+      "actual_win_rate": 0.2222
+    },
+    {
+      "waku": 3,
+      "n_races": 9,
+      "mean_pred_win": 0.1544,
+      "actual_wins": 4,
+      "actual_win_rate": 0.4444
+    },
+    {
+      "waku": 4,
+      "n_races": 9,
+      "mean_pred_win": 0.1061,
+      "actual_wins": 2,
+      "actual_win_rate": 0.2222
+    },
+    {
+      "waku": 5,
+      "n_races": 9,
+      "mean_pred_win": 0.0673,
+      "actual_wins": 0,
+      "actual_win_rate": 0.0
+    },
+    {
+      "waku": 6,
+      "n_races": 9,
+      "mean_pred_win": 0.0187,
+      "actual_wins": 0,
+      "actual_win_rate": 0.0
+    }
+  ],
+  "brier_score_win_prob": 0.1587,
+  "sufficiency": {
+    "sufficient": false,
+    "verdict": "較正には不十分（目標：丸亀300レース・全場1000レース。現在：全9レース・丸亀9レース）",
+    "targets": {
+      "marugame": 300,
+      "all_venues": 1000
+    }
+  },
+  "coefficient_proposals": [],
+  "proposal_note": "係数提案なし。データが不十分な間は提案しない。目標レース数に到達した後も、係数の変更は月次レビューで人間が決め、このスクリプトが自動で係数を書き換えることはない（設計書§6.2・docs/OPERATIONS.md参照）。"
+}

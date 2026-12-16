@@ -1,0 +1,1185 @@
+{
+  "version": 1,
+  "created": "2026-12-16",
+  "description": "BoatRaceSim 学習データ。1レース1レコード：予想（各艇1着率・買い目6点・期待値）＋結果（着順・3連単・払戻・決まり手・ST・気象）＋的中/回収。設計書 §3.3・§6のスキーマ。期待値はオッズ未取得のため null。",
+  "calibration_targets": {
+    "initial_marugame": 300,
+    "full_all_venues": 1000,
+    "note": "較正の目標レース数。n=9では較正にならない。丸亀300レースで初期較正、全場1,000レースで本較正を行う（設計書§6.2）。"
+  },
+  "records": [
+    {
+      "date": "2026-12-15",
+      "jcd": "15",
+      "venue": "丸亀",
+      "title": "第19回マンスリーBOATRACE杯・3日目",
+      "rno": 1,
+      "grade": "予選",
+      "deadline": "15:21",
+      "data_source": "m1_hand",
+      "calibration_note": "M1の手入力データ由来（data_source=m1_hand）。予想は /tmp/test-sim.js と同じエンジンでM1データから再生成したもの。修正済みデータ（M2の公式取得で訂正した今節成績・チルト・進入・気象）でシムを回すと、この9レースでは3Rの2-6-5は買い目に入らず、12レースで1/12的中になる。M1データでの2/9的中・3R的中は入力データの誤りを含んだ結果であり、モデルの実力ではない。n=9では較正にならないため、係数の変更根拠にはしないこと。",
+      "prediction": {
+        "engine": "sim v0（/tmp/test-sim.js と同一。逃げ率の基準は丸亀1コース勝率56%）",
+        "seed": 2026121501,
+        "trials": 10000,
+        "win_prob": {
+          "1": 0.4781,
+          "2": 0.1807,
+          "3": 0.1693,
+          "4": 0.1044,
+          "5": 0.0449,
+          "6": 0.0226
+        },
+        "quinella_prob": {
+          "1": 0.5599,
+          "2": 0.3249,
+          "3": 0.5833,
+          "4": 0.1079,
+          "5": 0.0449,
+          "6": 0.3791
+        },
+        "trio_prob": {
+          "1": 0.7037,
+          "2": 0.5621,
+          "3": 0.8367,
+          "4": 0.1285,
+          "5": 0.0449,
+          "6": 0.7241
+        },
+        "escape_rate": 0.4788,
+        "scenario": {
+          "escape": 0.4788,
+          "course2": 0.181,
+          "course3": 0.1681,
+          "course4": 0.1045,
+          "course5": 0.0453,
+          "course6": 0.0223
+        },
+        "bets": [
+          {
+            "combo": "1-3-6",
+            "prob": 0.1332,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-6-3",
+            "prob": 0.0976,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-3-2",
+            "prob": 0.0936,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-3-6",
+            "prob": 0.0639,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-2-3",
+            "prob": 0.0529,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "3-6-1",
+            "prob": 0.0495,
+            "expected": null,
+            "adjusted": true
+          }
+        ],
+        "total": 600,
+        "weather_input": {
+          "condition": "晴",
+          "temp": 13.0,
+          "water_temp": 16.0,
+          "wave": 2,
+          "wind_dir": null,
+          "wind_speed": 2
+        }
+      },
+      "result": {
+        "finish": [
+          3,
+          2,
+          1,
+          4,
+          5,
+          6
+        ],
+        "trifecta": "3-2-1",
+        "payout": 3870,
+        "kimarite": "抜き",
+        "start_times": {
+          "1": 0.13,
+          "2": 0.14,
+          "3": 0.07,
+          "4": 0.07,
+          "5": 0.09,
+          "6": 0.18
+        },
+        "weather": {
+          "condition": "晴",
+          "temp": 13.0,
+          "wind_speed": 2,
+          "wind_dir": "スタンド",
+          "water_temp": 16.0,
+          "wave": 2
+        },
+        "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
+      },
+      "hit": false,
+      "cost": 600,
+      "payout_received": 0
+    },
+    {
+      "date": "2026-12-15",
+      "jcd": "15",
+      "venue": "丸亀",
+      "title": "第19回マンスリーBOATRACE杯・3日目",
+      "rno": 2,
+      "grade": "予選",
+      "deadline": "15:45",
+      "data_source": "m1_hand",
+      "calibration_note": "M1の手入力データ由来（data_source=m1_hand）。予想は /tmp/test-sim.js と同じエンジンでM1データから再生成したもの。修正済みデータ（M2の公式取得で訂正した今節成績・チルト・進入・気象）でシムを回すと、この9レースでは3Rの2-6-5は買い目に入らず、12レースで1/12的中になる。M1データでの2/9的中・3R的中は入力データの誤りを含んだ結果であり、モデルの実力ではない。n=9では較正にならないため、係数の変更根拠にはしないこと。 気象は結果ページの公式値を記録。シムの入力に使ったM1の気象とは 気温 13.0→12.0℃／風速 2→1m／波高 2→1cm のずれがある（M1はライブ取得時の前走時点の値）。",
+      "prediction": {
+        "engine": "sim v0（/tmp/test-sim.js と同一。逃げ率の基準は丸亀1コース勝率56%）",
+        "seed": 2026121502,
+        "trials": 10000,
+        "win_prob": {
+          "1": 0.4408,
+          "2": 0.1828,
+          "3": 0.1653,
+          "4": 0.1112,
+          "5": 0.08,
+          "6": 0.0199
+        },
+        "quinella_prob": {
+          "1": 0.4695,
+          "2": 0.5981,
+          "3": 0.3127,
+          "4": 0.1189,
+          "5": 0.2885,
+          "6": 0.2123
+        },
+        "trio_prob": {
+          "1": 0.5336,
+          "2": 0.8057,
+          "3": 0.5189,
+          "4": 0.1473,
+          "5": 0.5255,
+          "6": 0.469
+        },
+        "escape_rate": 0.4416,
+        "scenario": {
+          "escape": 0.4416,
+          "course2": 0.1815,
+          "course3": 0.1656,
+          "course4": 0.112,
+          "course5": 0.0798,
+          "course6": 0.0195
+        },
+        "bets": [
+          {
+            "combo": "1-2-6",
+            "prob": 0.0839,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-2-5",
+            "prob": 0.0821,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-2-3",
+            "prob": 0.076,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-5-2",
+            "prob": 0.0394,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-5-4",
+            "prob": 0.0032,
+            "expected": null,
+            "adjusted": true
+          },
+          {
+            "combo": "3-2-5",
+            "prob": 0.031,
+            "expected": null,
+            "adjusted": false
+          }
+        ],
+        "total": 600,
+        "weather_input": {
+          "condition": "晴",
+          "temp": 13.0,
+          "water_temp": 16.0,
+          "wave": 2,
+          "wind_dir": "北西",
+          "wind_speed": 2
+        }
+      },
+      "result": {
+        "finish": [
+          1,
+          5,
+          2,
+          3,
+          4,
+          6
+        ],
+        "trifecta": "1-5-2",
+        "payout": 12980,
+        "kimarite": "逃げ",
+        "start_times": {
+          "1": 0.18,
+          "2": 0.18,
+          "3": 0.13,
+          "4": 0.06,
+          "5": 0.07,
+          "6": 0.12
+        },
+        "weather": {
+          "condition": "晴",
+          "temp": 12.0,
+          "wind_speed": 1,
+          "wind_dir": "スタンド",
+          "water_temp": 16.0,
+          "wave": 1
+        },
+        "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
+      },
+      "hit": true,
+      "cost": 600,
+      "payout_received": 12980
+    },
+    {
+      "date": "2026-12-15",
+      "jcd": "15",
+      "venue": "丸亀",
+      "title": "第19回マンスリーBOATRACE杯・3日目",
+      "rno": 3,
+      "grade": "予選",
+      "deadline": "16:08",
+      "data_source": "m1_hand",
+      "calibration_note": "M1の手入力データ由来（data_source=m1_hand）。予想は /tmp/test-sim.js と同じエンジンでM1データから再生成したもの。修正済みデータ（M2の公式取得で訂正した今節成績・チルト・進入・気象）でシムを回すと、この9レースでは3Rの2-6-5は買い目に入らず、12レースで1/12的中になる。M1データでの2/9的中・3R的中は入力データの誤りを含んだ結果であり、モデルの実力ではない。n=9では較正にならないため、係数の変更根拠にはしないこと。 気象は結果ページの公式値を記録。シムの入力に使ったM1の気象とは 気温 13.0→12.0℃／風速 2→1m／波高 2→1cm のずれがある（M1はライブ取得時の前走時点の値）。",
+      "prediction": {
+        "engine": "sim v0（/tmp/test-sim.js と同一。逃げ率の基準は丸亀1コース勝率56%）",
+        "seed": 2026121503,
+        "trials": 10000,
+        "win_prob": {
+          "1": 0.4558,
+          "2": 0.1872,
+          "3": 0.1558,
+          "4": 0.1088,
+          "5": 0.0687,
+          "6": 0.0237
+        },
+        "quinella_prob": {
+          "1": 0.4581,
+          "2": 0.6341,
+          "3": 0.1708,
+          "4": 0.1125,
+          "5": 0.0781,
+          "6": 0.5464
+        },
+        "trio_prob": {
+          "1": 0.4852,
+          "2": 0.9557,
+          "3": 0.2969,
+          "4": 0.1546,
+          "5": 0.1657,
+          "6": 0.9419
+        },
+        "escape_rate": 0.4566,
+        "scenario": {
+          "escape": 0.4566,
+          "course2": 0.1863,
+          "course3": 0.1561,
+          "course4": 0.1091,
+          "course5": 0.0688,
+          "course6": 0.0231
+        },
+        "bets": [
+          {
+            "combo": "1-2-6",
+            "prob": 0.2408,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-6-2",
+            "prob": 0.163,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "3-6-2",
+            "prob": 0.0743,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-6-3",
+            "prob": 0.0726,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "3-2-6",
+            "prob": 0.0665,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-6-5",
+            "prob": 0.0515,
+            "expected": null,
+            "adjusted": false
+          }
+        ],
+        "total": 600,
+        "weather_input": {
+          "condition": "晴",
+          "temp": 13.0,
+          "water_temp": 16.0,
+          "wave": 2,
+          "wind_dir": null,
+          "wind_speed": 2
+        }
+      },
+      "result": {
+        "finish": [
+          2,
+          6,
+          5,
+          1,
+          3,
+          4
+        ],
+        "trifecta": "2-6-5",
+        "payout": 17010,
+        "kimarite": "抜き",
+        "start_times": {
+          "1": 0.3,
+          "2": 0.24,
+          "3": 0.22,
+          "4": 0.2,
+          "5": 0.18,
+          "6": 0.21
+        },
+        "weather": {
+          "condition": "晴",
+          "temp": 12.0,
+          "wind_speed": 1,
+          "wind_dir": "スタンド",
+          "water_temp": 16.0,
+          "wave": 1
+        },
+        "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
+      },
+      "hit": true,
+      "cost": 600,
+      "payout_received": 17010
+    },
+    {
+      "date": "2026-12-15",
+      "jcd": "15",
+      "venue": "丸亀",
+      "title": "第19回マンスリーBOATRACE杯・3日目",
+      "rno": 4,
+      "grade": "予選",
+      "deadline": "16:34",
+      "data_source": "m1_hand",
+      "calibration_note": "M1の手入力データ由来（data_source=m1_hand）。予想は /tmp/test-sim.js と同じエンジンでM1データから再生成したもの。修正済みデータ（M2の公式取得で訂正した今節成績・チルト・進入・気象）でシムを回すと、この9レースでは3Rの2-6-5は買い目に入らず、12レースで1/12的中になる。M1データでの2/9的中・3R的中は入力データの誤りを含んだ結果であり、モデルの実力ではない。n=9では較正にならないため、係数の変更根拠にはしないこと。 結果の着順は公式結果ページの値で記録（M1ファイルは [2, 1, 3, 4, 5, 6] で4〜6着が誤り。M2検証で判明したM1側の誤りのため、学習のグラウンドトゥルースには公式値を採用）。",
+      "prediction": {
+        "engine": "sim v0（/tmp/test-sim.js と同一。逃げ率の基準は丸亀1コース勝率56%）",
+        "seed": 2026121504,
+        "trials": 10000,
+        "win_prob": {
+          "1": 0.4737,
+          "2": 0.149,
+          "3": 0.1951,
+          "4": 0.0854,
+          "5": 0.0723,
+          "6": 0.0245
+        },
+        "quinella_prob": {
+          "1": 0.4859,
+          "2": 0.1576,
+          "3": 0.5656,
+          "4": 0.0854,
+          "5": 0.0766,
+          "6": 0.6289
+        },
+        "trio_prob": {
+          "1": 0.6116,
+          "2": 0.2496,
+          "3": 0.9484,
+          "4": 0.0855,
+          "5": 0.1409,
+          "6": 0.964
+        },
+        "escape_rate": 0.4748,
+        "scenario": {
+          "escape": 0.4748,
+          "course2": 0.1495,
+          "course3": 0.1943,
+          "course4": 0.0855,
+          "course5": 0.0728,
+          "course6": 0.0231
+        },
+        "bets": [
+          {
+            "combo": "1-6-3",
+            "prob": 0.2303,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-3-6",
+            "prob": 0.1941,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "3-6-1",
+            "prob": 0.0919,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-6-3",
+            "prob": 0.0719,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-3-6",
+            "prob": 0.0606,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "3-6-2",
+            "prob": 0.0491,
+            "expected": null,
+            "adjusted": false
+          }
+        ],
+        "total": 600,
+        "weather_input": {
+          "condition": "晴",
+          "temp": 12.0,
+          "water_temp": 16.0,
+          "wave": 1,
+          "wind_dir": "北西",
+          "wind_speed": 1
+        }
+      },
+      "result": {
+        "finish": [
+          2,
+          1,
+          3,
+          6,
+          5,
+          4
+        ],
+        "trifecta": "2-1-3",
+        "payout": 3150,
+        "kimarite": "差し",
+        "start_times": {
+          "1": 0.19,
+          "2": 0.13,
+          "3": 0.14,
+          "4": 0.15,
+          "5": 0.2,
+          "6": 0.14
+        },
+        "weather": {
+          "condition": "晴",
+          "temp": 12.0,
+          "wind_speed": 1,
+          "wind_dir": "スタンド",
+          "water_temp": 16.0,
+          "wave": 1
+        },
+        "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
+      },
+      "hit": false,
+      "cost": 600,
+      "payout_received": 0
+    },
+    {
+      "date": "2026-12-15",
+      "jcd": "15",
+      "venue": "丸亀",
+      "title": "第19回マンスリーBOATRACE杯・3日目",
+      "rno": 5,
+      "grade": "予選",
+      "deadline": "17:00",
+      "data_source": "m1_hand",
+      "calibration_note": "M1の手入力データ由来（data_source=m1_hand）。予想は /tmp/test-sim.js と同じエンジンでM1データから再生成したもの。修正済みデータ（M2の公式取得で訂正した今節成績・チルト・進入・気象）でシムを回すと、この9レースでは3Rの2-6-5は買い目に入らず、12レースで1/12的中になる。M1データでの2/9的中・3R的中は入力データの誤りを含んだ結果であり、モデルの実力ではない。n=9では較正にならないため、係数の変更根拠にはしないこと。 結果の着順は公式結果ページの値で記録（M1ファイルは [3, 1, 6, 2, 4, 5] で4〜6着が誤り。M2検証で判明したM1側の誤りのため、学習のグラウンドトゥルースには公式値を採用）。 気象は結果ページの公式値を記録。シムの入力に使ったM1の気象とは 風速 1→2m／波高 1→2cm のずれがある（M1はライブ取得時の前走時点の値）。",
+      "prediction": {
+        "engine": "sim v0（/tmp/test-sim.js と同一。逃げ率の基準は丸亀1コース勝率56%）",
+        "seed": 2026121505,
+        "trials": 10000,
+        "win_prob": {
+          "1": 0.4367,
+          "2": 0.1727,
+          "3": 0.1935,
+          "4": 0.1158,
+          "5": 0.0676,
+          "6": 0.0137
+        },
+        "quinella_prob": {
+          "1": 0.4752,
+          "2": 0.4159,
+          "3": 0.8828,
+          "4": 0.1372,
+          "5": 0.0752,
+          "6": 0.0137
+        },
+        "trio_prob": {
+          "1": 0.6735,
+          "2": 0.8967,
+          "3": 0.9913,
+          "4": 0.2798,
+          "5": 0.145,
+          "6": 0.0137
+        },
+        "escape_rate": 0.4374,
+        "scenario": {
+          "escape": 0.4374,
+          "course2": 0.1725,
+          "course3": 0.1926,
+          "course4": 0.1159,
+          "course5": 0.0679,
+          "course6": 0.0137
+        },
+        "bets": [
+          {
+            "combo": "1-3-2",
+            "prob": 0.3098,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-3-1",
+            "prob": 0.0885,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-2-3",
+            "prob": 0.0826,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "4-3-2",
+            "prob": 0.0779,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "3-2-1",
+            "prob": 0.0678,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-3-4",
+            "prob": 0.0534,
+            "expected": null,
+            "adjusted": false
+          }
+        ],
+        "total": 600,
+        "weather_input": {
+          "condition": "晴",
+          "temp": 12.0,
+          "water_temp": 16.0,
+          "wave": 1,
+          "wind_dir": null,
+          "wind_speed": 1
+        }
+      },
+      "result": {
+        "finish": [
+          3,
+          1,
+          6,
+          5,
+          2,
+          4
+        ],
+        "trifecta": "3-1-6",
+        "payout": 11260,
+        "kimarite": "まくり差し",
+        "start_times": {
+          "1": 0.15,
+          "2": 0.18,
+          "3": 0.11,
+          "4": 0.13,
+          "5": 0.16,
+          "6": 0.22
+        },
+        "weather": {
+          "condition": "晴",
+          "temp": 12.0,
+          "wind_speed": 2,
+          "wind_dir": "スタンド",
+          "water_temp": 16.0,
+          "wave": 2
+        },
+        "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
+      },
+      "hit": false,
+      "cost": 600,
+      "payout_received": 0
+    },
+    {
+      "date": "2026-12-15",
+      "jcd": "15",
+      "venue": "丸亀",
+      "title": "第19回マンスリーBOATRACE杯・3日目",
+      "rno": 6,
+      "grade": "予選・企画",
+      "deadline": "17:26",
+      "data_source": "m1_hand",
+      "calibration_note": "M1の手入力データ由来（data_source=m1_hand）。予想は /tmp/test-sim.js と同じエンジンでM1データから再生成したもの。修正済みデータ（M2の公式取得で訂正した今節成績・チルト・進入・気象）でシムを回すと、この9レースでは3Rの2-6-5は買い目に入らず、12レースで1/12的中になる。M1データでの2/9的中・3R的中は入力データの誤りを含んだ結果であり、モデルの実力ではない。n=9では較正にならないため、係数の変更根拠にはしないこと。 結果の着順は公式結果ページの値で記録（M1ファイルは [3, 5, 2, 1, 4, 6] で4〜6着が誤り。M2検証で判明したM1側の誤りのため、学習のグラウンドトゥルースには公式値を採用）。 気象は結果ページの公式値を記録。シムの入力に使ったM1の気象とは 風速 1→3m／波高 1→3cm のずれがある（M1はライブ取得時の前走時点の値）。",
+      "prediction": {
+        "engine": "sim v0（/tmp/test-sim.js と同一。逃げ率の基準は丸亀1コース勝率56%）",
+        "seed": 2026121506,
+        "trials": 10000,
+        "win_prob": {
+          "1": 0.4959,
+          "2": 0.1571,
+          "3": 0.1154,
+          "4": 0.1208,
+          "5": 0.0934,
+          "6": 0.0174
+        },
+        "quinella_prob": {
+          "1": 0.5315,
+          "2": 0.2217,
+          "3": 0.1154,
+          "4": 0.1504,
+          "5": 0.9574,
+          "6": 0.0236
+        },
+        "trio_prob": {
+          "1": 0.7278,
+          "2": 0.6872,
+          "3": 0.1159,
+          "4": 0.3882,
+          "5": 0.9944,
+          "6": 0.0865
+        },
+        "escape_rate": 0.4971,
+        "scenario": {
+          "escape": 0.4971,
+          "course2": 0.1571,
+          "course3": 0.1159,
+          "course4": 0.1209,
+          "course5": 0.0917,
+          "course6": 0.0173
+        },
+        "bets": [
+          {
+            "combo": "1-5-2",
+            "prob": 0.3269,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-5-4",
+            "prob": 0.1146,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-5-1",
+            "prob": 0.0772,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-5-4",
+            "prob": 0.063,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "5-2-3",
+            "prob": 0,
+            "expected": null,
+            "adjusted": true
+          },
+          {
+            "combo": "1-2-5",
+            "prob": 0.0226,
+            "expected": null,
+            "adjusted": true
+          }
+        ],
+        "total": 600,
+        "weather_input": {
+          "condition": "晴",
+          "temp": 12.0,
+          "water_temp": 16.0,
+          "wave": 1,
+          "wind_dir": null,
+          "wind_speed": 1
+        }
+      },
+      "result": {
+        "finish": [
+          3,
+          5,
+          2,
+          6,
+          1,
+          4
+        ],
+        "trifecta": "3-5-2",
+        "payout": 26860,
+        "kimarite": "まくり",
+        "start_times": {
+          "1": 0.14,
+          "2": 0.22,
+          "3": 0.12,
+          "4": 0.15,
+          "5": 0.13,
+          "6": 0.18
+        },
+        "weather": {
+          "condition": "晴",
+          "temp": 12.0,
+          "wind_speed": 3,
+          "wind_dir": "スタンド",
+          "water_temp": 16.0,
+          "wave": 3
+        },
+        "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
+      },
+      "hit": false,
+      "cost": 600,
+      "payout_received": 0
+    },
+    {
+      "date": "2026-12-15",
+      "jcd": "15",
+      "venue": "丸亀",
+      "title": "第19回マンスリーBOATRACE杯・3日目",
+      "rno": 7,
+      "grade": "予選・企画",
+      "deadline": "17:51",
+      "data_source": "m1_hand",
+      "calibration_note": "M1の手入力データ由来（data_source=m1_hand）。予想は /tmp/test-sim.js と同じエンジンでM1データから再生成したもの。修正済みデータ（M2の公式取得で訂正した今節成績・チルト・進入・気象）でシムを回すと、この9レースでは3Rの2-6-5は買い目に入らず、12レースで1/12的中になる。M1データでの2/9的中・3R的中は入力データの誤りを含んだ結果であり、モデルの実力ではない。n=9では較正にならないため、係数の変更根拠にはしないこと。 結果の着順は公式結果ページの値で記録（M1ファイルは [4, 1, 6, 2, 3, 5] で4〜6着が誤り。M2検証で判明したM1側の誤りのため、学習のグラウンドトゥルースには公式値を採用）。 気象は結果ページの公式値を記録。シムの入力に使ったM1の気象とは 風速 2→4m／波高 2→4cm のずれがある（M1はライブ取得時の前走時点の値）。",
+      "prediction": {
+        "engine": "sim v0（/tmp/test-sim.js と同一。逃げ率の基準は丸亀1コース勝率56%）",
+        "seed": 2026121507,
+        "trials": 10000,
+        "win_prob": {
+          "1": 0.4595,
+          "2": 0.1385,
+          "3": 0.137,
+          "4": 0.1528,
+          "5": 0.0895,
+          "6": 0.0227
+        },
+        "quinella_prob": {
+          "1": 0.4624,
+          "2": 0.1386,
+          "3": 0.137,
+          "4": 0.7497,
+          "5": 0.2399,
+          "6": 0.2724
+        },
+        "trio_prob": {
+          "1": 0.489,
+          "2": 0.1389,
+          "3": 0.1373,
+          "4": 0.9387,
+          "5": 0.5786,
+          "6": 0.7175
+        },
+        "escape_rate": 0.4607,
+        "scenario": {
+          "escape": 0.4607,
+          "course2": 0.1391,
+          "course3": 0.1372,
+          "course4": 0.1516,
+          "course5": 0.089,
+          "course6": 0.0224
+        },
+        "bets": [
+          {
+            "combo": "1-4-6",
+            "prob": 0.1862,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-4-5",
+            "prob": 0.1347,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "4-6-5",
+            "prob": 0.0778,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-6-4",
+            "prob": 0.0665,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "5-4-6",
+            "prob": 0.0647,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "4-5-6",
+            "prob": 0.0581,
+            "expected": null,
+            "adjusted": false
+          }
+        ],
+        "total": 600,
+        "weather_input": {
+          "condition": "晴",
+          "temp": 12.0,
+          "water_temp": 16.0,
+          "wave": 2,
+          "wind_dir": null,
+          "wind_speed": 2
+        }
+      },
+      "result": {
+        "finish": [
+          4,
+          1,
+          6,
+          3,
+          2,
+          5
+        ],
+        "trifecta": "4-1-6",
+        "payout": 3560,
+        "kimarite": "差し",
+        "start_times": {
+          "1": 0.22,
+          "2": 0.21,
+          "3": 0.19,
+          "4": 0.15,
+          "5": 0.17,
+          "6": 0.21
+        },
+        "weather": {
+          "condition": "晴",
+          "temp": 12.0,
+          "wind_speed": 4,
+          "wind_dir": "スタンド",
+          "water_temp": 16.0,
+          "wave": 4
+        },
+        "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
+      },
+      "hit": false,
+      "cost": 600,
+      "payout_received": 0
+    },
+    {
+      "date": "2026-12-15",
+      "jcd": "15",
+      "venue": "丸亀",
+      "title": "第19回マンスリーBOATRACE杯・3日目",
+      "rno": 8,
+      "grade": "予選・企画（進入固定）",
+      "deadline": "18:17",
+      "data_source": "m1_hand",
+      "calibration_note": "M1の手入力データ由来（data_source=m1_hand）。予想は /tmp/test-sim.js と同じエンジンでM1データから再生成したもの。修正済みデータ（M2の公式取得で訂正した今節成績・チルト・進入・気象）でシムを回すと、この9レースでは3Rの2-6-5は買い目に入らず、12レースで1/12的中になる。M1データでの2/9的中・3R的中は入力データの誤りを含んだ結果であり、モデルの実力ではない。n=9では較正にならないため、係数の変更根拠にはしないこと。 結果の着順は公式結果ページの値で記録（M1ファイルは [4, 5, 6, 1, 2, 3] で4〜6着が誤り。M2検証で判明したM1側の誤りのため、学習のグラウンドトゥルースには公式値を採用）。 気象は結果ページの公式値を記録。シムの入力に使ったM1の気象とは 風速 3→4m／波高 3→4cm のずれがある（M1はライブ取得時の前走時点の値）。",
+      "prediction": {
+        "engine": "sim v0（/tmp/test-sim.js と同一。逃げ率の基準は丸亀1コース勝率56%）",
+        "seed": 2026121508,
+        "trials": 10000,
+        "win_prob": {
+          "1": 0.7605,
+          "2": 0.092,
+          "3": 0.0563,
+          "4": 0.0567,
+          "5": 0.0281,
+          "6": 0.0064
+        },
+        "quinella_prob": {
+          "1": 0.8608,
+          "2": 0.925,
+          "3": 0.0564,
+          "4": 0.1228,
+          "5": 0.0286,
+          "6": 0.0064
+        },
+        "trio_prob": {
+          "1": 0.9737,
+          "2": 0.9933,
+          "3": 0.0578,
+          "4": 0.8895,
+          "5": 0.079,
+          "6": 0.0067
+        },
+        "escape_rate": 0.7619,
+        "scenario": {
+          "escape": 0.7619,
+          "course2": 0.09,
+          "course3": 0.0563,
+          "course4": 0.057,
+          "course5": 0.0284,
+          "course6": 0.0064
+        },
+        "bets": [
+          {
+            "combo": "1-2-4",
+            "prob": 0.6823,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-1-4",
+            "prob": 0.0621,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "4-2-1",
+            "prob": 0.0407,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-2-5",
+            "prob": 0.0407,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-4-2",
+            "prob": 0.0341,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "3-2-1",
+            "prob": 0.03,
+            "expected": null,
+            "adjusted": false
+          }
+        ],
+        "total": 600,
+        "weather_input": {
+          "condition": "晴",
+          "temp": 12.0,
+          "water_temp": 16.0,
+          "wave": 3,
+          "wind_dir": null,
+          "wind_speed": 3
+        }
+      },
+      "result": {
+        "finish": [
+          4,
+          5,
+          6,
+          2,
+          3,
+          1
+        ],
+        "trifecta": "4-5-6",
+        "payout": 14840,
+        "kimarite": "まくり",
+        "start_times": {
+          "1": 0.26,
+          "2": 0.26,
+          "3": 0.25,
+          "4": 0.09,
+          "5": 0.12,
+          "6": 0.14
+        },
+        "weather": {
+          "condition": "晴",
+          "temp": 12.0,
+          "wind_speed": 4,
+          "wind_dir": "スタンド",
+          "water_temp": 16.0,
+          "wave": 4
+        },
+        "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
+      },
+      "hit": false,
+      "cost": 600,
+      "payout_received": 0
+    },
+    {
+      "date": "2026-12-15",
+      "jcd": "15",
+      "venue": "丸亀",
+      "title": "第19回マンスリーBOATRACE杯・3日目",
+      "rno": 9,
+      "grade": "予選",
+      "deadline": "18:47",
+      "data_source": "m1_hand",
+      "calibration_note": "M1の手入力データ由来（data_source=m1_hand）。予想は /tmp/test-sim.js と同じエンジンでM1データから再生成したもの。修正済みデータ（M2の公式取得で訂正した今節成績・チルト・進入・気象）でシムを回すと、この9レースでは3Rの2-6-5は買い目に入らず、12レースで1/12的中になる。M1データでの2/9的中・3R的中は入力データの誤りを含んだ結果であり、モデルの実力ではない。n=9では較正にならないため、係数の変更根拠にはしないこと。 結果の着順は公式結果ページの値で記録（M1ファイルは [3, 4, 6, 1, 2, 5] で4〜6着が誤り。M2検証で判明したM1側の誤りのため、学習のグラウンドトゥルースには公式値を採用）。 気象は結果ページの公式値を記録。シムの入力に使ったM1の気象とは 気温 12.0→11.0℃ のずれがある（M1はライブ取得時の前走時点の値）。",
+      "prediction": {
+        "engine": "sim v0（/tmp/test-sim.js と同一。逃げ率の基準は丸亀1コース勝率56%）",
+        "seed": 2026121509,
+        "trials": 10000,
+        "win_prob": {
+          "1": 0.4469,
+          "2": 0.1737,
+          "3": 0.2017,
+          "4": 0.0993,
+          "5": 0.0614,
+          "6": 0.017
+        },
+        "quinella_prob": {
+          "1": 0.4747,
+          "2": 0.3685,
+          "3": 0.9716,
+          "4": 0.0995,
+          "5": 0.0626,
+          "6": 0.0231
+        },
+        "trio_prob": {
+          "1": 0.7393,
+          "2": 0.9548,
+          "3": 0.9971,
+          "4": 0.1159,
+          "5": 0.0868,
+          "6": 0.1061
+        },
+        "escape_rate": 0.4485,
+        "scenario": {
+          "escape": 0.4485,
+          "course2": 0.1735,
+          "course3": 0.1996,
+          "course4": 0.0996,
+          "course5": 0.0617,
+          "course6": 0.0171
+        },
+        "bets": [
+          {
+            "combo": "1-3-2",
+            "prob": 0.4152,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-3-1",
+            "prob": 0.124,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "3-2-1",
+            "prob": 0.113,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "4-3-2",
+            "prob": 0.0805,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "5-3-2",
+            "prob": 0.0493,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "3-2-6",
+            "prob": 0.0351,
+            "expected": null,
+            "adjusted": false
+          }
+        ],
+        "total": 600,
+        "weather_input": {
+          "condition": "晴",
+          "temp": 12.0,
+          "water_temp": 16.0,
+          "wave": 4,
+          "wind_dir": null,
+          "wind_speed": 4
+        }
+      },
+      "result": {
+        "finish": [
+          3,
+          4,
+          6,
+          2,
+          1,
+          5
+        ],
+        "trifecta": "3-4-6",
+        "payout": 6030,
+        "kimarite": "まくり",
+        "start_times": {
+          "1": 0.27,
+          "2": 0.25,
+          "3": 0.19,
+          "4": 0.22,
+          "5": 0.24,
+          "6": 0.32
+        },
+        "weather": {
+          "condition": "晴",
+          "temp": 11.0,
+          "wind_speed": 4,
+          "wind_dir": "スタンド",
+          "water_temp": 16.0,
+          "wave": 4
+        },
+        "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
+      },
+      "hit": false,
+      "cost": 600,
+      "payout_received": 0
+    }
+  ],
+  "summary": {
+    "races": 9,
+    "hits": 2,
+    "hit_rate": 0.2222,
+    "total_cost": 5400,
+    "total_payout": 29990,
+    "recovery_rate": 5.5537,
+    "course1_win_actual": 1,
+    "course1_win_rate_actual": 0.1111,
+    "course1_win_prob_pred_mean": 0.4942,
+    "note": "n=9 のため較正には不十分。回収率555%は tiny sample の偶然であり期待値ではない。1コース実績勝率 1/9（11.1%）に対し予測1着率の平均は約49%で、1号艇への寄りすぎ（未較正モデルの既知の弱点）がこの9レースでも見えるが、n=9で係数を動かす根拠にはならない。丸亀300レースをためてから較正する。"
+  }
+}
