@@ -346,12 +346,20 @@ def fetch_schedule(target_date, state):
     return sorted(set(venues))
 
 
+# boatcast 開催一覧の RaceGrade → 表示用グレード（"IP" は一般）。
+# 未知のコードが来ても表示が消えないよう、変換表に無いものは生値を返す。
+GRADE_LABEL = {"IP": "一般", "G1": "G1", "G2": "G2", "G3": "G3", "SG": "SG"}
+
+
 def fetch_holding_list(date, state):
     """boatcast の当日開催一覧JSON（公式SPAと同じデータ）を取得する。
 
     戻り値: {jcd: {"title": 開催タイトル, "daily_title": "3日目",
+    "grade": "一般"/"G1"/"G2"/"G3"/"SG", "nighter": "D"/"M"/"N",
     "deadlines": ["15:21", ...], "race_titles": [...], "entry_fixed": [...]}}}
     取得できない場合は {} を返す（呼び出し側はHTMLにフォールバックする）。
+    RaceGrade は "IP"（一般）/"G1"/"G2"/"G3"/"SG"。
+    NighterFlag は "D"（デイ）/"M"（モーニング）/"N"（ナイター）。
     """
     url = f"{BASE_BOATCAST}/api_txt/getHoldingList2_{date.strftime('%Y%m%d')}.json"
     try:
@@ -367,9 +375,15 @@ def fetch_holding_list(date, state):
         jcd = v.get("RaceStudiumNo")
         if not jcd:
             continue
+        grade_raw = norm_text(v.get("RaceGrade", ""))
+        # DailyTitle は "初　日" のように全角スペースが入ることがある
+        #（NFKC では半角スペースに変わるだけで残る）ため、空白を除いておく。
+        daily = re.sub(r"\s+", "", norm_text(v.get("DailyTitle", "")))
         out[jcd] = {
             "title": norm_text(v.get("HoldingTitle", "")),
-            "daily_title": norm_text(v.get("DailyTitle", "")),
+            "daily_title": daily,
+            "grade": GRADE_LABEL.get(grade_raw, grade_raw),
+            "nighter": norm_text(v.get("NighterFlag", "")),
             "deadlines": [norm_text(x) for x in v.get("DeadlineTimeAll", [])],
             "race_titles": [norm_text(x) for x in v.get("RaceTitleAll", [])],
             "entry_fixed": [norm_text(x) for x in v.get("EntryFixedAll", [])],
@@ -476,9 +490,9 @@ def parse_racelist_html(html, jcd, rno):
     day_label = ""
     li = soup.find("li", class_="is-active2")
     if li:
-        day_m = re.search(r"(\d+)日目", norm_text(li.get_text(" ", strip=True)))
+        day_m = re.search(r"(初日|最終日|\d+日目)", norm_text(li.get_text(" ", strip=True)))
         if day_m:
-            day_label = f"{day_m.group(1)}日目"
+            day_label = day_m.group(1)
 
     deadlines = parse_deadlines(soup)
     table = _find_racelist_table(soup)
@@ -1162,11 +1176,19 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
         return [], {"jcd": jcd, "name": venue_name, "title": venue_title}, {
             "name": venue_name, "status": "no_races", "races": diag_races}
 
-    # 開催タイトルが未取得なら holding から補う
-    if not venue_title and holding and jcd in holding:
+    # 開催タイトルが未取得なら holding から補う。何日目も同様に、
+    # HTML側で取れなかった場合（「初日」「最終日」は開催一覧JSONにしか無い
+    # 場合がある）は holding の daily_title で補う。
+    venue_grade = ""
+    venue_nighter = ""
+    if holding and jcd in holding:
         h = holding[jcd]
-        venue_title = h.get("title", "")
-        day_label = h.get("daily_title", "")
+        if not venue_title:
+            venue_title = h.get("title", "")
+        if not day_label:
+            day_label = h.get("daily_title", "")
+        venue_grade = h.get("grade", "")
+        venue_nighter = h.get("nighter", "")
     venue_title_full = f"{venue_title}・{day_label}" if day_label else venue_title
 
     # --- 直前情報（beforeinfo / all モード） ---
@@ -1295,7 +1317,8 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
                 and w.get("temp") is not None and w["temp"] < first_temp)
 
     races = [races_by_rno[r] for r in sorted(races_by_rno.keys())]
-    venue = {"jcd": jcd, "name": venue_name, "title": venue_title_full}
+    venue = {"jcd": jcd, "name": venue_name, "title": venue_title_full,
+             "grade": venue_grade, "day": day_label, "nighter": venue_nighter}
     return races, venue, {"name": venue_name, "title": venue_title_full,
                           "status": "ok", "races": diag_races}
 

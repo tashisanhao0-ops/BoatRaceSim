@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BoatRaceSim v0 — 丸亀最小版</title>
+<title>BoatRaceSim — 開催一覧</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   body { font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
@@ -14,13 +14,24 @@
   .tab-btn.active { background:#0369a1; color:#fff; border-color:#0369a1; }
   .bar { height:.55rem; border-radius:9999px; background:#e2e8f0; overflow:hidden; }
   .bar > div { height:100%; border-radius:9999px; }
+  /* 開催一覧グリッド（公式モバイルサイト風） */
+  .venue-cell { position:relative; border-radius:.6rem; padding:.45rem .3rem .4rem; text-align:center; border:1.5px solid #e2e8f0; min-height:4.4rem; width:100%; }
+  .venue-cell.on { background:#e0f2fe; border-color:#38bdf8; }
+  .venue-cell.off { background:#e5e7eb; border-color:#d1d5db; color:#6b7280; cursor:default; }
+  .venue-name { font-weight:700; font-size:1.05rem; line-height:1.25; color:#0f172a; }
+  .venue-cell.off .venue-name { font-weight:400; color:#4b5563; }
+  .venue-mid { display:flex; justify-content:space-between; align-items:center; font-size:.72rem; margin-top:.2rem; color:#334155; border-top:1px solid #bae6fd; padding-top:.2rem; }
+  .venue-bottom { display:flex; justify-content:space-between; align-items:baseline; font-size:.8rem; margin-top:.1rem; color:#0f172a; }
+  .venue-off { font-size:1rem; color:#6b7280; line-height:1.6; }
+  .venue-icon { position:absolute; top:.1rem; left:.25rem; font-size:.7rem; line-height:1; }
+  .grade-badge { display:inline-block; font-size:.68rem; font-weight:700; padding:.05rem .3rem; border-radius:.25rem; line-height:1.5; }
 </style>
 </head>
 <body class="bg-sky-50 text-slate-800">
 <div class="max-w-md mx-auto px-3 pb-10">
 
   <header class="pt-4 pb-3">
-    <h1 class="text-2xl font-bold text-sky-900">🚤 BoatRaceSim <span class="text-sm font-normal text-sky-700">v0 丸亀最小版</span></h1>
+    <h1 class="text-2xl font-bold text-sky-900">🚤 BoatRaceSim <span class="text-sm font-normal text-sky-700">開催一覧</span></h1>
     <p class="text-xs text-slate-500 mt-1">公式出走表・モーター・展示・展開をモンテカルロで回すシミュレーションアプリ</p>
     <div class="flex flex-wrap gap-1 mt-2">
       <span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">⚠ 未較正モデル（手作業の閾値を初期係数にしたもの）</span>
@@ -28,16 +39,20 @@
       <span class="text-[11px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">1レース600円・6点以内</span>
     </div>
     <p id="metaLine" class="text-sm mt-2 text-slate-600">読み込み中…</p>
-    <div class="flex items-center gap-2 mt-2">
-      <label for="venueSelect" class="text-xs text-slate-500 whitespace-nowrap">場：</label>
-      <select id="venueSelect" class="text-sm border border-sky-300 rounded-lg px-2 py-1 bg-white flex-1 min-w-0"></select>
-    </div>
-    <p id="venueNote" class="text-[11px] text-slate-500 mt-1">場別勝率を確認中…</p>
   </header>
 
-  <div id="raceTabs" class="grid grid-cols-3 gap-1.5 mb-3"></div>
+  <section id="gridView">
+    <div id="venueGrid" class="grid grid-cols-4 gap-1.5"></div>
+    <button id="refreshGridBtn" class="mt-3 w-full text-sm bg-slate-200 text-slate-600 rounded-lg py-2">↻ 開催情報更新</button>
+    <p class="text-[11px] text-slate-400 mt-1.5">場をタップすると、その場のレース一覧・買い目を表示します。締切5分前以内のレースは時刻が赤くなります。</p>
+  </section>
 
-  <main id="raceDetail"></main>
+  <section id="raceView" class="hidden">
+    <button id="backToGridBtn" class="text-sm bg-white border border-sky-300 rounded-full px-3 py-1.5 mb-2">← 開催一覧に戻る</button>
+    <p id="venueNote" class="text-[11px] text-slate-500 mb-2">場別勝率を確認中…</p>
+    <div id="raceTabs" class="grid grid-cols-3 gap-1.5 mb-3"></div>
+    <main id="raceDetail"></main>
+  </section>
 
   <footer class="mt-6 text-xs text-slate-500 leading-relaxed">
     <h2 class="font-bold text-slate-700 text-sm mb-1">ボート版の鉄則（6つ）</h2>
@@ -50,8 +65,8 @@
       <li>1レース600円・6点以内を必ず守る。合計は出す前に足し直す。</li>
     </ol>
     <p class="mt-2">舟券は買いません。買うのはユーザー自身です。予想はシミュレーションの結果であり、的中を保証しません。</p>
-    <p class="mt-1">M1 v0：丸亀1場・2026-12-15の再現版。データは <code>data/races_today.json</code>。設計書は goal ワークスペース参照。</p>
-    <p class="mt-1">M4：場別1コース勝率は <code>data/venues.json</code> から読む（集計レース数100以上ある場のみ。未取得の場は丸亀基準56%で計算する旨を表示）。場選択は <code>data/races_today_{場コード}.json</code> がある場だけ表示する。学習データは <code>data/boat_learning.json</code>、較正は <code>tools/calibrate.py</code>、運用手順は <code>docs/OPERATIONS.md</code> 参照。</p>
+    <p class="mt-1">トップ画面は公式モバイルサイト風の開催一覧（24場）。場をタップするとその場のレース一覧・買い目を表示します。データは <code>data/races_today_{場コード}.json</code>（代表場は <code>data/races_today.json</code>）。設計書は goal ワークスペース参照。</p>
+    <p class="mt-1">M4：場別1コース勝率は <code>data/venues.json</code> から読む（集計レース数100以上ある場のみ。未取得の場は丸亀基準56%で計算する旨を表示）。開催一覧は <code>data/races_today_{場コード}.json</code> がある場だけ開催中として表示する。学習データは <code>data/boat_learning.json</code>、較正は <code>tools/calibrate.py</code>、運用手順は <code>docs/OPERATIONS.md</code> 参照。</p>
   </footer>
 </div>
 
@@ -504,37 +519,155 @@ function showRaceData(d) {
   renderRace();
 }
 
-// 場別ファイルの有無を確認してプルダウンを作る。存在する場だけ選択肢に出す。
-// 代表場（data/races_today.json）は常に先頭の選択肢。
-function buildVenueSelect() {
-  const sel = document.getElementById('venueSelect');
-  sel.innerHTML = '<option value="data/races_today.json">' + DATA.venue.name + '（代表）</option>';
-  if (!VENUES) return Promise.resolve();
-  const probes = VENUES
-    .filter(v => v.jcd !== DATA.venue.jcd)
-    .map(v => fetch('data/races_today_' + v.jcd + '.json', { method: 'HEAD' })
-      .then(r => {
-        if (r.ok) {
-          const opt = document.createElement('option');
-          opt.value = 'data/races_today_' + v.jcd + '.json';
-          opt.textContent = v.name;
-          sel.appendChild(opt);
-        }
-      })
-      .catch(() => {}));
-  return Promise.all(probes);
+/* ===== 開催一覧グリッド（トップ画面） ===== */
+// 場の並び順は公式モバイルサイト（spweb.brtb.jp/top）と同じ。
+const VENUE_ORDER = [
+  { jcd: '01', name: '桐生' }, { jcd: '02', name: '戸田' },
+  { jcd: '03', name: '江戸川' }, { jcd: '04', name: '平和島' },
+  { jcd: '05', name: '多摩川' }, { jcd: '06', name: '浜名湖' },
+  { jcd: '07', name: '蒲郡' }, { jcd: '08', name: '常滑' },
+  { jcd: '09', name: '津' }, { jcd: '10', name: '三国' },
+  { jcd: '11', name: 'びわこ' }, { jcd: '12', name: '住之江' },
+  { jcd: '13', name: '尼崎' }, { jcd: '14', name: '鳴門' },
+  { jcd: '15', name: '丸亀' }, { jcd: '16', name: '児島' },
+  { jcd: '17', name: '宮島' }, { jcd: '18', name: '徳山' },
+  { jcd: '19', name: '下関' }, { jcd: '20', name: '若松' },
+  { jcd: '21', name: '芦屋' }, { jcd: '22', name: '福岡' },
+  { jcd: '23', name: '唐津' }, { jcd: '24', name: '大村' }
+];
+// ナイター・モーニングは場の固定属性。venue.nighter が無い古いデータ用の
+// フォールバック（ナイター7場：桐生・蒲郡・住之江・丸亀・下関・若松・大村、
+// モーニング4場：三国・鳴門・徳山・芦屋）。
+const NIGHTER_JCDS = { '01': 1, '07': 1, '12': 1, '15': 1, '19': 1, '20': 1, '24': 1 };
+const MORNING_JCDS = { '10': 1, '14': 1, '18': 1, '21': 1 };
+const RED_MINUTES = 5; // 締切5分前以内は時刻を赤くする（公式と同じ）
+let VENUE_DATA = {}; // jcd -> その日の出走表JSON（開催中の場だけ）
+let gridLoaded = false;
+
+function toMinutes(hhmm) {
+  const p = (hhmm || '').split(':');
+  if (p.length !== 2) return null;
+  const h = parseInt(p[0], 10), m = parseInt(p[1], 10);
+  return (isNaN(h) || isNaN(m)) ? null : h * 60 + m;
+}
+function nowMinutes(d) { return d.getHours() * 60 + d.getMinutes(); }
+
+// 「現在のレース」＝締切が過ぎていない直近のレース。全レース終了済みなら
+// 最終レースを allDone=true で返す（締切時刻つきで表示する）。
+function currentRaceFor(races, nowMin) {
+  let cur = null;
+  for (const r of races) {
+    const dl = toMinutes(r.deadline);
+    if (dl == null) continue;
+    if (dl > nowMin) { cur = { rno: r.rno, deadline: r.deadline, minutesLeft: dl - nowMin, allDone: false }; break; }
+  }
+  if (!cur && races.length) {
+    const last = races[races.length - 1];
+    cur = { rno: last.rno, deadline: last.deadline, minutesLeft: null, allDone: true };
+  }
+  return cur;
 }
 
-document.getElementById('venueSelect').addEventListener('change', (e) => {
-  const file = e.target.value;
-  fetch(file)
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(d => { showRaceData(d); })
-    .catch(err => {
-      document.getElementById('metaLine').textContent = '場データの読み込みに失敗しました：' + err.message;
-      e.target.value = 'data/races_today.json';
-    });
-});
+// 何日目か。venue.day が無ければ title の末尾（「…杯・3日目」）から読む。
+function dayLabelOf(venue) {
+  if (venue.day) return venue.day;
+  const t = venue.title || '';
+  const parts = t.split('・');
+  const last = parts[parts.length - 1] || '';
+  return /^(初日|最終日|\d+日目)$/.test(last) ? last : '';
+}
+
+// ナイター／モーニングの別。データが無ければ場の固定属性で補う。
+function nighterFlagOf(venue) {
+  if (venue.nighter) return venue.nighter;
+  if (NIGHTER_JCDS[venue.jcd]) return 'N';
+  if (MORNING_JCDS[venue.jcd]) return 'M';
+  return 'D';
+}
+
+function gradeBadgeHtml(grade) {
+  if (!grade) return '';
+  if (grade === 'SG') return '<span class="grade-badge bg-red-500 text-white">SG</span>';
+  if (grade === 'G1') return '<span class="grade-badge bg-purple-600 text-white">G1</span>';
+  if (grade === 'G2') return '<span class="grade-badge bg-emerald-600 text-white">G2</span>';
+  if (grade === 'G3') return '<span class="grade-badge bg-blue-600 text-white">G3</span>';
+  return '<span class="text-slate-600">一般</span>';
+}
+
+function venueCellHtml(v, data, nowMin) {
+  if (!data || !data.races || !data.races.length) {
+    return '<div class="venue-cell off"><div class="venue-name">' + v.name + '</div>' +
+      '<div class="venue-off">--</div><div class="venue-off">--</div></div>';
+  }
+  const venue = data.venue || {};
+  const cur = currentRaceFor(data.races, nowMin);
+  const day = dayLabelOf(venue);
+  const flag = nighterFlagOf(venue);
+  const icon = flag === 'N' ? '<span class="venue-icon">🌙</span>'
+    : (flag === 'M' ? '<span class="venue-icon">☀️</span>' : '');
+  const red = cur && !cur.allDone && cur.minutesLeft != null && cur.minutesLeft <= RED_MINUTES;
+  const dlHtml = cur && cur.deadline
+    ? '<span class="' + (red ? 'text-red-600 font-bold' : '') + '">' + cur.deadline + '</span>' : '--';
+  const doneTag = cur && cur.allDone ? '<span class="text-[10px] text-slate-400 ml-1">終了</span>' : '';
+  return '<button class="venue-cell on" data-jcd="' + v.jcd + '">' + icon +
+    '<div class="venue-name">' + v.name + '</div>' +
+    '<div class="venue-mid"><span>' + gradeBadgeHtml(venue.grade) + '</span><span>' + day + '</span></div>' +
+    '<div class="venue-bottom"><span>' + (cur ? cur.rno + 'R' : '--') + '</span><span>' + dlHtml + doneTag + '</span></div>' +
+    '</button>';
+}
+
+function renderVenueGrid(now) {
+  const nowMin = nowMinutes(now || new Date());
+  const el = document.getElementById('venueGrid');
+  el.innerHTML = VENUE_ORDER.map(v => venueCellHtml(v, VENUE_DATA[v.jcd], nowMin)).join('');
+  el.querySelectorAll('.venue-cell.on').forEach(btn => {
+    btn.addEventListener('click', () => openVenue(btn.dataset.jcd));
+  });
+  const running = VENUE_ORDER.filter(v => VENUE_DATA[v.jcd]).length;
+  document.getElementById('metaLine').textContent =
+    DATA.date + '（' + weekdayJa(DATA.date) + '） 開催 ' + running + '場 ／ 出典：boatrace.jp 公式';
+}
+
+// 場別ファイルを読み込む。代表場データは既に読み込み済み。
+// 他の場は HEAD で存在確認（開催中か）してから取得する。
+// 日付が違うファイル（前日の残り等）は開催中として扱わない。
+function loadVenueGrid() {
+  const jobs = VENUE_ORDER.map(v => {
+    if (VENUE_DATA[v.jcd]) return Promise.resolve();
+    return fetch('data/races_today_' + v.jcd + '.json', { method: 'HEAD' })
+      .then(r => {
+        if (!r.ok) return null;
+        return fetch('data/races_today_' + v.jcd + '.json').then(rr => rr.json());
+      })
+      .then(d => {
+        if (d && d.date === DATA.date && d.races && d.races.length) VENUE_DATA[v.jcd] = d;
+      })
+      .catch(() => {});
+  });
+  return Promise.all(jobs).then(() => { gridLoaded = true; renderVenueGrid(); });
+}
+
+function openVenue(jcd) {
+  const d = VENUE_DATA[jcd];
+  if (!d) return;
+  document.getElementById('gridView').classList.add('hidden');
+  document.getElementById('raceView').classList.remove('hidden');
+  showRaceData(d);
+}
+
+function showGrid() {
+  document.getElementById('raceView').classList.add('hidden');
+  document.getElementById('gridView').classList.remove('hidden');
+  renderVenueGrid();
+}
+
+document.getElementById('backToGridBtn').addEventListener('click', showGrid);
+document.getElementById('refreshGridBtn').addEventListener('click', () => { loadVenueGrid(); });
+// 1分おきに「現在のレース」と赤字を更新する（一覧表示中のみ）。
+setInterval(() => {
+  if (gridLoaded && document.getElementById('gridView') &&
+      !document.getElementById('gridView').classList.contains('hidden')) renderVenueGrid();
+}, 60000);
 
 // 初期読み込み：代表場データと venues.json を並行取得する。
 // venues.json が読めなくても代表場データだけで動く（場別係数はフォールバック）。
@@ -543,8 +676,9 @@ Promise.all([
   fetch('data/venues.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(() => null)
 ]).then(([d, venues]) => {
   if (venues && Array.isArray(venues.venues)) VENUES = venues.venues;
-  showRaceData(d);
-  buildVenueSelect();
+  DATA = d;
+  VENUE_DATA[d.venue.jcd] = d;
+  loadVenueGrid();
 }).catch(err => {
   document.getElementById('metaLine').textContent = 'データの読み込みに失敗しました：' + err.message + '（GitHub Pagesで開くか、data/races_today.json を確認してください）';
 });
