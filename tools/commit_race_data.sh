@@ -14,7 +14,9 @@
 #   tick では diag は毎回変わるため）。
 #
 # 終了コード: 0 = push済み／差分なし、1 = push失敗、2 = rebase競合のため
-# origin/main にリセットした（呼び出し側は再取得してからもう一度呼ぶこと）。
+#   再適用できるファイルが無かった（呼び出し側は再取得してからもう一度呼ぶこと）。
+#   呼び出し側は再取得してからもう一度呼ぶこと（ポーリングの次tickが担う）。
+#   2 のとき作業ツリーは origin/main にリセット済み。
 set -u
 
 WITH_DIAG=0
@@ -65,6 +67,8 @@ fi
 if git push; then
   exit 0
 fi
+# うちのコミットの SHA（rebase 中は HEAD が付け替わるため、push 前に保存する）。
+OURS=$(git rev-parse HEAD)
 echo "commit_race_data: push rejected; pull --rebase and retry once" >&2
 if git pull --rebase; then
   if git push; then
@@ -73,10 +77,52 @@ if git pull --rebase; then
   echo "commit_race_data: push failed after rebase" >&2
   exit 1
 fi
-# rebase が競合した：ローカルの変更を捨てて origin/main に戻す。
-# 呼び出し側が再取得してからもう一度コミットする（ポーリングの次tickが担う）。
-echo "commit_race_data: rebase conflict; reset to origin/main" >&2
+# rebase が競合した。2026-12-16 run #4 の教訓：
+#   ポーリングと出走表が同時に走ると、共有ファイル3つ
+#   （data/pipeline_diag.json、data/races_today.json、
+#   data/races_today_15.json）だけが競合し、残り13場分の新規ファイルは
+#   無関係だった。旧コードはコミット全体を破棄して13ファイルまで消し、
+#   ワークフローが失敗を握りつぶしたため「成功なのにデータが無い」になった。
+#   競合していないファイルは再適用し、競合したファイルだけ origin の版を残す。
+#   （競合ファイルはポーリングが書く共有ファイルで、origin の版の方が
+#   新しい展示データ入り。うちの出走表の版は展示が古いため捨ててよい。
+#   出走表自体が日中に変わることはほぼ無い。）
+echo "commit_race_data: rebase conflict; re-applying non-conflicting files" >&2
+CONFLICTED=$(git diff --name-only --diff-filter=U || true)
+if [ -z "$CONFLICTED" ]; then
+  # 競合ファイルが無い＝rebase の失敗は競合以外（通信障害など）。
+  # 旧来どおりリセットして呼び出し側に再取得させる。
+  echo "commit_race_data: no conflicting files; reset to origin/main" >&2
+  git rebase --abort 2>/dev/null || true
+  git fetch origin main
+  git reset --hard origin/main
+  exit 2
+fi
 git rebase --abort 2>/dev/null || true
-git fetch origin main
+if ! git fetch origin main; then
+  echo "commit_race_data: fetch failed during conflict recovery; keeping local commit" >&2
+  exit 1
+fi
+# うちのコミットが変えたファイル一覧。データファイル名に空白は無いため
+# for ループで回す。競合したファイルは origin の版を残し、それ以外は
+# うちのコミットの版を再適用する（git checkout はインデックスを書き換える）。
+CHANGED=$(git diff-tree --no-commit-id --name-only -r "$OURS")
 git reset --hard origin/main
-exit 2
+for f in $CHANGED; do
+  if printf '%s\n' "$CONFLICTED" | grep -Fxq "$f"; then
+    echo "commit_race_data: keeping origin version of $f (conflicted)" >&2
+    continue
+  fi
+  git checkout "$OURS" -- "$f"
+done
+if git diff --cached --quiet; then
+  # 再適用できたファイルが無い（変えたファイルが全て競合した）。
+  echo "commit_race_data: all changed files conflicted; nothing to re-apply" >&2
+  exit 2
+fi
+git commit -m "Update race data: $(date -u +%Y-%m-%dT%H:%M:%SZ) (re-applied after rebase conflict)" || exit 1
+if git push; then
+  exit 0
+fi
+echo "commit_race_data: push failed after re-apply" >&2
+exit 1
