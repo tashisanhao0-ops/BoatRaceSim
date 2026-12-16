@@ -6,9 +6,17 @@
 #   常駐ポーリング（tools/poll_beforeinfo.sh）。締切20分以内のレースだけ
 #   対象にし、データに差分があったときだけ commit＋push する。
 #   展示は締切の約9分前に公開されるため、15分おきの定期実行では
-#   締切5〜7分前の反映に間に合わない。1ジョブは約4時間20分のシフト制で、
-#   1日3シフト（08:00〜12:20、12:20〜16:40、16:40〜21:00 JST）。
-#   ジョブが死んだら次のシフトの定時ジョブが再開する。
+#   締切5〜7分前の反映に間に合わない。毎時起動で、1 run は次の毎時起動
+#   ＋5分まで回す（65分。21:00 JST の run だけ22:00 JST の結果ジョブと
+#   重ならないよう22:00 JST で終える）。開始時にリポジトリ上の
+#   ハートビートを見て、他のポーリングが生きていればその予定終了時刻
+#   （リース poll_expected_end_at）まで待ってから引き継ぐため、
+#   引き継ぎギャップができない。ジョブが死んでも次の毎時起動が最大で
+#   約1時間後には引き継ぐ（旧：3シフト制では最大約4時間20分止まった）。
+#   並行実行は concurrency グループでは制御しない（ジョブ単位のグループは
+#   出走表・結果の run まで直列化／キャンセルしてしまうため。詳細は
+#   docs/OPERATIONS.md §4）。ポーリング同士の重なりは
+#   tools/poll_beforeinfo.sh の引き継ぎ待ちが防ぐ。
 #   （旧：15分おきの beforeinfo 定期実行はポーリングと二重になるため廃止）
 # - results: 毎日 22:00 JST に当日の結果照合を行う
 #
@@ -27,20 +35,42 @@
 #   - 失敗しても診断ファイルだけはコミットする（if: always() のステップ）
 #   - 403が5回連続したらスクリプト側で残りの取得を打ち切る
 #   - push競合は pull --rebase＋リトライ1回で対応する
-#     （tools/commit_race_data.sh。rebase競合時は origin/main に戻して
+#     （tools/commit_race_data.sh。rebase競合時は競合していないファイル
+#     だけ再適用して push し直す。競合した共有ファイルは origin の版を残す。
+#     2026-12-16 run #4 でコミット全体を破棄して13場分を失った教訓。
+#     変えたファイルが全て競合したときだけ origin/main に戻して
 #     次のtickで再取得する）
+#   - 取得・コミットの失敗は握りつぶさずジョブを失敗させる
+#     （|| echo は除去。2026-12-16 run #4 で「成功なのにデータが無い」に
+#     なった教訓。診断ファイルは if: always() のステップが必ず残す）
 #   - ポーリングの警報（ハートビート）: 各tickで update_race_data.py が
 #     data/pipeline_diag.json の "poll_heartbeat" を更新する。
 #     ウォッチドッグ（別途 cron）が2段階で判定する。
 #     第1段（ポーリングの生死）: last_poll_at / last_success_at が10分以上
 #     更新なしなら警報。ハートビートだけのコミットは5分おきに間引くため、
 #     リポジトリ上の last_poll_at は最大で約5分遅れる（10分判定に約4分の余裕）。
-#     第2段（展示データの到着）: last_exhibition_at が30分以上更新なし＋
-#     next_deadline_at が30分以内なら警報。レースが控えていない時間帯は鳴らさない。
+#     第2段（展示データの到着）: レースが差し迫っているのに
+#     last_exhibition_at が15分以上更新なしなら警報。レースが控えて
+#     いない時間帯は鳴らさない。加えて警告：next_deadline_at まで残り8分を
+#     切っているのに、そのレースの exhibition_fetched が false のまま、
+#     かつ last_poll_at が5分以上前。
 #     一時的な取得失敗は次tickへ進むが、連続失敗が5回を超えたら
 #     poll_beforeinfo.sh は終了コード1で終わり、このrunは失敗として残る。
-#     次の定時シフトが再開する。末尾の診断コミット（if: always()）が
+#     次の毎時起動が再開する。末尾の診断コミット（if: always()）が
 #     失敗記録入りの診断ファイルを push する。
+#   - ポーリングの引き継ぎ（tools/poll_beforeinfo.sh の wait_for_handover）:
+#     各 run は開始時にリポジトリ上のハートビートを読む。他のポーリングの
+#     last_poll_at が15分以内に更新されていれば生きているとみなし、
+#     その run の予定終了時刻（poll_heartbeat.poll_expected_end_at。
+#     各 tick のコミット直前に書き込むリース）まで待ってから引き継ぐ。
+#     15分という値は、生きているポーリングでもリポジトリ上の last_poll_at が
+#     コミット間引き（最大約5分）＋raw CDN（max-age=300・最大約5分）
+#     ＋1 tick の取得時間（約1〜2分）で最大約12分遅れて見えるため。
+#     待つあいだも1分おきに読み直し、ハートビートが古くなれば即座に引き継ぐ。
+#     リースが無い場合は5分だけ待つ（遅れて開始した run だと
+#     短時間の二重起動になる）。ハートビートが読めない場合は進むことを優先する
+#     （fail open）。concurrency グループは使わない（詳細は
+#     docs/OPERATIONS.md §4）。
 #
 # 注意：1場あたり12レース分のページ取得で、VM実測では1場あたり約4〜5分。
 # 14場の出走表取得は約60〜70分かかるため、mode=all の手動実行は
@@ -60,12 +90,23 @@ on:
     - cron: "0 22 * * *"
     # 22:00 JST = 13:00 UTC
     - cron: "0 13 * * *"
-    # ポーリング開始（JST）: 08:00 = 23:00 UTC、12:20 = 03:20 UTC、16:40 = 07:40 UTC
-    # 各シフトは約4時間20分。ジョブ開始が遅れても終了時刻は変わらない
-    # （poll_beforeinfo.sh --until が吸収する）。
+    # ポーリング開始（JST）: 毎時 08:00〜21:00 = 23:00〜12:00 UTC。
+    # 各 run は次の毎時起動＋5分まで回す（65分）。開始が遅れても終了時刻は
+    # 変わらない（poll_beforeinfo.sh --until が吸収する）。
     - cron: "0 23 * * *"
-    - cron: "20 3 * * *"
-    - cron: "40 7 * * *"
+    - cron: "0 0 * * *"
+    - cron: "0 1 * * *"
+    - cron: "0 2 * * *"
+    - cron: "0 3 * * *"
+    - cron: "0 4 * * *"
+    - cron: "0 5 * * *"
+    - cron: "0 6 * * *"
+    - cron: "0 7 * * *"
+    - cron: "0 8 * * *"
+    - cron: "0 9 * * *"
+    - cron: "0 10 * * *"
+    - cron: "0 11 * * *"
+    - cron: "0 12 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -101,8 +142,8 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    # ポーリングの1シフトは約4時間20分＋セットアップのため300分。
-    # 単独実行は早く終わる。
+    # ポーリングの1 run は最大で約65分＋引き継ぎ待ち（上限75分）＋セットアップ。
+    # 単独実行は早く終わる。300分あれば十分で、6時間の上限にも余裕がある。
     timeout-minutes: 300
     steps:
       # pull --rebase を使うためフルクローンにしておく（shallow だと失敗する）。
@@ -124,22 +165,22 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
             H=$((10#$(date -u +%H)))
-            M=$((10#$(date -u +%M)))
             # 22:00 UTC → racelist（07:00 JST）、13:00 UTC → results（22:00 JST）。
-            # それ以外（08:00〜21:00 JST = 23:00〜12:00 UTC）はポーリング。
-            # 開始が遅れてもシフトの終了時刻（UTC）は変わらない。
+            # それ以外（23:00〜12:00 UTC = 08:00〜21:00 JST）は毎時ポーリング。
+            # 終了時刻は次の毎時起動＋5分（UTC）。開始が遅れても終了時刻は変わらない。
             if [ "$H" = 22 ]; then
               echo "mode=racelist" >> "$GITHUB_OUTPUT"
             elif [ "$H" = 13 ]; then
               echo "mode=results" >> "$GITHUB_OUTPUT"
             else
               echo "mode=poll" >> "$GITHUB_OUTPUT"
-              if [ "$H" = 23 ] || [ "$H" -lt 3 ]; then
-                echo "poll_until=03:20" >> "$GITHUB_OUTPUT"
-              elif [ "$H" -lt 7 ] || { [ "$H" = 7 ] && [ "$M" -lt 40 ]; }; then
-                echo "poll_until=07:40" >> "$GITHUB_OUTPUT"
+              if [ "$H" = 12 ]; then
+                # 21:00 JST の run：22:00 JST の結果ジョブと重ならないよう
+                # 13:00 UTC（22:00 JST）で終える（＋5分は付けない）。
+                echo "poll_until=13:00" >> "$GITHUB_OUTPUT"
               else
-                echo "poll_until=12:00" >> "$GITHUB_OUTPUT"
+                NEXT=$(( (H + 1) % 24 ))
+                printf "poll_until=%02d:05\n" "$NEXT" >> "$GITHUB_OUTPUT"
               fi
             fi
           else
@@ -158,14 +199,17 @@ jobs:
           if [ -n "${{ inputs.jcd }}" ]; then
             ARGS="$ARGS --jcd ${{ inputs.jcd }}"
           fi
-          # 一部失敗しても診断を残すため、終了コードはここでは見ない
-          python3 update_race_data.py $ARGS || echo "fetch exited non-zero (partial failure, see pipeline_diag.json)"
+          # 取得が失敗したらジョブを失敗させる。2026-12-16 run #4 の教訓：
+          # 失敗を握りつぶすと「成功なのにデータが無い」になる。
+          # 診断ファイルは後続のコミットステップ（if: always()）が必ず
+          # コミットするため、失敗しても診断は残る。
+          python3 update_race_data.py $ARGS
 
       - name: ポーリング（直前情報・2分おき）
         if: steps.mode.outputs.mode == 'poll'
         run: |
           if [ -n "${{ steps.mode.outputs.poll_until }}" ]; then
-            # 定時シフト：終了時刻（UTC）まで回す
+            # 毎時起動：終了時刻（UTC）まで回す
             bash tools/poll_beforeinfo.sh --until "${{ steps.mode.outputs.poll_until }}"
           else
             # 手動実行：指定分数だけ回す
@@ -178,4 +222,6 @@ jobs:
           # 単独モード：レースデータ＋診断をコミット。
           # ポーリング：レースデータはループ内で逐次コミット済みのため、
           # ここでは最終の診断ファイルだけをコミットする。
-          bash tools/commit_race_data.sh --with-diag || echo "commit/push failed (see log)"
+          # 失敗したらジョブを失敗させる（2026-12-16 run #4 の教訓：
+          # || echo で握りつぶすと「成功なのにデータが無い」になる）。
+          bash tools/commit_race_data.sh --with-diag
