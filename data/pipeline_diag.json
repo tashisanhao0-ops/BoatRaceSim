@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-12-16T13:35:10+09:00",
+  "date": "2026-12-16",
+  "mode": "racelist",
+  "venues": {
+    "15": {
+      "name": "丸亀",
+      "title": "第19回マンスリーBOATRACE杯・4日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": null
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": null
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": null
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": null
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": null
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": null
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": null
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": null
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": null
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": null
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": null
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": null
+          }
+        }
+      }
+    }
+  },
+  "aborted_403": false,
+  "updated_races": 12
+}
