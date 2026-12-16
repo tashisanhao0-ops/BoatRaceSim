@@ -335,7 +335,7 @@ const WAKU_COLOR = { 1: 'w1', 2: 'w2', 3: 'w3', 4: 'w4', 5: 'w5', 6: 'w6' };
 const N_TRIALS = 10000;
 let DATA = null;
 let SIMS = {}; // rno -> {sim, bets}
-let currentRno = 3;
+let currentRno = 1;
 let currentSeed = null;
 
 function pct(x) { return (x * 100).toFixed(1) + '%'; }
@@ -749,10 +749,21 @@ function refreshAllData() {
   }).catch(() => { refreshing = false; return false; });
 }
 
-function openVenue(jcd) {
+// 場を開いたときの初期選択：次に来るレース（全て終わっていれば最終レース、
+// 前日のデータなら最終レース）。nowMin は分単位の現在時刻（テスト用に注入可）。
+// リフレッシュ時（showRaceData 経由）には呼ばないので、開いているレースの
+// 選択は2分おきの再取得でも保持される。
+function selectNextRace(d, nowMin) {
+  const stale = d.date !== todayStr(new Date());
+  const cur = currentRaceFor(d.races, stale ? 24 * 60 : (nowMin != null ? nowMin : nowMinutes(new Date())));
+  if (cur) currentRno = cur.rno;
+}
+
+function openVenue(jcd, nowMin) {
   const d = VENUE_DATA[jcd];
   if (!d) return;
   currentVenueJcd = jcd;
+  selectNextRace(d, nowMin);
   document.getElementById('gridView').classList.add('hidden');
   document.getElementById('raceView').classList.remove('hidden');
   showRaceData(d);
