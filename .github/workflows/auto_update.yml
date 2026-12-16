@@ -1,0 +1,129 @@
+# BoatRaceSim データ自動取得
+#
+# 3つのジョブで update_race_data.py を回す。
+# - racelist: 毎日 07:00 JST に当日開催場の出走表を取得する
+# - beforeinfo: 毎日 08:00〜21:00 JST のあいだ15分おきに、
+#   締切20分以内のレースだけ直前情報（展示タイム・スタート展示）を取得する
+#   （展示は締切の約10分前に公開されるため、15分おきの実行で拾う）
+# - results: 毎日 22:00 JST に当日の結果照合を行う
+#
+# 手動実行（Actions到達性の確認も兼ねる）:
+#   GitHub リポジトリ → Actions →「BoatRaceSim データ自動取得」
+#   → Run workflow → mode / date / jcd を指定して実行する。
+#   実行後は data/pipeline_diag.json のコミットを確認すること。
+#   （Actions から boatrace.jp に到達できるかは初回実行で確認。
+#   もし403等で取れない場合は、このワークフローの実行ログと
+#   data/pipeline_diag.json に失敗が記録される。
+#   その場合はVM・ブラウザ経由の手動取得に切り替える。タクティスと同じ運用）
+#
+# 失敗時の扱い:
+#   - スクリプトは1レースの失敗で全体を止めない（前回値を保持して続行する）
+#   - 失敗しても診断ファイルだけはコミットする（if: always() のステップ）
+#   - 403が5回連続したらスクリプト側で残りの取得を打ち切る
+#
+# 注意：1場あたり12レース分のページ取得で、VM実測では1場あたり約4〜5分。
+# 14場の出走表取得は約60〜70分かかるため timeout-minutes は90にしている。
+# Actions のランナーはVMより速い見込みだが、遅い場合は場を分割すること（M3）。
+
+name: BoatRaceSim データ自動取得
+
+on:
+  schedule:
+    # 07:00 JST = 22:00 UTC（前日）
+    - cron: "0 22 * * *"
+    # 08:00〜21:00 JST = 23:00〜12:00 UTC、15分おき
+    # （最終実行は 12:45 UTC = 21:45 JST。beforeinfo 側で締切20分以内の
+    #  レースだけを対象にするため、範囲外の実行は実質何もしない）
+    - cron: "*/15 23,0-12 * * *"
+    # 22:00 JST = 13:00 UTC
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "取得モード（racelist / beforeinfo / results / all）"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - racelist
+          - beforeinfo
+          - results
+          - all
+      date:
+        description: "対象日 YYYY-MM-DD（空欄なら当日 JST）"
+        required: false
+        default: ""
+        type: string
+      jcd:
+        description: "場コード（2桁・カンマ区切り。空欄なら当日開催場を全て）"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v4
+
+      - name: Python セットアップ
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 依存インストール
+        run: pip install requests beautifulsoup4 lxml
+
+      - name: 実行モードの決定
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            HOUR_UTC=$(date -u +%H)
+            MIN_UTC=$(date -u +%M)
+            # 22:00 UTC → racelist、13:00 UTC → results、それ以外 → beforeinfo
+            if [ "$HOUR_UTC" = "22" ]; then
+              echo "mode=racelist" >> "$GITHUB_OUTPUT"
+            elif [ "$HOUR_UTC" = "13" ]; then
+              echo "mode=results" >> "$GITHUB_OUTPUT"
+            else
+              echo "mode=beforeinfo" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: データ取得
+        id: fetch
+        run: |
+          ARGS="--mode ${{ steps.mode.outputs.mode }}"
+          if [ -n "${{ inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ inputs.date }}"
+          fi
+          if [ -n "${{ inputs.jcd }}" ]; then
+            ARGS="$ARGS --jcd ${{ inputs.jcd }}"
+          fi
+          # 一部失敗しても診断を残すため、終了コードはここでは見ない
+          python3 update_race_data.py $ARGS || echo "fetch exited non-zero (partial failure, see pipeline_diag.json)"
+
+      - name: 診断とデータのコミット
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          # data/ 以下を丸ごと add しない。バックフィルの生データ
+          # （data/results/ 等）が混ざると肥大化するため、対象ファイルだけ add する。
+          git add -- data/races_today.json data/pipeline_diag.json
+          for f in data/races_today_*.json data/venues.json data/boat_learning.json; do
+            [ -e "$f" ] && git add -- "$f"
+          done
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "Update race data: ${{ steps.mode.outputs.mode }} $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push
+          fi
