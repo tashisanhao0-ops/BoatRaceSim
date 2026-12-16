@@ -825,10 +825,89 @@ def parse_beforeinfo_html(html):
     return {"boats": boats, "entry": entry, "weather": weather}
 
 
+def parse_hhmm(s):
+    """\"HHMM\" 形式（例: \"2240\"）を \"HH:MM\" にする。無効なら None。"""
+    if s is None:
+        return None
+    t = norm_text(str(s)).replace(":", "").replace(" ", "")
+    if len(t) != 4 or not t.isdigit():
+        return None
+    hh, mm = int(t[:2]), int(t[2:])
+    if hh > 23 or mm > 59:
+        return None
+    return f"{hh:02d}:{mm:02d}"
+
+
+def tide_direction(deadline, tide_times):
+    """締切時刻と満潮・干潮時刻から潮の向きを判定する。
+    'toward_high'（満潮に向かう＝追い潮）/ 'toward_low'（干潮に向かう＝向かい潮）。
+    満潮・干潮はその日のうちに交互に来るため、直近の次のイベントで決まる。
+    判定できない場合は None（でっち上げない）。"""
+    if not tide_times or not deadline:
+        return None
+    high = tide_times.get("high")
+    low = tide_times.get("low")
+    if not high or not low:
+        return None
+    try:
+        hh, mm = high.split(":")
+        h = int(hh) * 60 + int(mm)
+        lh, lm = low.split(":")
+        low_min = int(lh) * 60 + int(lm)
+        dh, dm = deadline.split(":")
+        d = int(dh) * 60 + int(dm)
+        if not (0 <= int(hh) <= 23 and 0 <= int(mm) <= 59
+                and 0 <= int(lh) <= 23 and 0 <= int(lm) <= 59
+                and 0 <= int(dh) <= 23 and 0 <= int(dm) <= 59):
+            return None
+    except (ValueError, AttributeError):
+        return None
+    if h == low_min:
+        return None
+    if h < low_min:
+        # 満潮→干潮の間は干潮に向かう、それ以外は満潮に向かう
+        return "toward_low" if h <= d < low_min else "toward_high"
+    # 干潮→満潮の間は満潮に向かう、それ以外は干潮に向かう
+    return "toward_high" if low_min <= d < h else "toward_low"
+
+
+def parse_sui_tsv(text):
+    """水面気象TSVの1行目をパースする。潮位時刻つき。無効なら None。
+    テスト用に fetch（通信）と分離してある。"""
+    if not text:
+        return None
+    fields = text.replace("\r\n", "\n").split("\n")[0].split("\t")
+    if len(fields) < 7:
+        return None
+    wind_raw = norm_text(fields[3])
+    wind_dir = wind_raw.split("(")[0].strip() or None
+    cond_code = parse_int(fields[1])
+    tide_times = None
+    if len(fields) >= 9:
+        low = parse_hhmm(fields[7])
+        high = parse_hhmm(fields[8])
+        if low and high and low != high:
+            tide_times = {"low": low, "high": high}
+    return {
+        "temp": parse_float(fields[5]),
+        "condition": "晴" if cond_code == 1 else None,
+        "wind_speed": parse_int(fields[2]),
+        "wind_dir": wind_dir,
+        "water_temp": parse_float(fields[6]),
+        "wave": parse_int(fields[4]),
+        "tide_times": tide_times,
+        "_sui_raw": text.strip().split("\n")[0],
+    }
+
+
 def fetch_sui_weather(jcd, date, state):
     """boatcast の水面気象TSV（場単位・最新値）を1つ取得する。
 
-    形式: 時刻\\t天候コード\\t風速\\t風向（向い風/追い風）\\t波高\\t気温\\t水温\\t…
+    形式: 時刻\\t天候コード\\t風速\\t風向（向い風/追い風）\\t波高\\t気温\\t水温\\t干潮\\t満潮
+    末尾の2欄は干潮・満潮時刻（HHMM）。2026-12-16 に丸亀で検証済み：
+    当日の TSV は 2240（干潮）/ 1601（満潮）で、丸亀ボートレース場の
+    潮見表（干潮 22:40・満潮 16:10）と一致した（干潮は完全一致、
+    満潮は数分の差。地点・モデルの違いの範囲内）。
     例: 2039\\t1\\t3\\t北　　(向い風)\\t3\\t+10.0\\t+16.0\\t2150\\t1518
     天候コードは 1=晴のみ確認済み（他は未解読のため condition=None）。
     取得できない場合は None（呼び出し側は気象なしで進む）。
@@ -839,21 +918,7 @@ def fetch_sui_weather(jcd, date, state):
         text, _ = fetch_text(url, state)
     except Exception:  # noqa: BLE001 - 気象は任意項目のため握る
         return None
-    fields = text.replace("\r\n", "\n").split("\n")[0].split("\t")
-    if len(fields) < 7:
-        return None
-    wind_raw = norm_text(fields[3])
-    wind_dir = wind_raw.split("(")[0].strip() or None
-    cond_code = parse_int(fields[1])
-    return {
-        "temp": parse_float(fields[5]),
-        "condition": "晴" if cond_code == 1 else None,
-        "wind_speed": parse_int(fields[2]),
-        "wind_dir": wind_dir,
-        "water_temp": parse_float(fields[6]),
-        "wave": parse_int(fields[4]),
-        "_sui_raw": text.strip().split("\n")[0],
-    }
+    return parse_sui_tsv(text)
 
 
 def fetch_beforeinfo(jcd, date, rno, state):
@@ -911,8 +976,38 @@ def fetch_beforeinfo(jcd, date, rno, state):
 # パース：結果
 # ---------------------------------------------------------------------------
 
+# 決まり手の正規形（日本語）。tools/parse_raceresult.py の KIMARITE_MAP
+# のキーと同じ集合。学習レコード・アプリ表示では日本語のまま使う
+#（M1 レコードの result.kimarite が「抜き」など日本語のため）。
+# parse_raceresult.py 側は同じ値を英字コードに写しているが、学習・表示
+# では日本語がそのまま読めて集計しやすいためこちらを正とする。
+# 値がこの集合に無い文字列の場合は「その他」に寄せる。
+KIMARITE_JA = {"逃げ", "差し", "まくり", "まくり差し", "抜き", "恵まれ"}
+
+
+def parse_kimarite_html(soup):
+    """結果ページから決まり手を1つ取り出す。無ければ None。
+    tools/parse_raceresult.py（lxml版）と同じ探し方：先頭行に「決まり手」
+    を含むテーブルを探し、ヘッダー以外の最初のセルを取る。"""
+    for table in soup.find_all("table"):
+        rows = table.find_all("tr")
+        if not rows:
+            continue
+        header = [norm_text(c.get_text(" ", strip=True))
+                  for c in rows[0].find_all(["td", "th"])]
+        if not any("決まり手" in c for c in header):
+            continue
+        for tr in rows[1:]:
+            for cell in tr.find_all(["td", "th"]):
+                text = norm_text(cell.get_text(" ", strip=True))
+                if text and text != "決まり手":
+                    return text if text in KIMARITE_JA else "その他"
+        return None
+    return None
+
+
 def parse_raceresult_html(html):
-    """結果ページをパースする。戻り値: {finish, trifecta, payout, weather}。"""
+    """結果ページをパースする。戻り値: {finish, trifecta, payout, kimarite, weather}。"""
     if "データがありません" in html:
         return None
     soup = BeautifulSoup(html, "lxml")
@@ -939,8 +1034,9 @@ def parse_raceresult_html(html):
             payout = parse_int(cells[2].replace("¥", "").replace(",", ""))
             break
     weather = parse_weather_block(soup)
+    kimarite = parse_kimarite_html(soup)
     return {"finish": finish, "trifecta": trifecta, "payout": payout,
-            "weather": weather}
+            "kimarite": kimarite, "weather": weather}
 
 
 # ---------------------------------------------------------------------------
@@ -1026,6 +1122,25 @@ def load_previous_races(out_dir, date_str, jcd):
         if venue.get("jcd") != jcd:
             continue
         return {r["rno"]: r for r in prev.get("races", []) if "rno" in r}
+    return {}
+
+
+def load_previous_venue(out_dir, date_str, jcd):
+    """前回の出力JSONから同日・同場の venue 辞書を返す。無ければ {}。
+    潮位時刻（venue.tide_times）の前回値保持に使う。"""
+    for path in (_venue_output_path(out_dir, jcd),
+                 os.path.join(out_dir, "races_today.json")):
+        try:
+            with open(path, encoding="utf-8") as f:
+                prev = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if prev.get("date") != date_str:
+            continue
+        venue = prev.get("venue") or {}
+        if venue.get("jcd") != jcd:
+            continue
+        return venue
     return {}
 
 
@@ -1193,7 +1308,7 @@ def build_output(date_str, venue, races, source_note):
     races_out = [clean_race_for_output(r) for r in sorted(races, key=lambda x: x["rno"])]
     notes = [
         "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
-        "潮位は未取得（潮位の自動取得はM4の宿題）。tide は null。",
+        "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
         "今節成績は出走表発表時点のもの（当日の走りは含まない）。",
         "風向は直前情報・結果ページの風向アイコン（is-windN）から推定したもの。",
     ]
@@ -1310,6 +1425,66 @@ def write_venues_today(out_dir, date_str):
 # 場単位の更新
 # ---------------------------------------------------------------------------
 
+def fetch_result_for_race(race, jcd, hd, state, diag):
+    """1レース分の結果を取って race["result"]（決まり手込み）に入れる。
+    取れなければ result は None のまま（でっち上げない）。
+    results モードと beforeinfo モード（ポーリング中の結果拾い）の両方で使う。
+    戻り値: 結果が入ったかどうか。FetchAborted は呼び出し元へ伝える。"""
+    rno = race["rno"]
+    url = f"{BASE_PC}/raceresult?rno={rno}&jcd={jcd}&hd={hd}"
+    try:
+        html, status = fetch_race_page(url, state)
+        res = parse_raceresult_html(html)
+        if res is None:
+            diag(rno, "result", "no_data", http_status=status,
+                 reason="未確定（データがありません）")
+            return False
+        race["result"] = {"finish": res["finish"],
+                          "payout": res["payout"],
+                          "trifecta": res["trifecta"],
+                          "kimarite": res.get("kimarite")}
+        sanitize_result(race)
+        if res.get("weather"):
+            w = dict(res["weather"])
+            w.pop("_asof", None)
+            race["weather"] = w
+        diag(rno, "result", "ok" if race["result"] else "invalid_result",
+             http_status=status,
+             reason=None if race["result"] else "結果の整合チェックで null にした")
+        return bool(race["result"])
+    except FetchAborted as e:
+        diag(rno, "result", "aborted", reason=str(e))
+        raise
+    except Exception as e:  # noqa: BLE001
+        diag(rno, "result", "failed",
+             reason=f"{type(e).__name__}: {e}（前回値を保持）")
+        return False
+
+
+def recompute_prev_flags(races_sorted):
+    """前走フラグを結果から再計算する（M1の手作業フラグと同一の定義）。
+    races_sorted は rno 昇順のレース一覧。結果が入ったレースの次レースの
+    prev_inside_win / prev_big_payout / night_temp_drop を更新する。"""
+    first_temp = None
+    for i, race in enumerate(races_sorted):
+        w = race.get("weather") or {}
+        if first_temp is None and w.get("temp") is not None:
+            first_temp = w["temp"]
+        if i == 0:
+            race["prev_inside_win"] = False
+            race["prev_big_payout"] = False
+        else:
+            prev = races_sorted[i - 1]
+            pr = prev.get("result") or {}
+            fin = pr.get("finish") or []
+            race["prev_inside_win"] = bool(fin and fin[0] == 1)
+            race["prev_big_payout"] = bool(
+                pr.get("payout") is not None and pr["payout"] >= 10000)
+        race["night_temp_drop"] = bool(
+            race["rno"] >= 9 and first_temp is not None
+            and w.get("temp") is not None and w["temp"] < first_temp)
+
+
 def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
     """1場1日分の取得〜レース一覧の構築。戻り値: (races, venue_info, diag_venue)。
 
@@ -1320,6 +1495,10 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
     hd = date.strftime("%Y%m%d")
     venue_name = JCD_NAME.get(jcd, jcd)
     prev = load_previous_races(out_dir, date_str, jcd)
+    prev_venue = load_previous_venue(out_dir, date_str, jcd)
+    # 潮位時刻は場ごと・日ごとに1回取れば十分。前回値を初期値にし、
+    # beforeinfo で sui TSV から取れたら上書きする（取れなければ前回値のまま）。
+    tide_times = prev_venue.get("tide_times") or None
     diag_races = {}
     races_by_rno = {}
     venue_title = ""
@@ -1427,11 +1606,21 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
 
     # --- 直前情報（beforeinfo / all モード） ---
     if mode in ("beforeinfo", "all"):
-        # ライブ運用（beforeinfo 単独）では場単位の最新気象（sui TSV）を1回だけ取る。
-        # all モードでは結果ページのレース別気象が後で入るため使わない。
-        sui_weather = None
-        if mode == "beforeinfo":
-            sui_weather = fetch_sui_weather(jcd, date, state)
+        # 場単位の最新気象（sui TSV）を1回だけ取る。気象は beforeinfo 単独の
+        # ライブ運用で使い、all モードでは結果ページのレース別気象が後で入る
+        # ため使わない。潮位時刻（tide_times）は両モードで使う。
+        sui_weather = fetch_sui_weather(jcd, date, state)
+        # --- 潮位：sui TSV の満潮・干潮時刻から各レースの向きを判定する。
+        # 満潮・干潮時刻は場ごと・日ごとに1回取れば十分。取れなければ前回値。
+        # 締切20分以内のレースだけでなく全レース分をここで決める（潮位時刻は
+        # その日の分がまとめて分かるため）。
+        if sui_weather is not None and sui_weather.get("tide_times"):
+            tide_times = sui_weather["tide_times"]
+        if tide_times:
+            for r in races_by_rno.values():
+                d = tide_direction(r.get("deadline"), tide_times)
+                if d is not None:
+                    r["tide"] = d
         target_rnos = sorted(races_by_rno.keys())
         if mode == "beforeinfo":
             # 締切20分以内のレースだけを対象にする
@@ -1474,9 +1663,10 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
                 # 気象：結果の気象が未設定の場合のみ入れる。
                 # ライブ運用では sui（場単位・最新値）を優先し、無ければ直前情報ページの気象を使う。
                 if race.get("weather") is None:
-                    if sui_weather is not None:
+                    if mode == "beforeinfo" and sui_weather is not None:
                         w = dict(sui_weather)
                         w.pop("_sui_raw", None)
+                        w.pop("tide_times", None)
                         race["weather"] = w
                     elif parsed.get("weather"):
                         w = dict(parsed["weather"])
@@ -1506,63 +1696,65 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
                      reason=f"{type(e).__name__}: {e}（前回値を保持）")
             time.sleep(SLEEP_SEC)
 
+        # --- 結果の拾い（beforeinfo モードのみ。2026-12-16 17:10 の指摘の修正） ---
+        # 22:00 の results ジョブだけでは日中は結果がアプリに出ないため、
+        # ポーリングの各 tick で「締切を過ぎて結果がまだ無いレース」も取りに行く。
+        # 対象は締切+3分〜+30分（レースは締切から約2分、結果はその数分後に出る）。
+        # +30分を超えた分は 22:00 の results ジョブが拾う。
+        # 既に result があるレースは取り直さない（手動の results run との
+        # 上書き合戦にならないように）。締切前のレースの結果は取りに行かない。
+        if mode == "beforeinfo":
+            if now_jst is None:
+                now_jst = datetime.datetime.now(JST)
+            picked = False
+            for rno in sorted(races_by_rno.keys()):
+                if state.aborted:
+                    break
+                race = races_by_rno[rno]
+                if race.get("result") is not None:
+                    continue
+                dl = race.get("deadline")
+                if not dl:
+                    continue
+                try:
+                    hh, mm = dl.split(":")
+                    dl_dt = now_jst.replace(hour=int(hh), minute=int(mm),
+                                            second=0, microsecond=0)
+                except (ValueError, AttributeError):
+                    continue
+                delta_min = (now_jst - dl_dt).total_seconds() / 60.0
+                if delta_min < 3 or delta_min > 30:
+                    continue
+                try:
+                    if fetch_result_for_race(race, jcd, hd, state, diag):
+                        picked = True
+                except FetchAborted:
+                    break
+                time.sleep(SLEEP_SEC)
+            if picked:
+                # 結果が入ったら前走フラグを再計算する（次レースのシムが
+                # 正しい prev_inside_win / prev_big_payout を使うため）。
+                recompute_prev_flags([races_by_rno[r]
+                                      for r in sorted(races_by_rno.keys())])
+
     # --- 結果（results / all モード） ---
     if mode in ("results", "all"):
         for rno in sorted(races_by_rno.keys()):
             if state.aborted:
                 diag(rno, "result", "aborted", reason="403連続で打ち切り")
                 continue
-            race = races_by_rno[rno]
-            url = f"{BASE_PC}/raceresult?rno={rno}&jcd={jcd}&hd={hd}"
             try:
-                html, status = fetch_race_page(url, state)
-                res = parse_raceresult_html(html)
-                if res is None:
-                    diag(rno, "result", "no_data", http_status=status,
-                         reason="未確定（データがありません）")
-                    continue
-                race["result"] = {"finish": res["finish"],
-                                  "payout": res["payout"],
-                                  "trifecta": res["trifecta"]}
-                sanitize_result(race)
-                if res.get("weather"):
-                    w = dict(res["weather"])
-                    w.pop("_asof", None)
-                    race["weather"] = w
-                diag(rno, "result", "ok" if race["result"] else "invalid_result",
-                     http_status=status,
-                     reason=None if race["result"] else "結果の整合チェックで null にした")
-            except FetchAborted as e:
-                diag(rno, "result", "aborted", reason=str(e))
+                fetch_result_for_race(races_by_rno[rno], jcd, hd, state, diag)
+            except FetchAborted:
                 break
-            except Exception as e:  # noqa: BLE001
-                diag(rno, "result", "failed",
-                     reason=f"{type(e).__name__}: {e}（前回値を保持）")
             time.sleep(SLEEP_SEC)
         # 前走フラグを結果から再計算する（M1の手作業フラグと同一の定義）
-        races_sorted = [races_by_rno[r] for r in sorted(races_by_rno.keys())]
-        first_temp = None
-        for i, race in enumerate(races_sorted):
-            w = race.get("weather") or {}
-            if first_temp is None and w.get("temp") is not None:
-                first_temp = w["temp"]
-            if i == 0:
-                race["prev_inside_win"] = False
-                race["prev_big_payout"] = False
-            else:
-                prev = races_sorted[i - 1]
-                pr = prev.get("result") or {}
-                fin = pr.get("finish") or []
-                race["prev_inside_win"] = bool(fin and fin[0] == 1)
-                race["prev_big_payout"] = bool(
-                    pr.get("payout") is not None and pr["payout"] >= 10000)
-            race["night_temp_drop"] = bool(
-                race["rno"] >= 9 and first_temp is not None
-                and w.get("temp") is not None and w["temp"] < first_temp)
+        recompute_prev_flags([races_by_rno[r] for r in sorted(races_by_rno.keys())])
 
     races = [races_by_rno[r] for r in sorted(races_by_rno.keys())]
     venue = {"jcd": jcd, "name": venue_name, "title": venue_title_full,
-             "grade": venue_grade, "day": day_label, "nighter": venue_nighter}
+             "grade": venue_grade, "day": day_label, "nighter": venue_nighter,
+             "tide_times": tide_times}
     return races, venue, {"name": venue_name, "title": venue_title_full,
                           "status": "ok", "races": diag_races}
 

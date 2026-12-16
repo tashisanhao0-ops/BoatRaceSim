@@ -1,8 +1,48 @@
 {
   "generated": "tools/calibrate.py（M4）",
   "races_n": 9,
-  "per_venue_races": {
-    "15 丸亀": 9
+  "by_venue": {
+    "15 丸亀": {
+      "races": 9,
+      "hits": 2,
+      "total_cost": 5400,
+      "total_payout": 29990,
+      "hit_rate": 0.2222,
+      "recovery_rate": 5.5537
+    }
+  },
+  "by_kimarite": {
+    "抜き": {
+      "races": 2,
+      "hits": 1,
+      "hit_rate": 0.5
+    },
+    "逃げ": {
+      "races": 1,
+      "hits": 1,
+      "hit_rate": 1.0
+    },
+    "差し": {
+      "races": 2,
+      "hits": 0,
+      "hit_rate": 0.0
+    },
+    "まくり差し": {
+      "races": 1,
+      "hits": 0,
+      "hit_rate": 0.0
+    },
+    "まくり": {
+      "races": 3,
+      "hits": 0,
+      "hit_rate": 0.0
+    }
+  },
+  "loss_types": {
+    "軸は絡んだが勝てず": 4,
+    "的中": 2,
+    "勝ち馬が予想外": 1,
+    "軸が飛んだ": 2
   },
   "trifecta": {
     "hits": 2,
@@ -108,6 +148,33 @@
       "actual_win_rate": 0.0
     }
   ],
+  "boat1_bands": {
+    "by_motor": [
+      {
+        "band": "不明",
+        "n_races": 9,
+        "mean_pred_1win": 0.4942,
+        "actual_1win_rate": 0.1111,
+        "gap": -0.3831
+      }
+    ],
+    "by_pred_1win": [
+      {
+        "band": "40〜50%",
+        "n_races": 8,
+        "mean_pred_1win": 0.4609,
+        "actual_1win_rate": 0.125,
+        "gap": -0.3359
+      },
+      {
+        "band": "60%以上",
+        "n_races": 1,
+        "mean_pred_1win": 0.7605,
+        "actual_1win_rate": 0.0,
+        "gap": -0.7605
+      }
+    ]
+  },
   "brier_score_win_prob": 0.1587,
   "sufficiency": {
     "sufficient": false,
@@ -118,5 +185,5 @@
     }
   },
   "coefficient_proposals": [],
-  "proposal_note": "係数提案なし。データが不十分な間は提案しない。目標レース数に到達した後も、係数の変更は月次レビューで人間が決め、このスクリプトが自動で係数を書き換えることはない（設計書§6.2・docs/OPERATIONS.md参照）。"
+  "proposal_note": "係数提案なし。データが不十分な間は提案しない。目標レース数に到達した後も、係数の変更は目標到達時のレビュー（その後は週次）で人間が決め、このスクリプトが自動で係数を書き換えることはない（設計書§6.2・docs/OPERATIONS.md参照）。"
 }

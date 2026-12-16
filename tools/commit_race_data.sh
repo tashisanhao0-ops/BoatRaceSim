@@ -27,7 +27,7 @@ if [ "${1:-}" = "--heartbeat" ]; then HEARTBEAT=1; fi
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@users.noreply.github.com"
 
-git add -- data/races_today.json data/races_today_*.json data/venues_today.json
+git add -- data/races_today.json data/races_today_*.json data/venues_today.json data/boat_learning.json data/calibration_report.json
 DATA_CHANGED=0
 if ! git diff --cached --quiet; then DATA_CHANGED=1; fi
 INCLUDE_DIAG=$WITH_DIAG

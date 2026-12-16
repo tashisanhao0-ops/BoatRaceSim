@@ -96,8 +96,8 @@
         "total": 600,
         "weather_input": {
           "condition": "晴",
-          "temp": 13.0,
-          "water_temp": 16.0,
+          "temp": 13,
+          "water_temp": 16,
           "wave": 2,
           "wind_dir": null,
           "wind_speed": 2
@@ -125,17 +125,18 @@
         },
         "weather": {
           "condition": "晴",
-          "temp": 13.0,
+          "temp": 13,
           "wind_speed": 2,
           "wind_dir": "スタンド",
-          "water_temp": 16.0,
+          "water_temp": 16,
           "wave": 2
         },
         "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
       },
       "hit": false,
       "cost": 600,
-      "payout_received": 0
+      "payout_received": 0,
+      "loss_type": "軸は絡んだが勝てず"
     },
     {
       "date": "2026-12-15",
@@ -225,8 +226,8 @@
         "total": 600,
         "weather_input": {
           "condition": "晴",
-          "temp": 13.0,
-          "water_temp": 16.0,
+          "temp": 13,
+          "water_temp": 16,
           "wave": 2,
           "wind_dir": "北西",
           "wind_speed": 2
@@ -254,17 +255,18 @@
         },
         "weather": {
           "condition": "晴",
-          "temp": 12.0,
+          "temp": 12,
           "wind_speed": 1,
           "wind_dir": "スタンド",
-          "water_temp": 16.0,
+          "water_temp": 16,
           "wave": 1
         },
         "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
       },
       "hit": true,
       "cost": 600,
-      "payout_received": 12980
+      "payout_received": 12980,
+      "loss_type": "的中"
     },
     {
       "date": "2026-12-15",
@@ -354,8 +356,8 @@
         "total": 600,
         "weather_input": {
           "condition": "晴",
-          "temp": 13.0,
-          "water_temp": 16.0,
+          "temp": 13,
+          "water_temp": 16,
           "wave": 2,
           "wind_dir": null,
           "wind_speed": 2
@@ -383,17 +385,18 @@
         },
         "weather": {
           "condition": "晴",
-          "temp": 12.0,
+          "temp": 12,
           "wind_speed": 1,
           "wind_dir": "スタンド",
-          "water_temp": 16.0,
+          "water_temp": 16,
           "wave": 1
         },
         "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
       },
       "hit": true,
       "cost": 600,
-      "payout_received": 17010
+      "payout_received": 17010,
+      "loss_type": "的中"
     },
     {
       "date": "2026-12-15",
@@ -483,8 +486,8 @@
         "total": 600,
         "weather_input": {
           "condition": "晴",
-          "temp": 12.0,
-          "water_temp": 16.0,
+          "temp": 12,
+          "water_temp": 16,
           "wave": 1,
           "wind_dir": "北西",
           "wind_speed": 1
@@ -512,17 +515,18 @@
         },
         "weather": {
           "condition": "晴",
-          "temp": 12.0,
+          "temp": 12,
           "wind_speed": 1,
           "wind_dir": "スタンド",
-          "water_temp": 16.0,
+          "water_temp": 16,
           "wave": 1
         },
         "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
       },
       "hit": false,
       "cost": 600,
-      "payout_received": 0
+      "payout_received": 0,
+      "loss_type": "軸は絡んだが勝てず"
     },
     {
       "date": "2026-12-15",
@@ -612,8 +616,8 @@
         "total": 600,
         "weather_input": {
           "condition": "晴",
-          "temp": 12.0,
-          "water_temp": 16.0,
+          "temp": 12,
+          "water_temp": 16,
           "wave": 1,
           "wind_dir": null,
           "wind_speed": 1
@@ -641,17 +645,18 @@
         },
         "weather": {
           "condition": "晴",
-          "temp": 12.0,
+          "temp": 12,
           "wind_speed": 2,
           "wind_dir": "スタンド",
-          "water_temp": 16.0,
+          "water_temp": 16,
           "wave": 2
         },
         "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
       },
       "hit": false,
       "cost": 600,
-      "payout_received": 0
+      "payout_received": 0,
+      "loss_type": "軸は絡んだが勝てず"
     },
     {
       "date": "2026-12-15",
@@ -741,8 +746,8 @@
         "total": 600,
         "weather_input": {
           "condition": "晴",
-          "temp": 12.0,
-          "water_temp": 16.0,
+          "temp": 12,
+          "water_temp": 16,
           "wave": 1,
           "wind_dir": null,
           "wind_speed": 1
@@ -770,17 +775,18 @@
         },
         "weather": {
           "condition": "晴",
-          "temp": 12.0,
+          "temp": 12,
           "wind_speed": 3,
           "wind_dir": "スタンド",
-          "water_temp": 16.0,
+          "water_temp": 16,
           "wave": 3
         },
         "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
       },
       "hit": false,
       "cost": 600,
-      "payout_received": 0
+      "payout_received": 0,
+      "loss_type": "勝ち馬が予想外"
     },
     {
       "date": "2026-12-15",
@@ -870,8 +876,8 @@
         "total": 600,
         "weather_input": {
           "condition": "晴",
-          "temp": 12.0,
-          "water_temp": 16.0,
+          "temp": 12,
+          "water_temp": 16,
           "wave": 2,
           "wind_dir": null,
           "wind_speed": 2
@@ -899,17 +905,18 @@
         },
         "weather": {
           "condition": "晴",
-          "temp": 12.0,
+          "temp": 12,
           "wind_speed": 4,
           "wind_dir": "スタンド",
-          "water_temp": 16.0,
+          "water_temp": 16,
           "wave": 4
         },
         "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
       },
       "hit": false,
       "cost": 600,
-      "payout_received": 0
+      "payout_received": 0,
+      "loss_type": "軸は絡んだが勝てず"
     },
     {
       "date": "2026-12-15",
@@ -999,8 +1006,8 @@
         "total": 600,
         "weather_input": {
           "condition": "晴",
-          "temp": 12.0,
-          "water_temp": 16.0,
+          "temp": 12,
+          "water_temp": 16,
           "wave": 3,
           "wind_dir": null,
           "wind_speed": 3
@@ -1028,17 +1035,18 @@
         },
         "weather": {
           "condition": "晴",
-          "temp": 12.0,
+          "temp": 12,
           "wind_speed": 4,
           "wind_dir": "スタンド",
-          "water_temp": 16.0,
+          "water_temp": 16,
           "wave": 4
         },
         "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
       },
       "hit": false,
       "cost": 600,
-      "payout_received": 0
+      "payout_received": 0,
+      "loss_type": "軸が飛んだ"
     },
     {
       "date": "2026-12-15",
@@ -1128,8 +1136,8 @@
         "total": 600,
         "weather_input": {
           "condition": "晴",
-          "temp": 12.0,
-          "water_temp": 16.0,
+          "temp": 12,
+          "water_temp": 16,
           "wave": 4,
           "wind_dir": null,
           "wind_speed": 4
@@ -1157,17 +1165,18 @@
         },
         "weather": {
           "condition": "晴",
-          "temp": 11.0,
+          "temp": 11,
           "wind_speed": 4,
           "wind_dir": "スタンド",
-          "water_temp": 16.0,
+          "water_temp": 16,
           "wave": 4
         },
         "source": "boatrace.jp 公式結果ページ（2026-12-16確認）"
       },
       "hit": false,
       "cost": 600,
-      "payout_received": 0
+      "payout_received": 0,
+      "loss_type": "軸が飛んだ"
     }
   ],
   "summary": {
@@ -1180,6 +1189,56 @@
     "course1_win_actual": 1,
     "course1_win_rate_actual": 0.1111,
     "course1_win_prob_pred_mean": 0.4942,
-    "note": "n=9 のため較正には不十分。回収率555%は tiny sample の偶然であり期待値ではない。1コース実績勝率 1/9（11.1%）に対し予測1着率の平均は約49%で、1号艇への寄りすぎ（未較正モデルの既知の弱点）がこの9レースでも見えるが、n=9で係数を動かす根拠にはならない。丸亀300レースをためてから較正する。"
+    "by_venue": {
+      "15": {
+        "venue": "丸亀",
+        "races": 9,
+        "hits": 2,
+        "total_cost": 5400,
+        "total_payout": 29990,
+        "loss_types": {
+          "軸は絡んだが勝てず": 4,
+          "的中": 2,
+          "勝ち馬が予想外": 1,
+          "軸が飛んだ": 2
+        },
+        "hit_rate": 0.2222,
+        "recovery_rate": 5.5537
+      }
+    },
+    "by_kimarite": {
+      "抜き": {
+        "races": 2,
+        "hits": 1,
+        "hit_rate": 0.5
+      },
+      "逃げ": {
+        "races": 1,
+        "hits": 1,
+        "hit_rate": 1
+      },
+      "差し": {
+        "races": 2,
+        "hits": 0,
+        "hit_rate": 0
+      },
+      "まくり差し": {
+        "races": 1,
+        "hits": 0,
+        "hit_rate": 0
+      },
+      "まくり": {
+        "races": 3,
+        "hits": 0,
+        "hit_rate": 0
+      }
+    },
+    "loss_types": {
+      "軸は絡んだが勝てず": 4,
+      "的中": 2,
+      "勝ち馬が予想外": 1,
+      "軸が飛んだ": 2
+    },
+    "note": "n=9 のため較正には不十分。目標は丸亀300レース（現在9）・全場1,000レース。回収率555.4%は tiny sample のため期待値ではない。1コース実績勝率 1/9（11.1%）に対し予測1着率の平均は約49.4%。"
   }
 }

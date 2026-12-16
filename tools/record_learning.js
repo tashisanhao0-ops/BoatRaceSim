@@ -1,0 +1,339 @@
+#!/usr/bin/env node
+/**
+ * tools/record_learning.js — 学習の自動追記（BoatRaceSim）
+ *
+ * 22:00 JST の results ジョブの後に回す。その日の data/races_today_*.json
+ * （出走表＋展示＋結果が入ったもの）を読み、各レースについてアプリの
+ * シミュエンジンをそのまま使って 6点の買い目を再計算し、実際の 3連単と
+ * 照合して的中/ハズレ＋払戻を data/boat_learning.json に追記する。
+ *
+ * 使い方:
+ *   node tools/record_learning.js [--date YYYY-MM-DD] [--data-dir data]
+ *     [--learning data/boat_learning.json] [--venues data/venues.json]
+ *     [--index index.html] [--dry-run]
+ *   --date を省略すると当日（JST）。--dry-run は書き込まずに内容だけ表示する。
+ *
+ * 設計上の決定（OPERATIONS.md §5 も参照）:
+ * - エンジンは index.html の SIM_ENGINE_START〜SIM_ENGINE_END ブロックを
+ *   そのまま読み込んで使う（Python への移植・再実装はしない）。
+ *   シードと試行回数はアプリと同じ（defaultSeed(date, rno)・10,000回）。
+ *   これにより、記録される買い目はアプリに出ていたものと一致する。
+ * - 逃げ率の基準は venues.json の場別1コース勝率。アプリの
+ *   venueEscapeBase() と同じ判定（races_n >= 100 の場合のみ採用し、
+ *   それ以外は丸亀基準 0.56 にフォールバックする）。
+ * - 前走フラグ（prev_inside_win / prev_big_payout / night_temp_drop）は
+ *   レースファイルの値をそのまま使う。22:00 の results ジョブが実際の
+ *   結果から再計算した値であり、M1 の 9レコードもこの値で生成されている
+ *   （12/15 丸亀 9R で買い目が M1 と完全一致することを確認済み）。
+ *   日中の表示は 07:00 の既定値（全て false）のままなので、表示と
+ *   記録が食い違うレースが稀にある（12/15 3R がその例）。学習は
+ *   「設計どおりの正しい入力でのモデルの振る舞い」を記録するものとし、
+ *   日中のフラグ更新の遅れは別途の改善項目とする（ポーリングが
+ *   フラグを再計算しないため）。
+ * - (date, jcd, rno) で重複排除する。結果が無いレースは飛ばす
+ *   （でっち上げない）。展示が無いレースはアプリと同じく中立で計算する。
+ * - 負け方の分類（loss_type）はレコード自身のフィールドから導く。
+ *   定義は OPERATIONS.md §5 を参照。
+ * - summary は全レコードから毎回再計算する（全体＋場別＋決まり手別＋
+ *   負け方別）。既存レコードには触らない（M1 の calibration_note 等は残る）。
+ */
+
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const N_TRIALS = 10000;
+const COST_PER_RACE = 600;
+const MIN_VENUE_RACES = 100;
+const FALLBACK_ESCAPE_BASE = 0.56;
+
+// 負け方の分類。定義は OPERATIONS.md §5。
+const LOSS_HIT = '的中';
+const LOSS_WINNER_LONGSHOT = '勝ち馬が予想外';
+const LOSS_AXIS_WIN_LEGS_MISS = '軸1着・ヒモ外れ';
+const LOSS_AXIS_PLACED_NO_WIN = '軸は絡んだが勝てず';
+const LOSS_AXIS_OUT = '軸が飛んだ';
+
+function parseArgs(argv) {
+  const args = { date: null, dataDir: 'data', learning: 'data/boat_learning.json',
+    venues: 'data/venues.json', index: 'index.html', dryRun: false };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--date') args.date = argv[++i];
+    else if (a === '--data-dir') args.dataDir = argv[++i];
+    else if (a === '--learning') args.learning = argv[++i];
+    else if (a === '--venues') args.venues = argv[++i];
+    else if (a === '--index') args.index = argv[++i];
+    else if (a === '--dry-run') args.dryRun = true;
+    else { console.error(`unknown arg: ${a}`); process.exit(2); }
+  }
+  return args;
+}
+
+function todayJst() {
+  const now = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  return now.toISOString().slice(0, 10);
+}
+
+function round4(x) {
+  return Math.round(x * 10000) / 10000;
+}
+
+// index.html からシムエンジンをそのまま読み込む。DOM には触らない。
+function loadEngine(indexPath) {
+  const html = fs.readFileSync(indexPath, 'utf8');
+  const m = html.match(/\/\*__SIM_ENGINE_START__\*\/([\s\S]*?)\/\*__SIM_ENGINE_END__\*\//);
+  if (!m) throw new Error(`sim engine block not found in ${indexPath}`);
+  const factory = new Function(m[1] +
+    '; return { simulateRace, generateBets, defaultSeed,' +
+    ' setBase: function (v) { VENUE_ESCAPE_BASE = v; } };');
+  return factory();
+}
+
+// アプリの venueEscapeBase() と同じ判定（index.html）。
+function venueEscapeBase(jcd, venues) {
+  const v = (venues || []).find(x => x.jcd === jcd);
+  const rate = v && v.course && v.course['1'] ? v.course['1'].win_rate : null;
+  if (v && typeof rate === 'number' && (v.races_n || 0) >= MIN_VENUE_RACES) {
+    return { base: rate, fromVenues: true };
+  }
+  return { base: FALLBACK_ESCAPE_BASE, fromVenues: false };
+}
+
+function weather6(w) {
+  const x = w || {};
+  return { condition: x.condition ?? null, temp: x.temp ?? null,
+    water_temp: x.water_temp ?? null, wave: x.wave ?? null,
+    wind_dir: x.wind_dir ?? null, wind_speed: x.wind_speed ?? null };
+}
+
+function classifyLoss(winProb, finish, hit) {
+  if (hit) return LOSS_HIT;
+  // 軸＝1着率1位の枠。勝ち馬の予測順位。
+  let axis = '1';
+  for (const k of ['2', '3', '4', '5', '6']) {
+    if (winProb[k] > winProb[axis]) axis = k;
+  }
+  const winner = String(finish[0]);
+  const ranked = ['1', '2', '3', '4', '5', '6']
+    .sort((a, b) => winProb[b] - winProb[a]);
+  const winnerRank = ranked.indexOf(winner) + 1;
+  if (winnerRank >= 4) return LOSS_WINNER_LONGSHOT;
+  if (winner === axis) return LOSS_AXIS_WIN_LEGS_MISS;
+  if (finish.slice(0, 3).includes(Number(axis))) return LOSS_AXIS_PLACED_NO_WIN;
+  return LOSS_AXIS_OUT;
+}
+
+function isValidResult(res) {
+  if (!res || !Array.isArray(res.finish) || res.finish.length !== 6) return false;
+  if (JSON.stringify([...res.finish].sort((a, b) => a - b)) !== '[1,2,3,4,5,6]') return false;
+  if (typeof res.trifecta !== 'string' || !res.trifecta) return false;
+  if (typeof res.payout !== 'number' || res.payout <= 0) return false;
+  return true;
+}
+
+function buildRecord(engine, race, venue, dateStr, baseInfo) {
+  const seed = engine.defaultSeed(dateStr, race.rno);
+  const sim = engine.simulateRace(race, N_TRIALS, seed);
+  const bets = engine.generateBets(race, sim);
+  const res = race.result;
+  const hit = bets.bets.some(b => b.combo === res.trifecta);
+  const winProb = {};
+  const quinProb = {};
+  const trioProb = {};
+  for (const w of ['1', '2', '3', '4', '5', '6']) {
+    winProb[w] = round4(sim.probs[w].win);
+    quinProb[w] = round4(sim.probs[w].quinella);
+    trioProb[w] = round4(sim.probs[w].trio);
+  }
+  const scenario = {};
+  for (const k of Object.keys(sim.scenario)) scenario[k] = round4(sim.scenario[k]);
+  const weather = weather6(race.weather);
+  const baseTxt = (baseInfo.base * 100).toFixed(1).replace(/\.0$/, '');
+  // 1号艇の強さ（較正レビューで逃げ率の写像を見るための帯分けに使う）。
+  // M1 レコードには無いため、無ければ較正側で「不明」に寄せる。
+  const boat1 = race.boats.find(b => b.waku === 1) || {};
+  const boat1Info = {
+    motor_quinella: boat1.motor_quinella ?? null,
+    win_rate: boat1.win_rate ?? null,
+    score: sim.scores[1] ? round4(sim.scores[1].total) : null,
+  };
+  return {
+    date: dateStr,
+    jcd: venue.jcd,
+    venue: venue.name,
+    title: venue.title || '',
+    rno: race.rno,
+    grade: race.grade || '',
+    deadline: race.deadline || '',
+    data_source: 'auto',
+    prediction: {
+      engine: `sim v0（tools/record_learning.js。index.html のエンジンをそのまま使用。` +
+        `逃げ率基準 ${venue.name}${baseTxt}%${baseInfo.fromVenues ? '' : '（n<100 のため丸亀基準）'}）`,
+      seed: seed,
+      trials: N_TRIALS,
+      win_prob: winProb,
+      quinella_prob: quinProb,
+      trio_prob: trioProb,
+      escape_rate: round4(sim.escapeRate),
+      scenario: scenario,
+      bets: bets.bets.map(b => ({ combo: b.combo, prob: round4(b.prob),
+        expected: null, adjusted: !!b.adjusted })),
+      total: bets.total,
+      weather_input: weather,
+      boat1: boat1Info,
+    },
+    result: {
+      finish: res.finish,
+      trifecta: res.trifecta,
+      payout: res.payout,
+      kimarite: res.kimarite ?? null,
+      start_times: null,
+      weather: weather,
+      source: 'boatrace.jp 公式結果ページ',
+    },
+    hit: hit,
+    cost: COST_PER_RACE,
+    payout_received: hit ? res.payout : 0,
+    loss_type: classifyLoss(winProb, res.finish, hit),
+  };
+}
+
+function recomputeSummary(records) {
+  const n = records.length;
+  const hits = records.filter(r => r.hit).length;
+  const totalCost = records.reduce((s, r) => s + (r.cost || 0), 0);
+  const totalPayout = records.reduce((s, r) => s + (r.payout_received || 0), 0);
+  let c1Win = 0;
+  let c1PredSum = 0;
+  const byVenue = {};
+  const byKimarite = {};
+  const lossTypes = {};
+  for (const r of records) {
+    if (r.result && r.result.finish && r.result.finish[0] === 1) c1Win++;
+    if (r.prediction && r.prediction.win_prob) {
+      c1PredSum += r.prediction.win_prob['1'] || 0;
+    }
+    const jcd = r.jcd;
+    const bv = byVenue[jcd] || (byVenue[jcd] = { venue: r.venue, races: 0, hits: 0,
+      total_cost: 0, total_payout: 0, loss_types: {} });
+    bv.races++;
+    if (r.hit) bv.hits++;
+    bv.total_cost += r.cost || 0;
+    bv.total_payout += r.payout_received || 0;
+    bv.loss_types[r.loss_type || '不明'] = (bv.loss_types[r.loss_type || '不明'] || 0) + 1;
+    const km = (r.result && r.result.kimarite) || '不明';
+    const bk = byKimarite[km] || (byKimarite[km] = { races: 0, hits: 0 });
+    bk.races++;
+    if (r.hit) bk.hits++;
+    lossTypes[r.loss_type || '不明'] = (lossTypes[r.loss_type || '不明'] || 0) + 1;
+  }
+  for (const jcd of Object.keys(byVenue)) {
+    const bv = byVenue[jcd];
+    bv.hit_rate = bv.races ? round4(bv.hits / bv.races) : 0;
+    bv.recovery_rate = bv.total_cost ? round4(bv.total_payout / bv.total_cost) : 0;
+  }
+  for (const km of Object.keys(byKimarite)) {
+    const bk = byKimarite[km];
+    bk.hit_rate = bk.races ? round4(bk.hits / bk.races) : 0;
+  }
+  const marugame = byVenue['15'] ? byVenue['15'].races : 0;
+  const note = n < 1000
+    ? `n=${n} のため較正には不十分。目標は丸亀300レース（現在${marugame}）・全場1,000レース。` +
+      `回収率${totalCost ? (totalPayout / totalCost * 100).toFixed(1) : '—'}%は tiny sample のため期待値ではない。` +
+      `1コース実績勝率 ${n ? c1Win + '/' + n : '—'}（${n ? (c1Win / n * 100).toFixed(1) : '—'}%）に対し` +
+      `予測1着率の平均は約${n ? (c1PredSum / n * 100).toFixed(1) : '—'}%。`
+    : `n=${n}。較正レビューの対象（丸亀300レース・全場1,000レースのどちらか早い方に到達）。`;
+  return {
+    races: n,
+    hits: hits,
+    hit_rate: n ? round4(hits / n) : 0,
+    total_cost: totalCost,
+    total_payout: totalPayout,
+    recovery_rate: totalCost ? round4(totalPayout / totalCost) : 0,
+    course1_win_actual: c1Win,
+    course1_win_rate_actual: n ? round4(c1Win / n) : 0,
+    course1_win_prob_pred_mean: n ? round4(c1PredSum / n) : 0,
+    by_venue: byVenue,
+    by_kimarite: byKimarite,
+    loss_types: lossTypes,
+    note: note,
+  };
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const dateStr = args.date || todayJst();
+  const root = process.cwd();
+  const engine = loadEngine(path.resolve(root, args.index));
+  let venues = [];
+  try {
+    const vj = JSON.parse(fs.readFileSync(path.resolve(root, args.venues), 'utf8'));
+    venues = vj.venues || [];
+  } catch (e) {
+    console.warn(`venues.json が読めないため逃げ率基準は全場 0.56: ${e.message}`);
+  }
+  let learning;
+  try {
+    learning = JSON.parse(fs.readFileSync(path.resolve(root, args.learning), 'utf8'));
+  } catch (e) {
+    learning = { version: 1, records: [], summary: null };
+  }
+  if (!Array.isArray(learning.records)) learning.records = [];
+  const seen = new Set(learning.records.map(r => `${r.date}|${r.jcd}|${r.rno}`));
+
+  const dataDir = path.resolve(root, args.dataDir);
+  const files = fs.readdirSync(dataDir)
+    .filter(f => /^races_today_\d{2}\.json$/.test(f))
+    .sort();
+  let added = 0;
+  let skippedNoResult = 0;
+  let skippedDup = 0;
+  const perVenue = {};
+  for (const file of files) {
+    const venueData = JSON.parse(fs.readFileSync(path.join(dataDir, file), 'utf8'));
+    if (venueData.date !== dateStr) continue;
+    const venue = venueData.venue || {};
+    const jcd = venue.jcd || file.match(/races_today_(\d{2})\.json/)[1];
+    const baseInfo = venueEscapeBase(jcd, venues);
+    engine.setBase(baseInfo.base);
+    for (const race of venueData.races || []) {
+      if (!isValidResult(race.result)) { skippedNoResult++; continue; }
+      const key = `${dateStr}|${jcd}|${race.rno}`;
+      if (seen.has(key)) { skippedDup++; continue; }
+      const rec = buildRecord(engine, race, venue, dateStr, baseInfo);
+      learning.records.push(rec);
+      seen.add(key);
+      added++;
+      perVenue[jcd] = (perVenue[jcd] || 0) + 1;
+    }
+  }
+  learning.summary = recomputeSummary(learning.records);
+  if (!args.dryRun && added > 0) {
+    const outPath = path.resolve(root, args.learning);
+    const tmp = outPath + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(learning, null, 2) + '\n');
+    fs.renameSync(tmp, outPath);
+  }
+  console.log(`date=${dateStr} added=${added} skipped_dup=${skippedDup} ` +
+    `skipped_no_result=${skippedNoResult} total_records=${learning.records.length}`);
+  console.log(`per_venue_added=${JSON.stringify(perVenue)}`);
+  console.log(`summary: races=${learning.summary.races} hits=${learning.summary.hits} ` +
+    `hit_rate=${learning.summary.hit_rate} recovery=${learning.summary.recovery_rate}`);
+  console.log(`by_venue=${JSON.stringify(learning.summary.by_venue)}`);
+  console.log(`by_kimarite=${JSON.stringify(learning.summary.by_kimarite)}`);
+  console.log(`loss_types=${JSON.stringify(learning.summary.loss_types)}`);
+  if (args.dryRun) console.log('(dry-run: 書き込んでいない)');
+  return 0;
+}
+
+if (require.main === module) {
+  try {
+    process.exit(main());
+  } catch (e) {
+    console.error(e.stack || e.message);
+    process.exit(1);
+  }
+}
+
+module.exports = { classifyLoss, recomputeSummary, venueEscapeBase, isValidResult };

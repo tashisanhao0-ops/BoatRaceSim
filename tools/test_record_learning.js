@@ -1,0 +1,198 @@
+#!/usr/bin/env node
+/**
+ * tools/test_record_learning.js — tools/record_learning.js のテスト。
+ *
+ * 使い方: node tools/test_record_learning.js
+ *   repo ルート（~/workspace/boat-sim）から実行すること。
+ *
+ * 検証すること:
+ *  T1 M1 再現: 空の学習ファイルに 12/15 丸亀 9R を追記すると、買い目・
+ *     1着率・的中が M1 の 9レコードと完全一致する（2/9 的中、3R の 2-6-5 あり）。
+ *     これが M1 受け入れの維持条件。エンジン文字列・決まり手・結果の
+ *     天気は M1 が手入力のため比較対象外（レースファイルに決まり手が無い
+ *     ため再現レコードの kimarite は null になる）。
+ *  T2 重複排除: 同じ日をもう一度回しても追加 0 件。
+ *  T3 summary: 全体・場別・決まり手別・負け方別の集計が正しい。
+ *  T4 負け方分類: 定義どおりの分類になること（1R は「軸は絡んだが勝てず」、
+ *     3R は「的中」など）。分類の定義は OPERATIONS.md §5。
+ *  T5 決まり手集計: 決まり手つきの合成レースファイルで、by_kimarite が
+ *     決まり手ごとのレース数・的中率を出すこと。
+ *  T6 結果なしスキップ: 結果が無いレースは追記されない（でっち上げない）。
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+const assert = require('assert');
+
+const ROOT = path.resolve(__dirname, '..');
+const RECORDER = path.join(__dirname, 'record_learning.js');
+const TMP = '/tmp/test_record_learning';
+
+function resetTmp() {
+  fs.rmSync(TMP, { recursive: true, force: true });
+  fs.mkdirSync(path.join(TMP, 'data'), { recursive: true });
+}
+
+function runRecorder(args) {
+  return execFileSync('node', [RECORDER, ...args], { cwd: TMP, encoding: 'utf8' });
+}
+
+function writeJson(p, obj) {
+  fs.writeFileSync(p, JSON.stringify(obj, null, 2) + '\n');
+}
+
+let failures = 0;
+function check(name, fn) {
+  try {
+    fn();
+    console.log(`PASS ${name}`);
+  } catch (e) {
+    failures++;
+    console.log(`FAIL ${name}: ${e.message}`);
+  }
+}
+
+// ---- T1: M1 再現 ----
+resetTmp();
+// 12/15 のレースファイル（丸亀 9R、結果つき）を per-venue ファイルとして置く。
+const raceFile = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/races_today.json'), 'utf8'));
+writeJson(path.join(TMP, 'data/races_today_15.json'), raceFile);
+fs.copyFileSync(path.join(ROOT, 'data/venues.json'), path.join(TMP, 'data/venues.json'));
+fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(TMP, 'index.html'));
+writeJson(path.join(TMP, 'data/boat_learning.json'), { version: 1, records: [], summary: null });
+
+const out1 = runRecorder(['--date', '2026-12-15']);
+console.log(out1.trim());
+const learned = JSON.parse(fs.readFileSync(path.join(TMP, 'data/boat_learning.json'), 'utf8'));
+const m1 = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/boat_learning.json'), 'utf8'));
+
+check('T1-1 9件追記される', () => {
+  assert.strictEqual(learned.records.length, 9);
+});
+check('T1-2 買い目・1着率・的中が M1 と完全一致（2/9 的中、3R 2-6-5 あり）', () => {
+  assert.strictEqual(learned.records.filter(r => r.hit).length, 2);
+  for (const rec of learned.records) {
+    const m = m1.records.find(x => x.rno === rec.rno);
+    assert.ok(m, `M1 に ${rec.rno}R が無い`);
+    assert.deepStrictEqual(rec.prediction.bets.map(b => b.combo), m.prediction.bets.map(b => b.combo), `${rec.rno}R の買い目`);
+    assert.deepStrictEqual(rec.prediction.win_prob, m.prediction.win_prob, `${rec.rno}R の 1着率`);
+    assert.deepStrictEqual(rec.prediction.quinella_prob, m.prediction.quinella_prob, `${rec.rno}R の 2連対率`);
+    assert.deepStrictEqual(rec.prediction.trio_prob, m.prediction.trio_prob, `${rec.rno}R の 3連対率`);
+    assert.strictEqual(rec.prediction.escape_rate, m.prediction.escape_rate, `${rec.rno}R の逃げ率`);
+    assert.deepStrictEqual(rec.prediction.scenario, m.prediction.scenario, `${rec.rno}R のシナリオ`);
+    assert.strictEqual(rec.hit, m.hit, `${rec.rno}R の的中`);
+    assert.strictEqual(rec.payout_received, m.payout_received, `${rec.rno}R の払戻`);
+    assert.strictEqual(rec.cost, 600);
+    assert.strictEqual(rec.data_source, 'auto');
+  }
+  const r3 = learned.records.find(r => r.rno === 3);
+  assert.ok(r3.prediction.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5');
+});
+
+// ---- T2: 重複排除 ----
+const out2 = runRecorder(['--date', '2026-12-15']);
+console.log(out2.trim().split('\n')[0]);
+check('T2 2回目は追加 0 件', () => {
+  assert.ok(out2.includes('added=0'), out2);
+  const again = JSON.parse(fs.readFileSync(path.join(TMP, 'data/boat_learning.json'), 'utf8'));
+  assert.strictEqual(again.records.length, 9);
+});
+
+// ---- T3: summary ----
+check('T3-1 全体集計（9レース・2的中・回収 29990/5400）', () => {
+  const s = learned.summary;
+  assert.strictEqual(s.races, 9);
+  assert.strictEqual(s.hits, 2);
+  assert.strictEqual(s.hit_rate, 0.2222);
+  assert.strictEqual(s.total_cost, 5400);
+  assert.strictEqual(s.total_payout, 29990);
+  assert.strictEqual(s.recovery_rate, 5.5537);
+  assert.strictEqual(s.course1_win_actual, 1);
+});
+check('T3-2 場別集計（丸亀 9レース・2的中）', () => {
+  const bv = learned.summary.by_venue['15'];
+  assert.ok(bv, '丸亀の場別集計がある');
+  assert.strictEqual(bv.venue, '丸亀');
+  assert.strictEqual(bv.races, 9);
+  assert.strictEqual(bv.hits, 2);
+  assert.strictEqual(bv.hit_rate, 0.2222);
+  assert.strictEqual(bv.recovery_rate, 5.5537);
+});
+check('T3-3 決まり手別（12/15 のレースファイルには決まり手が無いため「不明」9件）', () => {
+  assert.deepStrictEqual(learned.summary.by_kimarite, { '不明': { races: 9, hits: 2, hit_rate: 0.2222 } });
+});
+check('T3-4 負け方別の合計が 9 件', () => {
+  const total = Object.values(learned.summary.loss_types).reduce((a, b) => a + b, 0);
+  assert.strictEqual(total, 9);
+  assert.strictEqual(learned.summary.loss_types['的中'], 2);
+});
+
+// ---- T4: 負け方分類の spot check ----
+check('T4-1 1R は「軸は絡んだが勝てず」（軸1が3着、勝ち馬3は予測3位）', () => {
+  const r1 = learned.records.find(r => r.rno === 1);
+  assert.strictEqual(r1.loss_type, '軸は絡んだが勝てず');
+});
+check('T4-2 3R は「的中」', () => {
+  const r3 = learned.records.find(r => r.rno === 3);
+  assert.strictEqual(r3.loss_type, '的中');
+});
+check('T4-3 分類は既知の5値のみ', () => {
+  const known = new Set(['的中', '勝ち馬が予想外', '軸1着・ヒモ外れ', '軸は絡んだが勝てず', '軸が飛んだ']);
+  for (const r of learned.records) assert.ok(known.has(r.loss_type), `${r.rno}R: ${r.loss_type}`);
+});
+
+// ---- T5: 決まり手集計（合成ファイル） ----
+resetTmp();
+const synth = JSON.parse(JSON.stringify(raceFile));
+synth.date = '2026-12-16';
+synth.venue = { jcd: '15', name: '丸亀', title: '第19回マンスリーBOATRACE杯・4日目', grade: '一般', day: '4日目', nighter: true };
+// 1R: 逃げで的中させる（結果を買い目に合わせる）、2R: 差しでハズレ、3R: まくりでハズレ
+synth.races = synth.races.slice(0, 3);
+synth.races[0].result = { finish: [1, 3, 6, 2, 4, 5], trifecta: '1-3-6', payout: 1130, kimarite: '逃げ' };
+synth.races[1].result = { finish: [2, 1, 5, 3, 4, 6], trifecta: '2-1-5', payout: 3000, kimarite: '差し' };
+synth.races[2].result = { finish: [4, 2, 6, 1, 3, 5], trifecta: '4-2-6', payout: 5000, kimarite: 'まくり' };
+writeJson(path.join(TMP, 'data/races_today_15.json'), synth);
+fs.copyFileSync(path.join(ROOT, 'data/venues.json'), path.join(TMP, 'data/venues.json'));
+fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(TMP, 'index.html'));
+writeJson(path.join(TMP, 'data/boat_learning.json'), { version: 1, records: [], summary: null });
+const out5 = runRecorder(['--date', '2026-12-16']);
+console.log(out5.trim());
+const learned5 = JSON.parse(fs.readFileSync(path.join(TMP, 'data/boat_learning.json'), 'utf8'));
+check('T5-1 決まり手別のレース数・的中率', () => {
+  const bk = learned5.summary.by_kimarite;
+  assert.strictEqual(bk['逃げ'].races, 1);
+  assert.strictEqual(bk['逃げ'].hits, 1);
+  assert.strictEqual(bk['逃げ'].hit_rate, 1);
+  assert.strictEqual(bk['差し'].races, 1);
+  assert.strictEqual(bk['差し'].hits, 0);
+  assert.strictEqual(bk['まくり'].races, 1);
+  assert.strictEqual(bk['まくり'].hits, 0);
+});
+check('T5-2 決まり手がレコードに入る', () => {
+  assert.strictEqual(learned5.records[0].result.kimarite, '逃げ');
+  assert.strictEqual(learned5.records[1].result.kimarite, '差し');
+  assert.strictEqual(learned5.records[2].result.kimarite, 'まくり');
+});
+
+// ---- T6: 結果なしスキップ ----
+resetTmp();
+const noResult = JSON.parse(JSON.stringify(raceFile));
+noResult.date = '2026-12-16';
+noResult.races = noResult.races.slice(0, 2);
+noResult.races[0].result = null;
+noResult.races[1].result = { finish: [1, 2, 3, 4, 5, 6], trifecta: '1-2-3', payout: 1000, kimarite: '逃げ' };
+writeJson(path.join(TMP, 'data/races_today_15.json'), noResult);
+fs.copyFileSync(path.join(ROOT, 'data/venues.json'), path.join(TMP, 'data/venues.json'));
+fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(TMP, 'index.html'));
+writeJson(path.join(TMP, 'data/boat_learning.json'), { version: 1, records: [], summary: null });
+const out6 = runRecorder(['--date', '2026-12-16']);
+console.log(out6.trim().split('\n')[0]);
+const learned6 = JSON.parse(fs.readFileSync(path.join(TMP, 'data/boat_learning.json'), 'utf8'));
+check('T6 結果なしは追記されず、結果ありだけ1件', () => {
+  assert.strictEqual(learned6.records.length, 1);
+  assert.strictEqual(learned6.records[0].rno, 2);
+});
+
+console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
+process.exit(failures === 0 ? 0 : 1);

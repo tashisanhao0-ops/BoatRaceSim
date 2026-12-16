@@ -25,6 +25,7 @@
   .venue-off { font-size:1rem; color:#6b7280; line-height:1.6; }
   .venue-icon { position:absolute; top:.1rem; left:.25rem; font-size:.7rem; line-height:1; }
   .grade-badge { display:inline-block; font-size:.68rem; font-weight:700; padding:.05rem .3rem; border-radius:.25rem; line-height:1.5; }
+  .venue-stats { font-size:.68rem; color:#0369a1; margin-top:.1rem; line-height:1.3; }
 </style>
 </head>
 <body class="bg-sky-50 text-slate-800">
@@ -50,6 +51,7 @@
   <section id="raceView" class="hidden">
     <button id="backToGridBtn" class="text-sm bg-white border border-sky-300 rounded-full px-3 py-1.5 mb-2">← 開催一覧に戻る</button>
     <p id="venueNote" class="text-[11px] text-slate-500 mb-2">場別勝率を確認中…</p>
+    <div id="venueStats"></div>
     <div id="raceTabs" class="grid grid-cols-3 gap-1.5 mb-3"></div>
     <main id="raceDetail"></main>
   </section>
@@ -442,6 +444,7 @@ function renderRace() {
       '<div class="font-bold text-sm">結果：' + res.trifecta + '（3連単 ¥' + res.payout.toLocaleString() + '）' +
       (hit ? ' <span class="text-emerald-600">🎯 的中！</span>' : ' <span class="text-slate-500">ハズレ</span>') + '</div>' +
       '<div class="text-xs text-slate-500 mt-1">着順：' + res.finish.join(' - ') +
+      ' ／ 決まり手：' + (res.kimarite || '未取得') +
       ' ／ 買い目6点（600円）' + (hit ? ' → 払戻 ¥' + res.payout.toLocaleString() + '（買っていた場合）' : ' → 払戻 0円（買っていた場合）') + '</div></div>'
     : '<div class="bg-white rounded-xl border p-3 mt-3 text-sm text-slate-500">結果はまだありません。</div>';
 
@@ -486,6 +489,9 @@ function renderRace() {
 const MIN_VENUE_RACES = 100;
 const FALLBACK_ESCAPE_BASE = 0.56;
 let VENUES = null; // venues.json の venues 配列（読めなければ null）
+let LEARNING = null; // boat_learning.json（学習データ。summary の場別集計だけ使う。
+// 毎晩 22:00 の recorder が追記する。2分おきの再取得には含めない
+//（ファイルは毎日 ~168レース分ふくらむため、初回読み込み＋手動更新時のみ読む）。
 
 function venueEscapeBase(jcd) {
   const v = (VENUES || []).find(x => x.jcd === jcd);
@@ -514,6 +520,7 @@ function showRaceData(d) {
   document.getElementById('metaLine').textContent =
     d.date + '（' + weekdayJa(d.date) + '） ' + d.venue.name + ' ' + d.venue.title + ' ／ 出典：boatrace.jp 公式';
   applyVenue(d.venue.jcd);
+  document.getElementById('venueStats').innerHTML = venueStatsHtml(d.venue.jcd);
   if (!DATA.races.some(r => r.rno === currentRno)) currentRno = DATA.races[0].rno;
   runAll(d.date);
   renderTabs();
@@ -601,6 +608,27 @@ function gradeBadgeHtml(grade) {
   return '<span class="text-slate-600">一般</span>';
 }
 
+function venueStatsLine(jcd) {
+  // 開催一覧グリッドのセルに出す場別的中率（1行）。学習データが無ければ出さない。
+  const s = LEARNING && LEARNING.summary && LEARNING.summary.by_venue && LEARNING.summary.by_venue[jcd];
+  if (!s || !s.races) return '';
+  return '<div class="venue-stats">🎯' + Math.round(s.hit_rate * 100) + '% (n=' + s.races + ')</div>';
+}
+
+// 負け方の表示順（的中を先頭に、残りは「軸」→「勝ち馬が予想外」の順）。
+const LOSS_TYPE_ORDER = ['的中', '軸1着・ヒモ外れ', '軸は絡んだが勝てず', '軸が飛んだ', '勝ち馬が予想外'];
+function venueStatsHtml(jcd) {
+  // 場を開いた先に出す、その場の成績＋負け方ブレイクダウン（シンプルに）。
+  const s = LEARNING && LEARNING.summary && LEARNING.summary.by_venue && LEARNING.summary.by_venue[jcd];
+  if (!s || !s.races) return '';
+  const loss = s.loss_types || {};
+  const lossTxt = LOSS_TYPE_ORDER.filter(k => loss[k]).map(k => k + ' ' + loss[k]).join('・');
+  return '<div class="text-[11px] text-slate-600 bg-sky-50 border border-sky-100 rounded-lg px-2.5 py-2 mb-2">' +
+    '📊 この場の成績：的中率 ' + Math.round(s.hit_rate * 100) + '%（' + s.hits + '/' + s.races + '）・' +
+    '回収率 ' + Math.round(s.recovery_rate * 100) + '%' +
+    (lossTxt ? '<br>負け方：' + lossTxt : '') + '</div>';
+}
+
 function venueCellHtml(v, data, nowMin, stale) {
   if (!data || !data.races || !data.races.length) {
     return '<div class="venue-cell off"><div class="venue-name">' + v.name + '</div>' +
@@ -622,6 +650,7 @@ function venueCellHtml(v, data, nowMin, stale) {
     '<div class="venue-name">' + v.name + '</div>' +
     '<div class="venue-mid"><span>' + gradeBadgeHtml(venue.grade) + '</span><span>' + day + '</span></div>' +
     '<div class="venue-bottom"><span>' + (cur ? cur.rno + 'R' : '--') + '</span><span>' + dlHtml + doneTag + '</span></div>' +
+    venueStatsLine(v.jcd) +
     '</button>';
 }
 
@@ -799,8 +828,16 @@ function showGrid() {
   renderVenueGrid();
 }
 
+// 学習データ（boat_learning.json）を読み込む。summary の場別集計だけ使う。
+// 読めなければ LEARNING は null のまま（場別的中率の表示だけ出ない）。
+function loadLearning() {
+  return fetchJson('data/boat_learning.json').then(d => {
+    if (d && d.summary) LEARNING = d;
+  }).catch(() => {});
+}
+
 document.getElementById('backToGridBtn').addEventListener('click', showGrid);
-document.getElementById('refreshGridBtn').addEventListener('click', () => { loadVenueGrid(); });
+document.getElementById('refreshGridBtn').addEventListener('click', () => { loadLearning().then(() => loadVenueGrid()); });
 // 1分おきに「現在のレース」と赤字を更新する（一覧表示中のみ）。
 setInterval(() => {
   if (gridLoaded && document.getElementById('gridView') &&
@@ -809,13 +846,16 @@ setInterval(() => {
 // 2分おきにデータを再取得する（変わったときだけ再描画・再シミュレーション）。
 setInterval(() => { refreshAllData(); }, 120000);
 
-// 初期読み込み：代表場データと venues.json を並行取得する。
-// venues.json が読めなくても代表場データだけで動く（場別係数はフォールバック）。
+// 初期読み込み：代表場データと venues.json・学習データを並行取得する。
+// venues.json・学習データが読めなくても代表場データだけで動く
+//（場別係数はフォールバック、場別的中率の表示だけ出ない）。
 Promise.all([
   fetchJson('data/races_today.json'),
-  fetchJson('data/venues.json').catch(() => null)
-]).then(([d, venues]) => {
+  fetchJson('data/venues.json').catch(() => null),
+  fetchJson('data/boat_learning.json').catch(() => null)
+]).then(([d, venues, learning]) => {
   if (venues && Array.isArray(venues.venues)) VENUES = venues.venues;
+  if (learning && learning.summary) LEARNING = learning;
   DATA = d;
   VENUE_DATA[d.venue.jcd] = d;
   loadVenueGrid();
