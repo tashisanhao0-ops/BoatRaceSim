@@ -14,6 +14,11 @@ data/races_today.json を書き出す。
 - 取得に失敗したレースは前回の data/races_today.json の同レースデータを残す
   （前回値保持）。デフォルト値を実測のように扱わない
 - 取得状況は data/pipeline_diag.json に記録する
+- ポーリング（beforeinfo モード）の生死は data/pipeline_diag.json の
+  "poll_heartbeat" に記録する（別途ウォッチドッグが読む。しきい値は
+  2段階：第1段＝last_poll_at / last_success_at が10分以上更新なし、
+  第2段＝last_exhibition_at が30分以上更新なし＋締切30分以内のレースあり。
+  連続失敗が5回を超えたらポーリングジョブが失敗終了する）
 
 使い方:
   python3 update_race_data.py --mode racelist --date 2026-12-15 --jcd 15
@@ -1037,6 +1042,135 @@ def write_pipeline_diag(diag, out_dir):
         print(f"pipeline diag write warning: {e}")
 
 
+# ---------------------------------------------------------------------------
+# ポーリングのハートビート（常駐ポーリングの警報用）
+# ---------------------------------------------------------------------------
+# data/pipeline_diag.json の "poll_heartbeat" に、ポーリング（beforeinfo
+# モードの1反復）ごとの生死を記録する。ウォッチドッグ（別途 cron）が
+# このファイルを raw.githubusercontent.com 経由で読んで判定する。
+# しきい値（ユーザー決定 2026-12-16）:
+#   第1段（ポーリングの生死）: last_poll_at / last_success_at が10分以上
+#     更新なしなら警報。ポーリングは2分おきなので10分止まるのは5回連続の
+#     取り損ねで、明らかにおかしい。
+#   第2段（展示データの到着）: 新しい展示データ（last_exhibition_at）が
+#     30分以上入らなければ警報。ただし締切30分以内に迫ったレースがある
+#     時間帯（next_deadline_at が30分以内）に限る。
+# ハートビートのコミット頻度: データ変更時のコミットに同梱するほか、
+# データ変更がなくても5分おきにコミットする（tools/commit_race_data.sh
+# の --heartbeat が間引く）。リポジトリ上の last_poll_at は最大で約5分
+# 遅れるため、第1段の10分判定には約4分の余裕がある。
+# フィールド:
+#   last_poll_at: 最後にポーリング反復が走った時刻（JST ISO。成功・失敗を問わず毎反復更新）
+#   last_success_at: 最後に取得が成功した反復の時刻（JST ISO）
+#   last_exhibition_at: 最後に本物の展示データ（プレースホルダ "-.--" ではない
+#     展示タイム）が取得できた反復の時刻（JST ISO）
+#   consecutive_failures: 連続失敗回数。成功した反復で0に戻る。日をまたいだら0から数え直す
+#   last_error: 直近の失敗 {at, reason, http_status}。成功した反復で null に戻る
+#   fetched: 直近の反復で取得対象になったレース [{jcd, rno, deadline}]
+#   exhibition_fetched: 直近の反復で本物の展示データが入ったレース [{jcd, rno, deadline}]
+#   next_deadline_at: 全開催場のうち最も近い締切（JST ISO）。当日分が全て終われば null
+POLL_FAIL_THRESHOLD = 5  # 連続失敗がこの回数を超えたらポーリングジョブを失敗終了させる
+
+
+def _iso_jst(dt):
+    return dt.astimezone(JST).isoformat(timespec="seconds")
+
+
+def load_previous_diag(out_dir):
+    """既存の pipeline_diag.json を読む。無ければ {} を返す。"""
+    try:
+        with open(os.path.join(out_dir, "pipeline_diag.json"), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def build_poll_heartbeat(prev_hb, run_info, now_jst):
+    """1反復分の実行結果から新しいハートビートを作る（純粋関数・テスト用）。
+    prev_hb: 前回のハートビート（無ければ None）
+    run_info: {"attempted": int, "succeeded": int,
+               "fetched": [...], "exhibition_fetched": [...],
+               "last_error": {reason, http_status} or None,
+               "next_deadline_at": str or None}
+    成功の定義: 取得を試みたレースが0件（窓に対象レースなし＝やることが無い）
+    か、試みたうち1件以上が成功した反復。試みた全てが失敗した反復だけが失敗。
+    """
+    prev_hb = prev_hb or {}
+    today = now_jst.date().isoformat()
+    prev_date = None
+    prev_last = prev_hb.get("last_poll_at")
+    if prev_last:
+        try:
+            prev_date = datetime.datetime.fromisoformat(prev_last).date().isoformat()
+        except ValueError:
+            prev_date = None
+    prev_failures = prev_hb.get("consecutive_failures", 0) if prev_date == today else 0
+    success = run_info["attempted"] == 0 or run_info["succeeded"] > 0
+    hb = {
+        "last_poll_at": _iso_jst(now_jst),
+        "last_success_at": None,
+        "last_exhibition_at": None,
+        "consecutive_failures": 0 if success else prev_failures + 1,
+        "last_error": None,
+        "fetched": run_info.get("fetched") or [],
+        "exhibition_fetched": run_info.get("exhibition_fetched") or [],
+        "next_deadline_at": run_info.get("next_deadline_at"),
+    }
+    if success:
+        hb["last_success_at"] = _iso_jst(now_jst)
+        hb["last_error"] = None
+    else:
+        hb["last_success_at"] = prev_hb.get("last_success_at")
+        err = run_info.get("last_error") or {}
+        hb["last_error"] = {
+            "at": _iso_jst(now_jst),
+            "reason": err.get("reason") or "beforeinfo取得に失敗",
+            "http_status": err.get("http_status"),
+        }
+    if run_info.get("exhibition_fetched"):
+        hb["last_exhibition_at"] = _iso_jst(now_jst)
+    else:
+        hb["last_exhibition_at"] = prev_hb.get("last_exhibition_at")
+    return hb
+
+
+def record_poll_failure(out_dir, reason, http_status=None, now_jst=None,
+                        tick_start_epoch=None):
+    """update_race_data.py がクラッシュ等でハートビートを書けなかった反復の
+    失敗を、診断ファイルに追記する（ライブラリ関数。シェルから呼ぶ
+    tools/record_poll_failure.py は同じロジックの独立実装で、こちらを
+    import しない。update_race_data.py が壊れたときのための安全網のため）。
+    tick_start_epoch（この反復の開始時刻・UNIX秒）が与えられた場合、
+    last_poll_at がそれより新しければこの反復は記録済みなので何もしない。
+    与えられていない場合は last_poll_at が120秒以内なら記録済みとみなす。
+    戻り値: （更新後の）ハートビート。
+    """
+    now_jst = now_jst or datetime.datetime.now(JST)
+    prev_diag = load_previous_diag(out_dir)
+    prev_hb = prev_diag.get("poll_heartbeat") or {}
+    last = prev_hb.get("last_poll_at")
+    if last:
+        try:
+            last_dt = datetime.datetime.fromisoformat(last)
+            if tick_start_epoch is not None:
+                if last_dt.timestamp() >= tick_start_epoch:
+                    return prev_hb  # 既にこの反復が記録済み
+            elif (now_jst - last_dt).total_seconds() < 120:
+                return prev_hb
+        except ValueError:
+            pass
+    hb = build_poll_heartbeat(prev_hb, {
+        "attempted": 1, "succeeded": 0,
+        "fetched": prev_hb.get("fetched") or [],
+        "exhibition_fetched": [],
+        "last_error": {"reason": reason, "http_status": http_status},
+        "next_deadline_at": prev_hb.get("next_deadline_at"),
+    }, now_jst)
+    prev_diag["poll_heartbeat"] = hb
+    write_pipeline_diag(prev_diag, out_dir)
+    return hb
+
+
 def clean_race_for_output(race):
     """内部フィールド（_venue_title 等）を除いた M1 スキーマの race を返す。"""
     out = {k: v for k, v in race.items() if not k.startswith("_")}
@@ -1070,6 +1204,52 @@ def write_output(data, out_dir, filename="races_today.json"):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     print(f"output written: {path} ({len(data['races'])} races)")
+
+
+def _venue_only_empty_regression(new_venue, old_venue):
+    """venue だけが違う場合に、それが「新しい方が空になっただけ」か判定する。
+
+    holding 取得の一時的失敗などでタイトル・日目・グレードが空になると、
+    venue が空に退化して毎回書き出しが発生する。それは内容の変化では
+    ないので、無変更扱いにする（古い venue を残す）。
+    """
+    for key in ("title", "grade", "day", "nighter"):
+        new_v = (new_venue or {}).get(key) or ""
+        old_v = (old_venue or {}).get(key) or ""
+        if new_v and new_v != old_v:
+            return False
+    return True
+
+
+def write_output_if_changed(data, out_dir, filename="races_today.json"):
+    """内容（日付・レース・venue）が前回と変わったときだけ書き出す。
+
+    ポーリング（2分おき）の「変わったときだけ push」の土台。build_output は
+    毎回 last_updated を現在時刻にするため、単純なファイル比較では毎回
+    「変更あり」になってしまう。last_updated / notes / source は比較から外し、
+    実データ（races・venue・date）だけを見る。変わらなければ古いファイル
+    （古い last_updated のまま）を残し、False を返す。
+    """
+    path = os.path.join(out_dir, filename)
+    try:
+        with open(path, encoding="utf-8") as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = None
+    if old is not None:
+        same = (
+            data.get("date") == old.get("date")
+            and data.get("races") == old.get("races")
+        )
+        if same:
+            new_venue = data.get("venue") or {}
+            old_venue = old.get("venue") or {}
+            if new_venue == old_venue or _venue_only_empty_regression(
+                new_venue, old_venue
+            ):
+                return False
+    write_output(data, out_dir, filename)
+    return True
 
 
 # ---------------------------------------------------------------------------
@@ -1386,15 +1566,31 @@ def main(argv=None):
         "venues": {},
         "aborted_403": False,
     }
+    # ハートビートは前回の診断ファイルから引き継ぐ（beforeinfo モード以外
+    # の実行でも消さない。beforeinfo モードでは下で今反復の結果に更新する）。
+    prev_diag = load_previous_diag(args.out_dir)
+    prev_hb = prev_diag.get("poll_heartbeat")
+    if prev_hb:
+        diag["poll_heartbeat"] = prev_hb
     # 代表場：丸亀(15)が当日開催中なら丸亀、無ければ当日最初の開催場。
     # data/races_today.json は代表場のコピー（index.html が読む単一ファイル）。
     # 全ての場は data/races_today_{jcd}.json にも書き出し、互いを上書きしない。
     primary_jcd = "15" if "15" in jcds else jcds[0]
     updated = 0
+    # ハートビート用の集計（beforeinfo モードのみ使う）
+    hb_fetched = []
+    hb_exhibition = []
+    hb_attempted = 0
+    hb_succeeded = 0
+    hb_last_error = None
+    hb_next_deadline = None
     for jcd in jcds:
         if state.aborted:
             diag["venues"][jcd] = {"name": JCD_NAME.get(jcd, jcd),
                                    "status": "aborted_403", "races": {}}
+            if hb_last_error is None:
+                hb_last_error = {"reason": "403連続で打ち切り",
+                                 "http_status": 403}
             continue
         print(f"== {jcd} {JCD_NAME.get(jcd, jcd)} {date_str} mode={args.mode} ==")
         try:
@@ -1406,8 +1602,38 @@ def main(argv=None):
             diag["venues"][jcd] = {"name": JCD_NAME.get(jcd, jcd),
                                    "status": "aborted_403",
                                    "reason": str(e), "races": {}}
+            if hb_last_error is None:
+                hb_last_error = {"reason": str(e), "http_status": 403}
             continue
         diag["venues"][jcd] = vdiag
+        if args.mode == "beforeinfo":
+            deadlines = {r["rno"]: r.get("deadline") for r in races}
+            for rno, kinds in (vdiag.get("races") or {}).items():
+                bi = kinds.get("beforeinfo")
+                if not bi:
+                    continue
+                entry = {"jcd": jcd, "rno": rno,
+                         "deadline": deadlines.get(rno)}
+                hb_fetched.append(entry)
+                hb_attempted += 1
+                if bi.get("status") in ("ok", "no_exhibition"):
+                    hb_succeeded += 1
+                else:
+                    hb_last_error = {
+                        "reason": bi.get("reason") or bi.get("status"),
+                        "http_status": bi.get("http_status")}
+                if bi.get("status") == "ok":
+                    hb_exhibition.append(entry)
+            for r in races:
+                dl = r.get("deadline")
+                if not dl:
+                    continue
+                hh, mm = dl.split(":")
+                dl_dt = now_jst.replace(hour=int(hh), minute=int(mm),
+                                        second=0, microsecond=0)
+                if dl_dt >= now_jst and (
+                        hb_next_deadline is None or dl_dt < hb_next_deadline):
+                    hb_next_deadline = dl_dt
         if races:
             source_note = (
                 "boatrace.jp 公式出走表・直前情報・結果"
@@ -1416,14 +1642,29 @@ def main(argv=None):
                 "カード類のデータは使っていない。"
             )
             data = build_output(date_str, venue, races, source_note)
-            write_output(data, args.out_dir, f"races_today_{jcd}.json")
+            # 内容が変わったときだけ書き出す（ポーリングの差分検出の土台。
+            # 変わらなければ last_updated も古いまま残る）。
+            write_output_if_changed(
+                data, args.out_dir, f"races_today_{jcd}.json")
             if jcd == primary_jcd:
-                write_output(data, args.out_dir, "races_today.json")
+                write_output_if_changed(data, args.out_dir, "races_today.json")
             updated += len(races)
         else:
             print(f"  no races for {jcd} ({date_str})")
     diag["aborted_403"] = state.aborted
     diag["updated_races"] = updated
+    if args.mode == "beforeinfo":
+        diag["poll_heartbeat"] = build_poll_heartbeat(prev_hb, {
+            "attempted": hb_attempted,
+            "succeeded": hb_succeeded,
+            "fetched": sorted(hb_fetched,
+                              key=lambda x: (x["jcd"], x["rno"])),
+            "exhibition_fetched": sorted(hb_exhibition,
+                                         key=lambda x: (x["jcd"], x["rno"])),
+            "last_error": hb_last_error,
+            "next_deadline_at": (_iso_jst(hb_next_deadline)
+                                 if hb_next_deadline else None),
+        }, now_jst)
     write_pipeline_diag(diag, args.out_dir)
     print(f"done: {updated} races updated, aborted_403={state.aborted}")
     return 0 if updated > 0 else 1

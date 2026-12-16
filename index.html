@@ -65,7 +65,7 @@
       <li>1レース600円・6点以内を必ず守る。合計は出す前に足し直す。</li>
     </ol>
     <p class="mt-2">舟券は買いません。買うのはユーザー自身です。予想はシミュレーションの結果であり、的中を保証しません。</p>
-    <p class="mt-1">トップ画面は公式モバイルサイト風の開催一覧（24場）。場をタップするとその場のレース一覧・買い目を表示します。データは <code>data/races_today_{場コード}.json</code>（代表場は <code>data/races_today.json</code>）。設計書は goal ワークスペース参照。</p>
+    <p class="mt-1">トップ画面は公式モバイルサイト風の開催一覧（24場）。場をタップするとその場のレース一覧・買い目を表示します。データは <code>data/races_today_{場コード}.json</code>（代表場は <code>data/races_today.json</code>）を raw.githubusercontent.com からキャッシュバスター付きで読み、2分おきに再取得します（変わったときだけ再描画・再シミュレーション）。設計書は goal ワークスペース参照。</p>
     <p class="mt-1">M4：場別1コース勝率は <code>data/venues.json</code> から読む（集計レース数100以上ある場のみ。未取得の場は丸亀基準56%で計算する旨を表示）。開催一覧は <code>data/races_today_{場コード}.json</code> がある場だけ開催中として表示する。学習データは <code>data/boat_learning.json</code>、較正は <code>tools/calibrate.py</code>、運用手順は <code>docs/OPERATIONS.md</code> 参照。</p>
   </footer>
 </div>
@@ -638,34 +638,127 @@ function renderVenueGrid(now) {
     DATA.date + '（' + weekdayJa(DATA.date) + '） 開催 ' + running + '場 ／ 出典：boatrace.jp 公式';
 }
 
+// ===== データ読み込み（raw 直読み＋2分おき再取得） =====
+// push直後に最新データが読めるよう、Pagesの相対パスではなく
+// raw.githubusercontent.com から読む（CORS * を返すためブラウザから読める。
+// Pagesデプロイ待ちを省くのが目的）。読めなければ相対パスにフォールバックする。
+// キャッシュバスター（時刻クエリ）を付けて CDN の古いキャッシュを避ける。
+const RAW_BASE = 'https://raw.githubusercontent.com/tashisanhao0-ops/BoatRaceSim/main/';
+function dataUrl(path) { return RAW_BASE + path + '?t=' + Date.now(); }
+function fetchJson(path) {
+  return fetch(dataUrl(path)).then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).catch(err => {
+    console.warn('raw read failed, fallback to relative:', path, err);
+    return fetch(path + '?t=' + Date.now()).then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    });
+  });
+}
+function venueFilePath(jcd) { return 'data/races_today_' + jcd + '.json'; }
+// 変化検出用：last_updated は書き出しのたびに変わるため比較から外す。
+// （サーバー側は内容が変わったときだけ書き出すが、念のため）
+function stripVolatile(d) {
+  if (!d) return null;
+  const c = Object.assign({}, d);
+  delete c.last_updated;
+  return JSON.stringify(c);
+}
+function loadVenueFile(jcd, date) {
+  return fetchJson(venueFilePath(jcd)).then(d => {
+    if (d && d.date === date && d.races && d.races.length) return d;
+    return null;
+  }).catch(() => null);
+}
+
 // 場別ファイルを読み込む。代表場データは既に読み込み済み。
-// 他の場は HEAD で存在確認（開催中か）してから取得する。
 // 日付が違うファイル（前日の残り等）は開催中として扱わない。
 function loadVenueGrid() {
   const jobs = VENUE_ORDER.map(v => {
     if (VENUE_DATA[v.jcd]) return Promise.resolve();
-    return fetch('data/races_today_' + v.jcd + '.json', { method: 'HEAD' })
-      .then(r => {
-        if (!r.ok) return null;
-        return fetch('data/races_today_' + v.jcd + '.json').then(rr => rr.json());
-      })
-      .then(d => {
-        if (d && d.date === DATA.date && d.races && d.races.length) VENUE_DATA[v.jcd] = d;
-      })
-      .catch(() => {});
+    return loadVenueFile(v.jcd, DATA.date).then(d => { if (d) VENUE_DATA[v.jcd] = d; });
   });
   return Promise.all(jobs).then(() => { gridLoaded = true; renderVenueGrid(); });
+}
+
+let currentVenueJcd = null; // レース画面で開いている場
+let refreshing = false;
+// 全データを再取得する。変わった場だけ VENUE_DATA を更新し、変わったときだけ
+// 現在の画面を再描画する（レース画面では開いている場が変わった場合のみ
+// 再シミュレーションする）。代表場の日付が変わったら新しい日の始まりとして
+// 全場リセットして一覧に戻る。
+function refreshAllData() {
+  if (refreshing || !DATA) return Promise.resolve(false);
+  refreshing = true;
+  return fetchJson('data/races_today.json').catch(() => null).then(rep => {
+    if (!rep || !rep.date) { refreshing = false; return false; }
+    const targetDate = rep.date;
+    let changed = false;
+    let dayChanged = false;
+    let openChanged = false;
+    const openBefore = currentVenueJcd ? stripVolatile(VENUE_DATA[currentVenueJcd]) : null;
+    if (targetDate !== DATA.date) {
+      dayChanged = true;
+      DATA = rep;
+      VENUE_DATA = {};
+      changed = true;
+    }
+    const jobs = VENUE_ORDER.map(v => loadVenueFile(v.jcd, targetDate));
+    jobs.push(fetchJson('data/venues.json').catch(() => null));
+    return Promise.all(jobs).then(results => {
+      const venues = results[results.length - 1];
+      VENUE_ORDER.forEach((v, i) => {
+        // 代表場（races_today.json の場）は場別ファイルではなく代表ファイルで
+        // 管理するため、ここでは触らない（場別ファイルが一時的に無くても
+        // 代表データを削除しない）。代表場は下の rep チェックで更新する。
+        if (rep.venue && v.jcd === rep.venue.jcd) return;
+        const d = results[i];
+        if (d) {
+          if (!VENUE_DATA[v.jcd] || stripVolatile(d) !== stripVolatile(VENUE_DATA[v.jcd])) {
+            VENUE_DATA[v.jcd] = d; changed = true;
+          }
+        } else if (VENUE_DATA[v.jcd]) {
+          delete VENUE_DATA[v.jcd]; changed = true;
+        }
+      });
+      if (rep.venue && rep.venue.jcd && stripVolatile(rep) !== stripVolatile(VENUE_DATA[rep.venue.jcd])) {
+        VENUE_DATA[rep.venue.jcd] = rep; changed = true;
+      }
+      if (venues && Array.isArray(venues.venues)) VENUES = venues.venues;
+      if (currentVenueJcd && VENUE_DATA[currentVenueJcd]) {
+        openChanged = stripVolatile(VENUE_DATA[currentVenueJcd]) !== openBefore;
+      }
+      refreshing = false;
+      if (changed) {
+        const raceView = document.getElementById('raceView');
+        if (dayChanged) {
+          currentVenueJcd = null;
+          showGrid();
+        } else if (raceView && !raceView.classList.contains('hidden') && currentVenueJcd && VENUE_DATA[currentVenueJcd]) {
+          if (openChanged) showRaceData(VENUE_DATA[currentVenueJcd]);
+          // 開いている場が変わっていなければレース画面はそのまま
+        } else {
+          renderVenueGrid();
+        }
+      }
+      return changed;
+    });
+  }).catch(() => { refreshing = false; return false; });
 }
 
 function openVenue(jcd) {
   const d = VENUE_DATA[jcd];
   if (!d) return;
+  currentVenueJcd = jcd;
   document.getElementById('gridView').classList.add('hidden');
   document.getElementById('raceView').classList.remove('hidden');
   showRaceData(d);
 }
 
 function showGrid() {
+  currentVenueJcd = null;
   document.getElementById('raceView').classList.add('hidden');
   document.getElementById('gridView').classList.remove('hidden');
   renderVenueGrid();
@@ -678,12 +771,14 @@ setInterval(() => {
   if (gridLoaded && document.getElementById('gridView') &&
       !document.getElementById('gridView').classList.contains('hidden')) renderVenueGrid();
 }, 60000);
+// 2分おきにデータを再取得する（変わったときだけ再描画・再シミュレーション）。
+setInterval(() => { refreshAllData(); }, 120000);
 
 // 初期読み込み：代表場データと venues.json を並行取得する。
 // venues.json が読めなくても代表場データだけで動く（場別係数はフォールバック）。
 Promise.all([
-  fetch('data/races_today.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
-  fetch('data/venues.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(() => null)
+  fetchJson('data/races_today.json'),
+  fetchJson('data/venues.json').catch(() => null)
 ]).then(([d, venues]) => {
   if (venues && Array.isArray(venues.venues)) VENUES = venues.venues;
   DATA = d;
