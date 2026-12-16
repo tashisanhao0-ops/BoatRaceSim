@@ -17,7 +17,10 @@ data/races_today.json を書き出す。
 - ポーリング（beforeinfo モード）の生死は data/pipeline_diag.json の
   "poll_heartbeat" に記録する（別途ウォッチドッグが読む。しきい値は
   2段階：第1段＝last_poll_at / last_success_at が10分以上更新なし、
-  第2段＝last_exhibition_at が30分以上更新なし＋締切30分以内のレースあり。
+  第2段＝レースが差し迫っているのに last_exhibition_at が15分以上更新なし
+  （2026-12-16のGemini監修レビューで30分→15分に厳格化。たくみ承認）。
+  加えて警告：next_deadline_at まで残り8分を切っているのにそのレースの
+  exhibition_fetched が false のまま、かつ last_poll_at が5分以上前。
   連続失敗が5回を超えたらポーリングジョブが失敗終了する）
 
 使い方:
@@ -1052,9 +1055,12 @@ def write_pipeline_diag(diag, out_dir):
 #   第1段（ポーリングの生死）: last_poll_at / last_success_at が10分以上
 #     更新なしなら警報。ポーリングは2分おきなので10分止まるのは5回連続の
 #     取り損ねで、明らかにおかしい。
-#   第2段（展示データの到着）: 新しい展示データ（last_exhibition_at）が
-#     30分以上入らなければ警報。ただし締切30分以内に迫ったレースがある
-#     時間帯（next_deadline_at が30分以内）に限る。
+#   第2段（展示データの到着）: レースが差し迫っているのに新しい展示データ
+#     （last_exhibition_at）が15分以上入らなければ警報。30分では1レース分
+#     まるっと見逃してから鳴るため、2026-12-16のGemini監修レビューで
+#     30分→15分に厳格化（たくみ承認）。レースが控えていない時間帯は鳴らさない。
+#     加えて警告：next_deadline_at まで残り8分を切っているのにそのレースの
+#     exhibition_fetched が false のまま、かつ last_poll_at が5分以上前。
 # ハートビートのコミット頻度: データ変更時のコミットに同梱するほか、
 # データ変更がなくても5分おきにコミットする（tools/commit_race_data.sh
 # の --heartbeat が間引く）。リポジトリ上の last_poll_at は最大で約5分
@@ -1135,7 +1141,7 @@ def build_poll_heartbeat(prev_hb, run_info, now_jst):
 
 
 def record_poll_failure(out_dir, reason, http_status=None, now_jst=None,
-                        tick_start_epoch=None):
+                        tick_start_epoch=None, force=False):
     """update_race_data.py がクラッシュ等でハートビートを書けなかった反復の
     失敗を、診断ファイルに追記する（ライブラリ関数。シェルから呼ぶ
     tools/record_poll_failure.py は同じロジックの独立実装で、こちらを
@@ -1143,13 +1149,16 @@ def record_poll_failure(out_dir, reason, http_status=None, now_jst=None,
     tick_start_epoch（この反復の開始時刻・UNIX秒）が与えられた場合、
     last_poll_at がそれより新しければこの反復は記録済みなので何もしない。
     与えられていない場合は last_poll_at が120秒以内なら記録済みとみなす。
+    force=True の場合はこの多重カウント防止を迂回する。取得は成功したが
+    その後の push が失敗した反復（フェッチャーが成功ハートビートを書いた
+    直後のため、通常の判定では「記録済み」と弾かれる）用。
     戻り値: （更新後の）ハートビート。
     """
     now_jst = now_jst or datetime.datetime.now(JST)
     prev_diag = load_previous_diag(out_dir)
     prev_hb = prev_diag.get("poll_heartbeat") or {}
     last = prev_hb.get("last_poll_at")
-    if last:
+    if last and not force:
         try:
             last_dt = datetime.datetime.fromisoformat(last)
             if tick_start_epoch is not None:
@@ -1249,6 +1258,51 @@ def write_output_if_changed(data, out_dir, filename="races_today.json"):
             ):
                 return False
     write_output(data, out_dir, filename)
+    return True
+
+
+def write_venues_today(out_dir, date_str):
+    """当日分の場別ファイルがある場コードの一覧を data/venues_today.json に
+    書き出す（アプリが開催場だけ読むためのマニフェスト。24場全部を
+    fetch して 404 の嵐になるのを避ける）。
+    既存マニフェストが同日なら和集合にする（場を分割して取得した run が
+    あっても一覧が欠けないように）。変わらなければ書き出さない。
+    どのモードでも呼ぶ（場別ファイルが現れた後の tick で一覧が自己修復
+    されるように）。"""
+    jcds = set()
+    try:
+        names = os.listdir(out_dir)
+    except OSError:
+        return False
+    for name in names:
+        if not name.startswith("races_today_") or not name.endswith(".json"):
+            continue
+        jcd = name[len("races_today_"):-len(".json")]
+        if len(jcd) != 2 or not jcd.isdigit():
+            continue
+        try:
+            with open(os.path.join(out_dir, name), encoding="utf-8") as f:
+                d = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if d.get("date") == date_str and d.get("races"):
+            jcds.add(jcd)
+    if not jcds:
+        return False
+    manifest_path = os.path.join(out_dir, "venues_today.json")
+    try:
+        with open(manifest_path, encoding="utf-8") as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = None
+    if old and old.get("date") == date_str:
+        jcds |= {c for c in (old.get("jcds") or []) if isinstance(c, str)}
+    data = {"date": date_str, "jcds": sorted(jcds)}
+    if old == data:
+        return False
+    os.makedirs(out_dir, exist_ok=True)
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
     return True
 
 
@@ -1403,7 +1457,6 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
             try:
                 parsed, source, status = fetch_beforeinfo(jcd, date, rno, state)
                 pb = parsed.get("boats", {})
-                n_filled = 0
                 for b in race["boats"]:
                     p = pb.get(b["waku"], {})
                     # 氏名が食い違う場合は枠ずれの恐れがあるためその艇は更新しない
@@ -1411,7 +1464,6 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
                         continue
                     if p.get("exhibition_time") is not None:
                         b["exhibition_time"] = p["exhibition_time"]
-                        n_filled += 1
                     if p.get("exhibition_st") is not None:
                         b["exhibition_st"] = p["exhibition_st"]
                         b["exhibition_f"] = bool(p.get("exhibition_f"))
@@ -1431,9 +1483,21 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
                         w.pop("_asof", None)
                         race["weather"] = w
                 sanitize_exhibition(race)
-                diag(rno, "beforeinfo", "ok" if n_filled else "no_exhibition",
+                # sanitize 後に数え直す（範囲外で null に戻された艇があれば除外）。
+                # アプリは全艇分の展示タイムが揃ったときだけ展示スコアを使う
+                # （scoreBoat は times.length === 6 を要求する）ため、部分的な
+                # 展示データは「未取得」として扱い、exhibition_fetched にも
+                # 載せない。氏名の食い違いで1艇だけ更新されなかった場合も同様。
+                # 欠場などで艇数が6未満のレースは、その艇数分が揃えば ok。
+                n_filled = sum(
+                    1 for b in race["boats"]
+                    if b.get("exhibition_time") is not None)
+                n_boats = len(race["boats"])
+                diag(rno, "beforeinfo",
+                     "ok" if (n_boats > 0 and n_filled == n_boats)
+                     else "no_exhibition",
                      http_status=status,
-                     reason=f"via {source}（展示タイム取得 {n_filled}/6艇）")
+                     reason=f"via {source}（展示タイム取得 {n_filled}/{n_boats}艇）")
             except FetchAborted as e:
                 diag(rno, "beforeinfo", "aborted", reason=str(e))
                 break
@@ -1653,6 +1717,9 @@ def main(argv=None):
             print(f"  no races for {jcd} ({date_str})")
     diag["aborted_403"] = state.aborted
     diag["updated_races"] = updated
+    # 開催場マニフェスト（アプリが開催場だけ読むための一覧）を更新する。
+    # どのモードでも呼ぶ（場別ファイルが現れた後の tick で自己修復される）。
+    write_venues_today(args.out_dir, date_str)
     if args.mode == "beforeinfo":
         diag["poll_heartbeat"] = build_poll_heartbeat(prev_hb, {
             "attempted": hb_attempted,

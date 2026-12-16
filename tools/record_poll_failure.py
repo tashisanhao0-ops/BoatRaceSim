@@ -49,14 +49,17 @@ def _write_diag(diag, data_dir):
 
 
 def record_failure(data_dir, reason, http_status=None, now_jst=None,
-                   tick_start_epoch=None):
+                   tick_start_epoch=None, force=False):
     """失敗を1回分だけハートビートに追記する。記録済みなら何もしない。
+    force=True の場合は多重カウント防止を迂回する。取得は成功したが
+    その後の push が失敗した反復（フェッチャーが成功ハートビートを書いた
+    直後のため、通常の判定では「記録済み」と弾かれる）用。
     戻り値: （更新後の）ハートビート。"""
     now_jst = now_jst or datetime.datetime.now(JST)
     diag = _load_diag(data_dir)
     prev_hb = diag.get("poll_heartbeat") or {}
     last = prev_hb.get("last_poll_at")
-    if last:
+    if last and not force:
         try:
             last_dt = datetime.datetime.fromisoformat(last)
             if tick_start_epoch is not None:
@@ -102,13 +105,16 @@ def main(argv=None):
     p.add_argument("--tick-start-epoch", type=int, default=None,
                    help="この反復の開始時刻（UNIX秒）。last_poll_at がこれより"
                         "新しければ記録済みとして何もしない")
+    p.add_argument("--force", action="store_true",
+                   help="多重カウント防止を迂回して必ず記録する。"
+                        "取得は成功したがその後の push が失敗した反復用")
     p.add_argument("--data-dir", default="data",
                    help="診断ファイルのあるディレクトリ（既定: data）")
     args = p.parse_args(argv)
     try:
         hb = record_failure(
             args.data_dir, args.reason, args.http_status,
-            tick_start_epoch=args.tick_start_epoch)
+            tick_start_epoch=args.tick_start_epoch, force=args.force)
     except Exception as e:  # noqa: BLE001 - 記録の失敗でループを止めない
         print(f"record_poll_failure warning: {e}")
         return 0

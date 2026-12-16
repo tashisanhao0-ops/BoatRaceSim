@@ -31,12 +31,18 @@
 #   last_exhibition_at / consecutive_failures / last_error / fetched /
 #   exhibition_fetched / next_deadline_at）。ウォッチドッグ（別途 cron）が
 #   このファイルを読んで2段階で判定する（第1段：10分以上更新なし、
-#   第2段：展示データが30分以上来ない＋締切30分以内のレースあり）。
+#   第2段：レースが差し迫っているのに展示データが15分以上来ない。
+#   2026-12-16のGemini監修レビューで30分→15分に厳格化。たくみ承認）。
 #   ハートビートだけのコミットは5分おきに間引く（commit_race_data.sh
 #   --heartbeat）。リポジトリ上の last_poll_at は最大で約5分遅れるため、
 #   第1段の10分判定には約4分の余裕がある。
 #   python がクラッシュ等でハートビートを書けなかった反復は
-#   tools/record_poll_failure.py が追記する。
+#   tools/record_poll_failure.py が追記する。取得は成功したがその後の
+#   push が失敗した反復も、--force で push 失敗として記録する（成功
+#   ハートビートを書いた直後のため、通常の多重カウント防止では弾かれる）。
+#   1反復につき失敗は1回まで数える。push 失敗の連続は診断ファイルの
+#   カウンタ（取得成功で0に戻る）では蓄積しないため、シェル変数 PUSH_FAILS
+#   で数え、5回でジョブを失敗終了させる。
 #   一時的な取得失敗はリトライ＋次tickへ進むが、連続失敗が5回を超えたら
 #   このスクリプトは終了コード1で終わる（Actionsのrunが失敗として残り、
 #   次の定時ジョブが再開する）。末尾の診断コミット（if: always()）が
@@ -112,6 +118,10 @@ except Exception:
 }
 
 TICK=0
+# 連続 push 失敗の回数（シェル変数）。診断ファイルの consecutive_failures は
+# フェッチャーが取得成功のたびに 0 に戻すため、push 失敗だけでは
+# 蓄積しない。push 失敗の連続はここで数え、5回でジョブを失敗終了させる。
+PUSH_FAILS=0
 while [ "$(date +%s)" -lt "$END" ]; do
   TICK=$(( TICK + 1 ))
   TICK_START=$(date +%s)
@@ -121,24 +131,63 @@ while [ "$(date +%s)" -lt "$END" ]; do
   if [ -z "$JCDS" ]; then
     echo "poll tick $TICK: no race data files for today yet; waiting for 07:00 racelist job"
   else
+    FETCH_OK=1
+    RECORDED_THIS_TICK=0
     # shellcheck disable=SC2086
     python3 update_race_data.py --mode beforeinfo --jcd "$JCDS" $DATE_ARG
     PY_RC=$?
     if [ "$PY_RC" -ne 0 ]; then
+      FETCH_OK=0
       echo "poll tick $TICK: beforeinfo fetch exited $PY_RC (see pipeline_diag.json)"
       python3 tools/record_poll_failure.py \
         --reason "update_race_data.py exited $PY_RC" \
         --tick-start-epoch "$TICK_START" || true
+      RECORDED_THIS_TICK=1
     fi
     bash tools/commit_race_data.sh --heartbeat
     RC=$?
+    COMMIT_FAILED=0
     if [ "$RC" = 2 ]; then
       # rebase競合で origin/main に戻したので、もう一度取得してコミットする
       echo "poll tick $TICK: re-fetched after reset"
+      REFETCH_START=$(date +%s)
       # shellcheck disable=SC2086
-      python3 update_race_data.py --mode beforeinfo --jcd "$JCDS" $DATE_ARG || true
-      bash tools/commit_race_data.sh --heartbeat \
-        || echo "poll tick $TICK: retry push failed; next tick will retry"
+      python3 update_race_data.py --mode beforeinfo --jcd "$JCDS" $DATE_ARG
+      REFETCH_RC=$?
+      if [ "$REFETCH_RC" -ne 0 ]; then
+        echo "poll tick $TICK: re-fetch after reset exited $REFETCH_RC"
+        python3 tools/record_poll_failure.py \
+          --reason "re-fetch after rebase conflict exited $REFETCH_RC" \
+          --tick-start-epoch "$REFETCH_START" || true
+        RECORDED_THIS_TICK=1
+      fi
+      bash tools/commit_race_data.sh --heartbeat
+      RC=$?
+      if [ "$RC" -ne 0 ]; then
+        COMMIT_FAILED=1
+      fi
+    elif [ "$RC" -ne 0 ]; then
+      # push 失敗（rebase 後の再 push 失敗など）。取得自体は成功している。
+      COMMIT_FAILED=1
+    fi
+    if [ "$COMMIT_FAILED" = 1 ]; then
+      PUSH_FAILS=$(( PUSH_FAILS + 1 ))
+    else
+      PUSH_FAILS=0
+    fi
+    if [ "$COMMIT_FAILED" = 1 ] && [ "$FETCH_OK" = 1 ] && [ "$RECORDED_THIS_TICK" = 0 ]; then
+      # 取得は成功したが push できなかった。フェッチャーが成功ハートビートを
+      # 書いた直後のため、通常の記録は多重カウント防止で弾かれる。
+      # --force で push 失敗として記録し、連続失敗に数える（5回でジョブ失敗）。
+      # この反復で既に失敗を記録済みなら1反復1回までとし、二重に数えない。
+      echo "poll tick $TICK: push failed (commit exit $RC); recording as poll failure" >&2
+      python3 tools/record_poll_failure.py \
+        --reason "commit/push failed (commit_race_data.sh exit $RC)" \
+        --tick-start-epoch "$TICK_START" --force || true
+    fi
+    if [ "$PUSH_FAILS" -ge 5 ]; then
+      echo "poll tick $TICK: $PUSH_FAILS consecutive push failures; failing the job so the next scheduled shift restarts it" >&2
+      exit 1
     fi
     # 連続失敗が5回を超えたらジョブを失敗終了させる（次の定時ジョブが再開する）。
     CONSEC_FAIL=$(consecutive_failures)

@@ -65,7 +65,7 @@
       <li>1レース600円・6点以内を必ず守る。合計は出す前に足し直す。</li>
     </ol>
     <p class="mt-2">舟券は買いません。買うのはユーザー自身です。予想はシミュレーションの結果であり、的中を保証しません。</p>
-    <p class="mt-1">トップ画面は公式モバイルサイト風の開催一覧（24場）。場をタップするとその場のレース一覧・買い目を表示します。データは <code>data/races_today_{場コード}.json</code>（代表場は <code>data/races_today.json</code>）を raw.githubusercontent.com からキャッシュバスター付きで読み、2分おきに再取得します（変わったときだけ再描画・再シミュレーション）。設計書は goal ワークスペース参照。</p>
+    <p class="mt-1">トップ画面は公式モバイルサイト風の開催一覧（24場）。場をタップするとその場のレース一覧・買い目を表示します。データは <code>data/races_today_{場コード}.json</code>（代表場は <code>data/races_today.json</code>）を raw.githubusercontent.com からキャッシュバスター付きで読み、2分おきに再取得します（変わったときだけ再描画・再シミュレーション）。開催場の一覧は <code>data/venues_today.json</code>（マニフェスト）から読み、載っている場のファイルだけ取得する。マニフェストが無い・古い場合は全24場分を読む。設計書は goal ワークスペース参照。</p>
     <p class="mt-1">M4：場別1コース勝率は <code>data/venues.json</code> から読む（集計レース数100以上ある場のみ。未取得の場は丸亀基準56%で計算する旨を表示）。開催一覧は <code>data/races_today_{場コード}.json</code> がある場だけ開催中として表示する。学習データは <code>data/boat_learning.json</code>、較正は <code>tools/calibrate.py</code>、運用手順は <code>docs/OPERATIONS.md</code> 参照。</p>
   </footer>
 </div>
@@ -659,6 +659,20 @@ function fetchJson(path) {
   });
 }
 function venueFilePath(jcd) { return 'data/races_today_' + jcd + '.json'; }
+// 開催場マニフェスト（data/venues_today.json）から読む場コード一覧を返す。
+// マニフェストが無い・日付が古い・形式がおかしい場合は null
+// （呼び出し側は全場取得にフォールバックする）。
+function manifestJcds(manifest, targetDate) {
+  if (!manifest || manifest.date !== targetDate) return null;
+  if (!Array.isArray(manifest.jcds) || !manifest.jcds.length) return null;
+  const list = manifest.jcds.filter(j => typeof j === 'string' && /^\d{2}$/.test(j));
+  return list.length ? list : null;
+}
+// マニフェストを読み、対象日の場コード一覧を返す（無ければ null）。
+// 404（まだマニフェストが無い）でも null を返す。
+function loadVenuesToday(date) {
+  return fetchJson('data/venues_today.json').then(m => manifestJcds(m, date)).catch(() => null);
+}
 // 変化検出用：last_updated は書き出しのたびに変わるため比較から外す。
 // （サーバー側は内容が変わったときだけ書き出すが、念のため）
 function stripVolatile(d) {
@@ -676,12 +690,16 @@ function loadVenueFile(jcd, date) {
 
 // 場別ファイルを読み込む。代表場データは既に読み込み済み。
 // 日付が違うファイル（前日の残り等）は開催中として扱わない。
+// マニフェストがあれば開催場だけ読む。無ければ従来どおり全24場読む。
 function loadVenueGrid() {
-  const jobs = VENUE_ORDER.map(v => {
-    if (VENUE_DATA[v.jcd]) return Promise.resolve();
-    return loadVenueFile(v.jcd, DATA.date).then(d => { if (d) VENUE_DATA[v.jcd] = d; });
+  return loadVenuesToday(DATA.date).then(jcds => {
+    const list = jcds || VENUE_ORDER.map(v => v.jcd);
+    const jobs = list.map(jcd => {
+      if (VENUE_DATA[jcd]) return Promise.resolve();
+      return loadVenueFile(jcd, DATA.date).then(d => { if (d) VENUE_DATA[jcd] = d; });
+    });
+    return Promise.all(jobs).then(() => { gridLoaded = true; renderVenueGrid(); });
   });
-  return Promise.all(jobs).then(() => { gridLoaded = true; renderVenueGrid(); });
 }
 
 let currentVenueJcd = null; // レース画面で開いている場
@@ -693,7 +711,10 @@ let refreshing = false;
 function refreshAllData() {
   if (refreshing || !DATA) return Promise.resolve(false);
   refreshing = true;
-  return fetchJson('data/races_today.json').catch(() => null).then(rep => {
+  return Promise.all([
+    fetchJson('data/races_today.json').catch(() => null),
+    fetchJson('data/venues_today.json').catch(() => null)
+  ]).then(([rep, manifest]) => {
     if (!rep || !rep.date) { refreshing = false; return false; }
     const targetDate = rep.date;
     let changed = false;
@@ -706,22 +727,24 @@ function refreshAllData() {
       VENUE_DATA = {};
       changed = true;
     }
-    const jobs = VENUE_ORDER.map(v => loadVenueFile(v.jcd, targetDate));
+    // マニフェストがあれば開催場だけ読む。無ければ従来どおり全24場読む。
+    const jcds = manifestJcds(manifest, targetDate) || VENUE_ORDER.map(v => v.jcd);
+    const jobs = jcds.map(jcd => loadVenueFile(jcd, targetDate));
     jobs.push(fetchJson('data/venues.json').catch(() => null));
     return Promise.all(jobs).then(results => {
       const venues = results[results.length - 1];
-      VENUE_ORDER.forEach((v, i) => {
+      jcds.forEach((jcd, i) => {
         // 代表場（races_today.json の場）は場別ファイルではなく代表ファイルで
         // 管理するため、ここでは触らない（場別ファイルが一時的に無くても
         // 代表データを削除しない）。代表場は下の rep チェックで更新する。
-        if (rep.venue && v.jcd === rep.venue.jcd) return;
+        if (rep.venue && jcd === rep.venue.jcd) return;
         const d = results[i];
         if (d) {
-          if (!VENUE_DATA[v.jcd] || stripVolatile(d) !== stripVolatile(VENUE_DATA[v.jcd])) {
-            VENUE_DATA[v.jcd] = d; changed = true;
+          if (!VENUE_DATA[jcd] || stripVolatile(d) !== stripVolatile(VENUE_DATA[jcd])) {
+            VENUE_DATA[jcd] = d; changed = true;
           }
-        } else if (VENUE_DATA[v.jcd]) {
-          delete VENUE_DATA[v.jcd]; changed = true;
+        } else if (VENUE_DATA[jcd]) {
+          delete VENUE_DATA[jcd]; changed = true;
         }
       });
       if (rep.venue && rep.venue.jcd && stripVolatile(rep) !== stripVolatile(VENUE_DATA[rep.venue.jcd])) {
