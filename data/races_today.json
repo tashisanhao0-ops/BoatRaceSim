@@ -1,9 +1,9 @@
 {
   "date": "2026-12-16",
-  "last_updated": "2026-12-16T17:16:07+09:00",
+  "last_updated": "2026-12-16T17:28:49+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
-    "潮位は未取得（潮位の自動取得はM4の宿題）。tide は null。",
+    "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
     "今節成績は出走表発表時点のもの（当日の走りは含まない）。",
     "風向は直前情報・結果ページの風向アイコン（is-windN）から推定したもの。"
   ],
@@ -369,7 +369,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_high"
     },
     {
       "rno": 2,
@@ -732,7 +732,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_high"
     },
     {
       "rno": 3,
@@ -1088,7 +1088,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 4,
@@ -1451,7 +1451,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 5,
@@ -1825,17 +1825,29 @@
       ],
       "weather": {
         "temp": 12.0,
-        "condition": null,
-        "wind_speed": 3,
-        "wind_dir": "東",
+        "condition": "曇り",
+        "wind_speed": 2,
+        "wind_dir": "北東",
         "water_temp": 16.0,
-        "wave": 3
+        "wave": 2
       },
-      "result": null,
+      "result": {
+        "finish": [
+          3,
+          2,
+          1,
+          6,
+          5,
+          4
+        ],
+        "payout": 11610,
+        "trifecta": "3-2-1",
+        "kimarite": "差し"
+      },
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 6,
@@ -2210,9 +2222,9 @@
       },
       "result": null,
       "prev_inside_win": false,
-      "prev_big_payout": false,
+      "prev_big_payout": true,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 7,
@@ -2575,7 +2587,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 8,
@@ -2938,7 +2950,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 9,
@@ -3308,7 +3320,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 10,
@@ -3664,7 +3676,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 11,
@@ -4041,7 +4053,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 12,
@@ -4418,7 +4430,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     }
   ],
   "source": "boatrace.jp 公式出走表・直前情報・結果（直前情報は race.boatcast.jp のTSVを主経路とし、取れない場合は公式HTMLにフォールバック）。カード類のデータは使っていない。",
@@ -4428,6 +4440,10 @@
     "title": "第19回マンスリーBOATRACE杯・4日目",
     "grade": "一般",
     "day": "4日目",
-    "nighter": "N"
+    "nighter": "N",
+    "tide_times": {
+      "low": "22:40",
+      "high": "16:01"
+    }
   }
 }

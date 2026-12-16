@@ -1,9 +1,9 @@
 {
   "date": "2026-12-16",
-  "last_updated": "2026-12-16T16:24:02+09:00",
+  "last_updated": "2026-12-16T17:28:51+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
-    "潮位は未取得（潮位の自動取得はM4の宿題）。tide は null。",
+    "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
     "今節成績は出走表発表時点のもの（当日の走りは含まない）。",
     "風向は直前情報・結果ページの風向アイコン（is-windN）から推定したもの。"
   ],
@@ -348,7 +348,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_high"
     },
     {
       "rno": 2,
@@ -725,7 +725,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_high"
     },
     {
       "rno": 3,
@@ -1088,7 +1088,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_high"
     },
     {
       "rno": 4,
@@ -1458,7 +1458,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_high"
     },
     {
       "rno": 5,
@@ -1835,7 +1835,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_high"
     },
     {
       "rno": 6,
@@ -2205,7 +2205,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_high"
     },
     {
       "rno": 7,
@@ -2568,7 +2568,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_high"
     },
     {
       "rno": 8,
@@ -2938,7 +2938,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_high"
     },
     {
       "rno": 9,
@@ -3315,7 +3315,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 10,
@@ -3692,7 +3692,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 11,
@@ -4062,7 +4062,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 12,
@@ -4439,7 +4439,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     }
   ],
   "source": "boatrace.jp 公式出走表・直前情報・結果（直前情報は race.boatcast.jp のTSVを主経路とし、取れない場合は公式HTMLにフォールバック）。カード類のデータは使っていない。",
@@ -4449,6 +4449,10 @@
     "title": "アビスパ福岡杯・4日目",
     "grade": "G3",
     "day": "4日目",
-    "nighter": "D"
+    "nighter": "D",
+    "tide_times": {
+      "low": "07:39",
+      "high": "14:37"
+    }
   }
 }

@@ -1,9 +1,9 @@
 {
   "date": "2026-12-16",
-  "last_updated": "2026-12-16T17:20:24+09:00",
+  "last_updated": "2026-12-16T17:28:37+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
-    "潮位は未取得（潮位の自動取得はM4の宿題）。tide は null。",
+    "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
     "今節成績は出走表発表時点のもの（当日の走りは含まない）。",
     "風向は直前情報・結果ページの風向アイコン（is-windN）から推定したもの。"
   ],
@@ -2585,8 +2585,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.07,
+          "exhibition_f": true,
           "tilt": -0.5
         },
         {
@@ -2658,7 +2658,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.0,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -2724,8 +2724,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.05,
+          "exhibition_f": true,
           "tilt": -0.5
         },
         {
@@ -2783,7 +2783,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.15,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -2849,7 +2849,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.19,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -2915,7 +2915,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.26,
           "exhibition_f": false,
           "tilt": -0.5
         }
@@ -5128,6 +5128,7 @@
     "title": "スポニチ杯争奪第60回住之江選手権競走・最終日",
     "grade": "一般",
     "day": "最終日",
-    "nighter": "N"
+    "nighter": "N",
+    "tide_times": null
   }
 }
