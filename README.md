@@ -37,9 +37,58 @@ GitHub Pagesで開き、レース（1R〜9R）を選ぶだけ。出走表＋ス�
 - 未較正モデル（手作業の閾値を初期係数にしたもの）。較正は丸亀300レースが目標（M4）。
 - 舟券は買いません。買うのはユーザー自身です。予想はシミュレーションの結果であり、的中を保証しません。
 
+## M2 自動取得（2026-12-16実装）
+
+取得スクリプト `update_race_data.py`（Python, requests + BeautifulSoup）と GitHub Actions ワークフロー `.github/workflows/auto_update.yml` で、当日分の出走表・直前情報・結果を自動取得する。
+
+### 使い方（手動実行）
+
+```bash
+# 丸亀 2026-12-15 の全量取得（出走表＋直前情報＋結果）
+python3 update_race_data.py --mode all --date 2026-12-15 --jcd 15
+
+# 出走表だけ（当日開催場を全て取得。1場ずつ data/races_today.json を上書きする）
+python3 update_race_data.py --mode racelist --date 2026-12-16
+
+# 直前情報だけ（締切20分以内のレースだけが対象）
+python3 update_race_data.py --mode beforeinfo --jcd 15
+
+# 結果照合だけ
+python3 update_race_data.py --mode results --date 2026-12-15 --jcd 15
+```
+
+- `--mode`: `racelist` / `beforeinfo` / `results` / `all`。
+- `--date`: `YYYY-MM-DD`（省略時は当日 JST）。
+- `--jcd`: 場コード（2桁。カンマ区切りで複数指定可。省略時は月間スケジュールから当日の開催場を全て取得する）。
+- `--out-dir`: 出力先（既定は `data/`。テスト時は別ディレクトリを指定し、`data/races_today.json` を上書きしないこと）。
+- 依存：`pip install requests beautifulsoup4 lxml`。
+
+### 取得の仕組み
+
+- **出走表**：boatrace.jp のPC版出走表ページ（`owpc/pc/race/racelist`）を12レース分取得。選手・級別・F/L・平均ST・全国/当地勝率・モーター/ボート2連率・今節成績（前日までの分のみ）・締切時刻・開催タイトルをパースする。
+- **直前情報**：race.boatcast.jp のTSVを主経路にする（`hp_txt/{場}/bc_j_tkz_{日付}_{場}_{R}.txt`＝展示タイム・体重・チルト、`bc_j_stt_...`＝進入コースとスタート展示ST）。取れない場合は公式HTML版（`owpc/pc/race/beforeinfo`）にフォールバックする。TSVの保持期間は約3日のため、バックフィルはHTML版を使う。
+- **結果**：boatrace.jp のPC版結果ページ（`owpc/pc/race/raceresult`）から着順・3連単・払戻・気象をパースする。
+- **開催場の選定**：月間スケジュールページ（`owpc/pc/race/monthlyschedule`）から当日の開催場を取得する。boatcast の開催一覧JSON（`api_txt/getHoldingList2_{日付}.json`）でも補完・照合する。
+- **展示ポーリング**：展示タイム・スタート展示は締切の約10分前に公開される。Actions の直前情報ジョブは 08:00〜21:00 JST のあいだ15分おきに走り、スクリプトは締切時刻が現在から20分以内のレースだけを対象にする（それ以外はスキップする）。締切12分前から2分おきに拾う設計は、Actions の15分間隔では実現できないため、締切20分以内の窓で拾う方式にしている。
+
+### 守り（タクティスと同型）
+
+- 取得はリトライ3回・間隔2秒。403が5回連続したら残りの取得を打ち切る。
+- 取得に失敗したレースは前回の `data/races_today.json` の同レースデータを残す（前回値保持）。
+- 安全弁 `validate_race_data`：6艇そろっているか、登録番号が数値か、展示タイムが 6.0〜7.5 の範囲内かを検査する。通らなければ展示・結果を null の「未取得」として明示し、デフォルト値を実測のように扱わない。
+- 取得状況は `data/pipeline_diag.json` に場別・レース別で記録する（成功/失敗・HTTPステータス・失敗理由）。
+
+### GitHub Actions（定期取得と手動実行）
+
+- 出走表取得：毎日 07:00 JST（cron `0 22 * * *` UTC）。
+- 直前情報取得：毎日 08:00〜21:00 JST のあいだ15分おき（cron `*/15 23,0-12 * * *` UTC）。
+- 結果照合：毎日 22:00 JST（cron `0 13 * * *` UTC）。
+- **手動実行**：GitHub リポジトリ → Actions →「BoatRaceSim データ自動取得」→ Run workflow → mode / date / jcd を指定して実行する。実行後は `data/pipeline_diag.json` のコミットを確認すること。
+- **Actions到達性の確認**：Actions から boatrace.jp に到達できるかは初回実行で確認する（VMからは直接確認できない）。失敗時はワークフローの実行ログと `data/pipeline_diag.json` に記録される。失敗しても診断ファイルだけはコミットする設計（`if: always()`）。ダメな場合はVM・ブラウザ経由の手動取得に切り替える。
+- 1リクエストあたり約9秒かかる（VM実測）。14場の出走表取得は約60〜70分のため、ワークフローの `timeout-minutes` は90にしている。
+
 ## 今後（マイルストーン）
 
-- M2 自動取得：`update_race_data.py`＋GitHub Actions。出走表は前日夜〜当日朝、直前情報は当日、結果は当日夜に取得。展示タイムは締切の約10分前に公開されるため、自動取得は締切12分前から2分おきポーリングで拾う設計にする。
 - M3 全24場化、M4 較正（丸亀300レース→全場1,000レース）、M5 運用ルーティン化。
 
 設計書：goal ワークスペース `workspace/goals/ai/hidden_files/design-v0.md` 参照。
