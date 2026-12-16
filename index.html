@@ -167,6 +167,19 @@ function stDiffOf(race) {
   if (!b1 || !b2 || b1.avg_st == null || b2.avg_st == null) return null;
   return b1.avg_st - b2.avg_st;
 }
+// 実際のコース（進入）で艇番を引く。entry はコース順の艇番リスト
+// （例：[1,6,2,3,4,5] なら 2コースは6号艇、4コース＝カドは3号艇）。
+// entry が無ければ枠なり。コース別の重み・カド判定は艇番ではなく
+// このコースで見る（前付けで前提が崩れるため。study-notes.md 参照）。
+function courseOf(race, waku) {
+  const e = race.entry || [1, 2, 3, 4, 5, 6];
+  const i = e.indexOf(waku);
+  return i >= 0 ? i + 1 : waku;
+}
+function wakuInCourse(race, course) {
+  const e = race.entry || [1, 2, 3, 4, 5, 6];
+  return e[course - 1] || course;
+}
 // 風向の分類（条件付き統計レポート §2 と同じ分類。Open API の風向コード
 // 3〜7=追い風、11〜15=向かい風、17=無風、それ以外=横風。wind_dir は
 // 16方位の日本語文字列で入る）。
@@ -184,6 +197,59 @@ function windClassOf(windDir) {
   if (code >= 11 && code <= 15) return 'head';
   if (code === 17) return 'calm';
   return 'cross';
+}
+// カド（4コース）の攻めの強さ（展開セオリー。study-notes.md 参照）。
+// 条件：4コースになること、平均STが内艇（1〜3コース）より速い、展示STも良い、
+// 展示タイム・モーターが良い。strength は 0〜1（4条件の合計。最大 1.0）。
+// F持ちは本番で慎重になるため割り引く（F2 は trial の ST サンプリングでも
+// 平均+0.02・σ0.07 で慎重に扱われている）。カドの判定は実際のコースで行う
+// （艇番ではなく entry を見る）。レースごとに決まる値で、試行ごとには変わらない。
+function kadoAttackOf(race) {
+  const kadoWaku = wakuInCourse(race, 4);
+  const c3Waku = wakuInCourse(race, 3);
+  const c5Waku = wakuInCourse(race, 5);
+  const boats = {};
+  race.boats.forEach(b => { boats[b.waku] = b; });
+  const k = boats[kadoWaku];
+  const inside = [1, 2, 3].map(c => boats[wakuInCourse(race, c)]);
+  let s = 0;
+  const cond = {};
+  // 1. 平均STが内艇（1〜3コース）の平均より速い
+  const sts = inside.map(b => b.avg_st).filter(t => t != null);
+  if (k.avg_st != null && sts.length === 3) {
+    const mean = sts.reduce((a, b) => a + b, 0) / 3;
+    if (k.avg_st <= mean - 0.02) { s += 0.35; cond.st = 'fast'; }
+    else if (k.avg_st < mean - 0.005) { s += 0.20; cond.st = 'faster'; }
+    else cond.st = 'slow';
+  }
+  // 2. 展示STが良い（6艇中上位2位）
+  const exsts = race.boats.map(b => b.exhibition_st).filter(t => t != null);
+  if (k.exhibition_st != null && exsts.length === 6) {
+    const sorted = exsts.slice().sort((a, b) => a - b);
+    const rank = sorted.indexOf(k.exhibition_st);
+    if (rank <= 1) { s += 0.25; cond.exhSt = 'top2'; }
+    else if (rank <= 3) { s += 0.10; cond.exhSt = 'mid'; }
+    else cond.exhSt = 'slow';
+  }
+  // 3. 展示タイムが良い（1番時計 or 0.05以内）
+  const times = race.boats.map(b => b.exhibition_time).filter(t => t != null);
+  if (k.exhibition_time != null && times.length === 6) {
+    const fastest = Math.min.apply(null, times);
+    if (k.exhibition_time === fastest) { s += 0.20; cond.exhTime = 'fastest'; }
+    else if (k.exhibition_time - fastest <= 0.05) { s += 0.10; cond.exhTime = 'near'; }
+    else cond.exhTime = 'slow';
+  }
+  // 4. モーターが良い（2連率35%以上）
+  if ((k.motor_quinella || 0) >= 40) { s += 0.20; cond.motor = 'ace'; }
+  else if ((k.motor_quinella || 0) >= 35) { s += 0.10; cond.motor = 'good'; }
+  else cond.motor = 'weak';
+  // 5. F持ちは本番で慎重になる（F2 は 0.5倍、F1 は 0.75倍）
+  let fMul = 1;
+  if ((k.f || 0) >= 2) fMul = 0.5;
+  else if ((k.f || 0) === 1) fMul = 0.75;
+  s = clamp(s * fMul, 0, 1);
+  return { kadoWaku: kadoWaku, c3Waku: c3Waku, c5Waku: c5Waku,
+    strength: s, cond: cond, fMul: fMul };
 }
 function escapeProb(race, scores) {
   const s1 = scores[1].total;
@@ -232,15 +298,54 @@ function trial(race, scores, rng) {
     if (b.f >= 2) { center += 0.02; sigma = 0.07; }
     stSample[b.waku] = center + rng.normal() * sigma;
   });
-  // 2. 1マーク到達順（ST順＋展示タイム順＋選手力）
+  // 2. 1マーク到達順。スタートの良さ（STサンプル＋展示タイムの伸び＋コース）で決める。
+  // 選手力スコアは入れない。スコアは escapeProb（事前確率）と勝ち馬の重みで
+  // 既に使われており、到達順に入れるとスコアの効果を二重に数えることになる。
+  // 到達順は「この試行で誰が良いスタートを切ったか」という試行ごとの実現値を表し、
+  // カドまくりの判定（2b. kadoAheadOfB1・b1Resists・c3Wall・kadoClean）に使う。
+  // コースボーナス：内側ほど1マークまでの距離が短い（1コース +12、6コース +2）。
+  // これが無いと1号艇が到達1番手になるのは約11%しかなく、カドがほぼ常に
+  // 1号艇より先に到達したことになってカドブーストが効きすぎる。ボーナスを
+  // 入れると1号艇の到達1番手は約4〜5割になり、カドの判定が意味を持つ。
   const times = race.boats.map(b => b.exhibition_time).filter(t => t != null);
   const fastest = times.length ? Math.min.apply(null, times) : null;
+  const arrScore = {};
   const arrival = race.boats.map(b => {
     const exhBonus = (b.exhibition_time != null && fastest != null) ? (fastest - b.exhibition_time) * 100 : 0;
-    return { waku: b.waku, a: scores[b.waku].total * 0.5 - stSample[b.waku] * 100 + exhBonus };
+    const courseBonus = (7 - courseOf(race, b.waku)) * 2;
+    const a = -stSample[b.waku] * 100 + exhBonus + courseBonus;
+    arrScore[b.waku] = a;
+    return { waku: b.waku, a: a };
   }).sort((x, y) => y.a - x.a).map(x => x.waku);
-  // 3. 逃げ判定
-  const pEsc = escapeProb(race, scores);
+  const arrPos = {};
+  arrival.forEach((w, i) => { arrPos[w] = i; });
+  // 2b. カドまくりの読み（展開セオリー）。到達順（この試行の実現値）と
+  // カドの攻めの強さ（レースごとに決まる条件）から、この試行でカドが
+  // 攻めているか・内側が抵抗しているかを判定する。
+  const kado = kadoAttackOf(race);
+  const kadoPos = arrPos[kado.kadoWaku];
+  const b1Pos = arrPos[1];
+  const c2Waku = wakuInCourse(race, 2);
+  const c3Pos = arrPos[kado.c3Waku];
+  const kadoAheadOfB1 = kadoPos < b1Pos; // カドが1号艇より先に1マークへ
+  const b1Resists = b1Pos <= 1; // 1号艇が1〜2番手で抵抗している
+  const c3Wall = c3Pos < kadoPos; // 3コースがカドより先＝壁になっている
+  // カドが先頭で、次艇との差が大きければ「まくり切った」（クリーンなまくり）
+  const kadoMargin = (kadoPos === 0 && arrival.length > 1)
+    ? arrScore[kado.kadoWaku] - arrScore[arrival[1]] : 0;
+  const kadoClean = kadoPos === 0 && kadoMargin > 4;
+  // 3. 逃げ判定。逃げ率は escapeProb（事前確率）のみ。到達順では調整しない。
+  // 【試して外した】到達順で逃げ率を調整する版（1号艇先頭+0.03、2号艇先頭−0.05、
+  // カド先頭−0.04〜0.08、他−0.03、1号艇3番手以降−0.02）を入れて測ったところ、
+  // M1 が 1/9→0/9、学習データ177レースが 45的中→42的中と悪化した（2026-12-16）。
+  // 半分（±0.015〜0.025）にしても同じ3レース（逃げ決着）が外れ、改善なし。
+  // 原因：到達順は ST＋展示＋コースで決まるため 1号艇が先頭になるのは約4割しかなく、
+  // 調整が系統的にマイナス（平均−2.2pt）になる。「到着が先」≠「逃げられる」
+  // （1号艇は先頭でなくてもインを守って逃げられる）ため、到達順の実現値を
+  // 逃げ率に直結させるのは筋が悪い。escapeProb はスコア・ST差・風で既に
+  // 較正済みで、到達順を足すと ST を二重に数えることにもなる。
+  // 到達順は 2b. のカドまくりの判定にだけ使う。
+  let pEsc = escapeProb(race, scores);
   let order;
   let scenario;
   if (rng.random() < pEsc) {
@@ -253,7 +358,11 @@ function trial(race, scores, rng) {
     // 逃げ失敗：コース別重み（2年分実測 §6-2。勝ちコース別のnを逃げ失敗時で
     // 条件付けしたもの）×選手力で抽選。旧：丸亀のコース別勝率を正規化
     // （2: .329, 3: .279, 4: .219, 5: .132, 6: .041）。
-    const base = { 2: 0.302, 3: 0.285, 4: 0.235, 5: 0.136, 6: 0.042 };
+    const base = { 1: 0.302, 2: 0.302, 3: 0.285, 4: 0.235, 5: 0.136, 6: 0.042 };
+    // base[1] は防御用：1号艇がほぼ常に1コース（学習177レース全て）のため
+    // 実測は無い。2号艇が1コースに入る前付けで base[1] が未定義だと NaN に
+    // なるのを防ぐ。値は2コースと同じ保守的なもの（インの艇は最低でも
+    // 2コース並みの勝ちやすさがある、という仮定）。
     // 2差し・まくりの重み（2年分実測 §2-4・§3-4）。追い風で2差しが増え、
     // 向かい風でまくり（3・4コース）が増え、ST差が+0.03以上で2差しが増える。
     const windSpeed = race.weather ? race.weather.wind_speed : null;
@@ -270,15 +379,34 @@ function trial(race, scores, rng) {
       if (sd >= 0.03) base[2] += 0.04; // ST差+0.03以上で2差し+4pt
       else if (sd <= -0.03) base[2] -= 0.03; // ST差-0.03以下で2差し-3pt
     }
+    // カドまくりの重み（展開セオリー）。カドが1号艇より先に1マークへ到達し、
+    // 攻めの条件が揃っている場合、4コース（まくり）と5コース（まくり差し）の
+    // 重みを上げる。4号艇が強く攻めて内側が抵抗すると4号艇も外へ流れて
+    // 5号艇にまくり差しのスペースができる。カドがクリーンにまくり切った
+    // 場合は5号艇は届かないので5コースは上げない。1号艇が抵抗していな
+    // ければ5のスペースは小さい。3コースが壁になっている場合は4・5とも半減。
+    if (kadoAheadOfB1 && kado.strength > 0) {
+      let b4 = 0.05 * kado.strength;
+      let b5 = 0.05 * kado.strength;
+      if (kadoClean) { b4 = 0.08 * kado.strength; b5 = 0; }
+      else if (!b1Resists) { b5 *= 0.5; }
+      if (c3Wall) { b4 *= 0.5; b5 *= 0.5; }
+      base[4] += b4;
+      base[5] += b5;
+    }
+    // コース別の重みは実際のコースで引く（艇番ではない。前付け対応）。
+    // 従来は base[b.waku] と艇番で引いていたため、前付けのレースでは
+    // コースと重みがずれていた（例：2コースに入った6号艇に6コースの重み）。
     const weights = race.boats.filter(b => b.waku !== 1).map(b => {
-      let w = base[b.waku] * (scores[b.waku].total / 85);
-      if (race.tide === 'toward_low' && b.waku >= 3 && b.waku <= 5) w *= 1.15; // 干潮に向かう時間は3〜5コースのまくり有利
+      const course = courseOf(race, b.waku);
+      let w = base[course] * (scores[b.waku].total / 85);
+      if (race.tide === 'toward_low' && course >= 3 && course <= 5) w *= 1.15; // 干潮に向かう時間は3〜5コースのまくり有利
       return { waku: b.waku, w: w };
     });
     const tot = weights.reduce((s, x) => s + x.w, 0);
     let r = rng.random() * tot, winWaku = 2;
     for (const x of weights) { r -= x.w; if (r <= 0) { winWaku = x.waku; break; } }
-    scenario = 'course' + winWaku;
+    scenario = 'course' + courseOf(race, winWaku); // シナリオもコース基準
     const rest = race.boats.filter(b => b.waku !== winWaku).map(b => ({
       waku: b.waku, s: scores[b.waku].total + rng.normal() * 6 + (b.waku === 1 ? 3 : 0)
     })).sort((x, y) => y.s - x.s).map(x => x.waku);

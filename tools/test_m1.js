@@ -27,6 +27,15 @@
  *  U4 場別テーブル: index.html に埋め込んだ 2年分テーブルが §5-1 の値と一致すること。
  *  U5 展開の重み: 逃げ失敗時のコース別重みが、追い風・ST差・向かい風で
  *     レポートどおりに動くこと（trial のシナリオ分布で確認。固定シード）。
+ *  U6 カドまくり（2026-12-16、study-notes.md の展開セオリー）:
+ *     courseOf/wakuInCourse が前付けでもコースを正しく返すこと、
+ *     kadoAttackOf の強さが条件どおりになること（強=1.0・弱=0・F2=0.5倍・F1=0.75倍）、
+ *     trial 分布で強カドが4コース share を上げること、コース基準の重みで
+ *     前付けの艇の勝率がコースどおりになること。
+ *     【注意】到達順で逃げ率を調整する版は試して外した（M1 1/9→0/9、
+ *     学習177レース 45→42的中、半分にしても同じ3レースが外れる）。
+ *     到達順はカドまくりの判定にだけ使い、逃げ率は escapeProb のみ。
+ *     詳細は index.html の trial() のコメント 3. を参照。
  *
  * 注意：M1 の受け入れ基準は 2026-12-16 に較正後のモデルに更新済み
  * （旧：2/9 的中・3R 2-6-5 あり → 新：1/9 的中・3R 2-6-5 は 7番手 5.51%）。
@@ -71,6 +80,7 @@ function loadEngine() {
   if (!m) throw new Error('sim engine block not found in index.html');
   const factory = new Function(m[1] +
     '; return { simulateRace, generateBets, defaultSeed, escapeProb, scoreRace, trial, makeRng,' +
+    ' kadoAttackOf, courseOf, wakuInCourse,' +
     ' setBase: function (v) { VENUE_ESCAPE_BASE = v; },' +
     ' getBase: function () { return VENUE_ESCAPE_BASE; } };');
   return { engine: factory(), html: html };
@@ -284,6 +294,118 @@ check('U5 向かい風3mで3+4コース share が上がる（まくり）', () =
   console.log(`   向かい風3m: 3+4:${(s34 * 100).toFixed(1)}% (基準 ${(base34 * 100).toFixed(1)}%)`);
   assert.ok(s34 - base34 > 0.005,
     `course3+4 share rise: ${(s34 - base34).toFixed(3)}`);
+});
+
+// ---- U6 カドまくり（2026-12-16） ----
+// 強カドの合成レース：4号艇の平均ST 0.14（内艇平均 0.17 より 0.03 速い）、
+// 展示ST 0.10（最速）、展示タイム 6.60（1番時計）、モーター2連率 45（エース級）。
+// 4条件が全て揃い、strength は 1.0 になるはず。
+function strongKadoRace() {
+  const race = synthRace();
+  race.boats.forEach((b, i) => {
+    if (b.waku === 4) {
+      b.avg_st = 0.14; b.exhibition_st = 0.10; b.exhibition_time = 6.60; b.motor_quinella = 45;
+    } else {
+      b.exhibition_st = 0.15 + i * 0.01;
+      b.exhibition_time = 6.70 + i * 0.02;
+    }
+  });
+  return race;
+}
+// 弱カドの合成レース：4号艇の平均ST 0.22（内艇より遅い）、展示ST・展示タイム
+// ともに最遅、モーター2連率 25。4条件が全て外れ、strength は 0 になるはず。
+function weakKadoRace() {
+  const race = synthRace();
+  race.boats.forEach((b, i) => {
+    if (b.waku === 4) {
+      b.avg_st = 0.22; b.exhibition_st = 0.20; b.exhibition_time = 6.90; b.motor_quinella = 25;
+    } else {
+      b.exhibition_st = 0.15 + i * 0.01;
+      b.exhibition_time = 6.70 + i * 0.02;
+    }
+  });
+  return race;
+}
+// 逃げ失敗時の艇番別勝率（trial 分布。U5 の scenarioShares と同じ要領）。
+function wakuWinShares(race, n, seed) {
+  const scores = engine.scoreRace(race);
+  const rng = engine.makeRng(seed);
+  const cnt = { escape: 0, course2: 0, course3: 0, course4: 0, course5: 0, course6: 0 };
+  const winByWaku = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+  let fails = 0;
+  for (let i = 0; i < n; i++) {
+    const t = engine.trial(race, scores, rng);
+    cnt[t.scenario]++;
+    if (t.scenario !== 'escape') { fails++; winByWaku[t.order[0]]++; }
+  }
+  const shares = {};
+  for (const k of Object.keys(cnt)) shares[k] = fails ? cnt[k] / fails : 0;
+  const wakuShares = {};
+  for (const k of Object.keys(winByWaku)) wakuShares[k] = fails ? winByWaku[k] / fails : 0;
+  return { shares: shares, wakuShares: wakuShares, fails: fails };
+}
+check('U6 コース判定：枠なりは courseOf(4)=4・wakuInCourse(4)=4', () => {
+  const race = synthRace();
+  assert.strictEqual(engine.courseOf(race, 4), 4);
+  assert.strictEqual(engine.wakuInCourse(race, 4), 4);
+});
+check('U6 コース判定：前付け [1,2,3,5,4,6] は 5号艇が4コース', () => {
+  const race = synthRace({ entry: [1, 2, 3, 5, 4, 6] });
+  assert.strictEqual(engine.courseOf(race, 5), 4, 'courseOf(5)');
+  assert.strictEqual(engine.courseOf(race, 4), 5, 'courseOf(4)');
+  assert.strictEqual(engine.wakuInCourse(race, 4), 5, 'wakuInCourse(4)');
+  assert.strictEqual(engine.kadoAttackOf(race).kadoWaku, 5, 'kadoWaku');
+});
+check('U6 カドの強さ：4条件が揃うと strength=1.0', () => {
+  const k = engine.kadoAttackOf(strongKadoRace());
+  assert.strictEqual(k.kadoWaku, 4);
+  assert.strictEqual(k.strength, 1.0, `strength: ${k.strength}`);
+  assert.deepStrictEqual(k.cond, { st: 'fast', exhSt: 'top2', exhTime: 'fastest', motor: 'ace' });
+});
+check('U6 カドの強さ：4条件が外れると strength=0', () => {
+  const k = engine.kadoAttackOf(weakKadoRace());
+  assert.strictEqual(k.strength, 0, `strength: ${k.strength}`);
+});
+check('U6 カドの強さ：F2 は 0.5倍、F1 は 0.75倍', () => {
+  const r2 = strongKadoRace();
+  r2.boats[3].f = 2;
+  assert.strictEqual(engine.kadoAttackOf(r2).strength, 0.5, 'F2 strength');
+  assert.strictEqual(engine.kadoAttackOf(r2).fMul, 0.5, 'F2 fMul');
+  const r1 = strongKadoRace();
+  r1.boats[3].f = 1;
+  assert.strictEqual(engine.kadoAttackOf(r1).strength, 0.75, 'F1 strength');
+});
+check('U6 trial分布：強カドで4コース share が上がる（+5pt以上）', () => {
+  const s = wakuWinShares(strongKadoRace(), N_DIST, 12345);
+  console.log(`   強カド: 4コース ${(s.shares.course4 * 100).toFixed(1)}% (基準 ${(sBase.shares.course4 * 100).toFixed(1)}%)`);
+  assert.ok(s.shares.course4 - sBase.shares.course4 > 0.05,
+    `course4 share rise: ${(s.shares.course4 - sBase.shares.course4).toFixed(3)}`);
+});
+check('U6 trial分布：前付け [1,6,2,3,4,5] で6号艇が2コースの重みで勝つ', () => {
+  const mae = synthRace({ entry: [1, 6, 2, 3, 4, 5] });
+  const sMae = wakuWinShares(mae, N_DIST, 12345);
+  const sFrame = wakuWinShares(synthRace(), N_DIST, 12345);
+  console.log(`   前付け: 6号艇勝率(失敗時) ${(sMae.wakuShares[6] * 100).toFixed(1)}% (枠なり ${(sFrame.wakuShares[6] * 100).toFixed(1)}%)`);
+  assert.ok(sMae.wakuShares[6] > 0.20, `maezuke waku6 win share: ${sMae.wakuShares[6].toFixed(3)}`);
+  assert.ok(sMae.wakuShares[6] > 3 * sFrame.wakuShares[6],
+    `maezuke waku6 (${sMae.wakuShares[6].toFixed(3)}) vs frame (${sFrame.wakuShares[6].toFixed(3)})`);
+});
+check('U6 逃げ率：カドの強さは escapeProb を変えない（到達順調整なし）', () => {
+  // 4号艇の平均STだけを変える（boat 1 のスコア入力は同一。展示は全艇 null、
+  // モーターも同一なので、boat 1 のスコア・ST差・風は両レースで同じ）。
+  // 平均STが変わるとカドの強さ（条件1）は変わるが、escapeProb は変わらないはず。
+  engine.setBase(0.56);
+  const fast = synthRace();
+  fast.boats[3].avg_st = 0.14; // カドが速い → strength 0.35
+  const slow = synthRace();
+  slow.boats[3].avg_st = 0.22; // カドが遅い → strength 0
+  const kFast = engine.kadoAttackOf(fast);
+  const kSlow = engine.kadoAttackOf(slow);
+  assert.ok(kFast.strength > kSlow.strength,
+    `kado strength fast=${kFast.strength} slow=${kSlow.strength}`);
+  const pFast = engine.escapeProb(fast, engine.scoreRace(fast));
+  const pSlow = engine.escapeProb(slow, engine.scoreRace(slow));
+  assert.strictEqual(pFast, pSlow, `escapeProb fast=${pFast} slow=${pSlow}`);
 });
 
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);

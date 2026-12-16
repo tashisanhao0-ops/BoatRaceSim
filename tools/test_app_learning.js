@@ -15,9 +15,9 @@
  *     （「決まり手：抜き」）。決まり手が無いときは「決まり手：未取得」。
  *  T5 予想の決まり手内訳（「決まり手の内訳：逃げ …」）と実際の決まり手が
  *     両方出て、予想と実際を比べられること。
- *  T6 M1 受け入れの回帰：エンジンは触っていないため、12/15 丸亀 9R の
- *     シムが 2/9 的中・3R の 2-6-5 を維持すること（tools/test_record_learning.js
- *     の T1 と同じ判定をアプリのエンジン抽出で再確認する）。
+ *  T6 M1 受け入れの回帰：12/15 丸亀 9R のシムが較正後の M1 基準
+ *     （1/9 的中・3R の 2-6-5 は 7番手で買い目外）を維持すること
+ *     （tools/test_m1.js の M1 と同じ判定をアプリのエンジン抽出で再確認する）。
  */
 'use strict';
 const fs = require('fs');
@@ -34,7 +34,9 @@ learning.summary.by_venue = {
     total_payout: 29990, recovery_rate: 5.5537,
     loss_types: { '軸は絡んだが勝てず': 4, '的中': 2, '勝ち馬が予想外': 1, '軸が飛んだ': 2 } },
 };
-const raceFile = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/races_today.json'), 'utf8'));
+// M1 のレースファイルはフィクスチャ（12/15 丸亀 9R）から読む。
+// data/races_today.json は日々の運用で上書きされるため、テストの土台には使わない。
+const raceFile = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/fixtures/marugame_20261215.json'), 'utf8'));
 
 // --- index.html から必要な関数だけを抽出して node で動かす ---
 function sliceBetween(src, startMarker, endMarker) {
@@ -126,41 +128,45 @@ check('T3b 学習データの無い場の成績ブロックは空', () => {
 });
 
 // --- T4/T5: レース詳細の決まり手 ---
-// 3R のシムをエンジンで回して SIMS を作る（アプリと同じ手順）。
+// 2R のシムをエンジンで回して SIMS を作る（アプリと同じ手順）。
+// 【2026-12-16 更新】較正後の M1 基準では 3R はハズレ（2-6-5 は 7番手）のため、
+// 的中マーク（🎯 的中！）の確認は的中している 2R（1-5-2・決まり手「逃げ」）で行う。
 const engine = new Function(engineBlock +
   '; return { simulateRace, generateBets, defaultSeed, setBase: v => { VENUE_ESCAPE_BASE = v; } };')();
 engine.setBase(0.56);
-const race3 = JSON.parse(JSON.stringify(marugame.races.find(r => r.rno === 3)));
-race3.result = { finish: [2, 6, 5, 1, 3, 4], trifecta: '2-6-5', payout: 17010, kimarite: '抜き' };
-const seed3 = engine.defaultSeed(marugame.date, 3);
-const sim3 = engine.simulateRace(race3, 10000, seed3);
-const bets3 = engine.generateBets(race3, sim3);
-const sims = { 3: { sim: sim3, bets: bets3, seed: seed3 } };
-const data3 = { date: marugame.date, venue: marugame.venue, races: [race3] };
+const race2 = JSON.parse(JSON.stringify(marugame.races.find(r => r.rno === 2)));
+race2.result = { finish: [1, 5, 2, 3, 4, 6], trifecta: '1-5-2', payout: 12980, kimarite: '逃げ' };
+const seed2 = engine.defaultSeed(marugame.date, 2);
+const sim2 = engine.simulateRace(race2, 10000, seed2);
+const bets2 = engine.generateBets(race2, sim2);
+const sims = { 2: { sim: sim2, bets: bets2, seed: seed2 } };
+const data2 = { date: marugame.date, venue: marugame.venue, races: [race2] };
 
-check('T4 レース詳細に実際の決まり手が出る（決まり手：抜き）', () => {
-  app.setRace(data3, sims, 3);
+check('T4 レース詳細に実際の決まり手が出る（決まり手：逃げ）', () => {
+  app.setRace(data2, sims, 2);
   app.renderRace();
-  assert.ok(captured.raceDetail.includes('決まり手：抜き'), captured.raceDetail.slice(-800));
-  assert.ok(captured.raceDetail.includes('🎯 的中！'), '3R は的中のはず');
+  assert.ok(captured.raceDetail.includes('決まり手：逃げ'), captured.raceDetail.slice(-800));
+  assert.ok(captured.raceDetail.includes('🎯 的中！'), '2R は的中のはず');
 });
 check('T4b 決まり手が無いときは「決まり手：未取得」', () => {
-  const race3b = JSON.parse(JSON.stringify(race3));
-  race3b.result = { finish: [2, 6, 5, 1, 3, 4], trifecta: '2-6-5', payout: 17010, kimarite: null };
-  const data3b = { date: marugame.date, venue: marugame.venue, races: [race3b] };
-  app.setRace(data3b, sims, 3);
+  const race2b = JSON.parse(JSON.stringify(race2));
+  race2b.result = { finish: [1, 5, 2, 3, 4, 6], trifecta: '1-5-2', payout: 12980, kimarite: null };
+  const data2b = { date: marugame.date, venue: marugame.venue, races: [race2b] };
+  app.setRace(data2b, sims, 2);
   app.renderRace();
   assert.ok(captured.raceDetail.includes('決まり手：未取得'), captured.raceDetail.slice(-800));
 });
 check('T5 予想の決まり手内訳と実際の決まり手が両方出る', () => {
-  app.setRace(data3, sims, 3);
+  app.setRace(data2, sims, 2);
   app.renderRace();
   assert.ok(captured.raceDetail.includes('決まり手の内訳：逃げ'), '予想の内訳');
-  assert.ok(captured.raceDetail.includes('決まり手：抜き'), '実際の決まり手');
+  assert.ok(captured.raceDetail.includes('決まり手：逃げ'), '実際の決まり手');
 });
 
 // --- T6: M1 受け入れの回帰（エンジン抽出で 12/15 9R を回す） ---
-check('T6 M1 受け入れ維持：12/15 丸亀 9R で 2/9 的中・3R の 2-6-5 あり', () => {
+// 【2026-12-16 更新】較正後の M1 基準は 1/9 的中（R2のみ）、3R の 2-6-5 は
+// 7番手で買い目外。旧基準（2/9 的中・3R 2-6-5 あり）は未較正エンジンのもの。
+check('T6 M1 受け入れ維持：12/15 丸亀 9R で 1/9 的中（R2のみ）・3R の 2-6-5 は買い目外', () => {
   let hits = 0;
   for (const race of marugame.races) {
     const seed = engine.defaultSeed(marugame.date, race.rno);
@@ -168,10 +174,10 @@ check('T6 M1 受け入れ維持：12/15 丸亀 9R で 2/9 的中・3R の 2-6-5 
     const bets = engine.generateBets(race, sim);
     if (bets.bets.some(b => b.combo === race.result.trifecta)) hits++;
     if (race.rno === 3) {
-      assert.ok(bets.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5');
+      assert.ok(!bets.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5 は無い（7番手）');
     }
   }
-  assert.strictEqual(hits, 2, `hits=${hits}`);
+  assert.strictEqual(hits, 1, `hits=${hits}`);
 });
 
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);

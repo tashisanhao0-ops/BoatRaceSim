@@ -11,8 +11,9 @@
  *     toward_high > null > toward_low の順になる。
  *  T3 trial の干潮時補正：toward_low のとき 3〜5コースの 1着率合計が
  *     null のときより上がる（まくり有利の ×1.15）。
- *  T4 M1 受け入れの回帰：tide=null のとき 12/15 丸亀 9R が 2/9 的中・
- *     3R の 2-6-5 を維持すること（潮位が無い日の挙動が変わらない）。
+ *  T4 M1 受け入れの回帰：tide=null のとき 12/15 丸亀 9R が較正後の M1 基準
+ *     （1/9 的中・3R の 2-6-5 は 7番手で買い目外）を維持すること
+ *     （潮位が無い日の挙動が変わらない）。
  *
  * テスト対象のレースは 12/15 丸亀 3R（1伯母が弱く潮位の影響が出やすい）。
  * 3R の締切 16:08 は丸亀 12/15 の満潮 15:18・干潮 21:50 の間なので
@@ -32,7 +33,9 @@ const engine = new Function(engineBlock +
   ' setBase: v => { VENUE_ESCAPE_BASE = v; } };')();
 engine.setBase(0.56);
 
-const raceFile = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/races_today.json'), 'utf8'));
+// M1 のレースファイルはフィクスチャ（12/15 丸亀 9R）から読む。
+// data/races_today.json は日々の運用で上書きされるため、テストの土台には使わない。
+const raceFile = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/fixtures/marugame_20261215.json'), 'utf8'));
 const race3 = JSON.parse(JSON.stringify(raceFile.races.find(r => r.rno === 3)));
 const seed3 = engine.defaultSeed(raceFile.date, 3);
 
@@ -80,7 +83,9 @@ check('T3 toward_low で 3〜5コースの 1着率合計が上がる', () => {
   assert.ok(sum(rLow) > sum(rNull), 'low > null');
 });
 
-check('T4 M1 受け入れ維持：tide=null で 12/15 丸亀 9R が 2/9 的中・3R 2-6-5 あり', () => {
+// 【2026-12-16 更新】較正後の M1 基準は 1/9 的中（R2のみ）、3R の 2-6-5 は
+// 7番手で買い目外。旧基準（2/9 的中・3R 2-6-5 あり）は未較正エンジンのもの。
+check('T4 M1 受け入れ維持：tide=null で 12/15 丸亀 9R が 1/9 的中（R2のみ）・3R 2-6-5 は買い目外', () => {
   let hits = 0;
   for (const race of raceFile.races) {
     const r = JSON.parse(JSON.stringify(race));
@@ -89,9 +94,9 @@ check('T4 M1 受け入れ維持：tide=null で 12/15 丸亀 9R が 2/9 的中�
     const sim = engine.simulateRace(r, 10000, seed);
     const bets = engine.generateBets(r, sim);
     if (bets.bets.some(b => b.combo === race.result.trifecta)) hits++;
-    if (race.rno === 3) assert.ok(bets.bets.some(b => b.combo === '2-6-5'), '3R 2-6-5');
+    if (race.rno === 3) assert.ok(!bets.bets.some(b => b.combo === '2-6-5'), '3R 2-6-5 は買い目外（7番手）');
   }
-  assert.strictEqual(hits, 2, `hits=${hits}`);
+  assert.strictEqual(hits, 1, `hits=${hits}`);
 });
 
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
