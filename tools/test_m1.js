@@ -1,0 +1,279 @@
+#!/usr/bin/env node
+/**
+ * tools/test_m1.js — M1受け入れテスト＋2年分較正（conditional-stats.md §7）の検証。
+ *
+ * 使い方: node tools/test_m1.js [--base 0.563] [--m1-only]
+ *   repo ルート（~/workspace/boat-sim）から実行すること。
+ *
+ * 検証すること:
+ *  M1 受け入れ（必須）: 2026-12-15 丸亀 9R（tools/fixtures/marugame_20261215.json）
+ *     を 10,000回・defaultSeed で回し、2/9 的中かつ 3R の 2-6-5 が買い目に
+ *     入ること。--base は逃げ率の基準値。既定 0.563 はアプリが丸亀に使う
+ *     2年分実測値（venues.json に n>=100 が無い場合のフォールバック）。
+ *     旧エンジン＋0.56 でのベースラインも 2/9（R2・R3 的中）・3R 2-6-5 あり。
+ *     変更前後の 1号艇予測1着率の変化も表示する（弱い1号艇が下がること）。
+ *  U1 クランプ: escapeProb が ±0.25 でクランプされること（旧 ±0.10）。
+ *  U2 ST差: ST差（1号艇−2号艇）のルックアップ表どおりに逃げ率が補正されること。
+ *  U3 風: 方向別の逃げ率補正表どおりになること（3m は 0pt）。
+ *  U4 場別テーブル: index.html に埋め込んだ 2年分テーブルが §5-1 の値と一致すること。
+ *  U5 展開の重み: 逃げ失敗時のコース別重みが、追い風・ST差・向かい風で
+ *     レポートどおりに動くこと（trial のシナリオ分布で確認。固定シード）。
+ *
+ * 注意：2026-12-16の2年分統計による較正の後、M1受け入れ（2/9的中・3R 2-6-5あり）は
+ * 通らない（1/9的中、3Rの2-6-5は7番手で買い目外。5.51%に対し6番手4-6-2が6.60%）。
+ * これは較正が意図どおり働いた結果で、弱い1号艇の予測1着率が下がったため
+ * （3Rの1伯母45.6%→36.4%）。単独の変更（クランプだけ・ST差だけ・基準値だけ）
+ * でも2-6-5は外れるため、M1の2/9という基準そのものが未較正エンジンに過適合
+ * していた。係数を1レースの結果に合わせて手でいじらないこと。M1の受け入れ
+ * 基準の更新は要検討（2026-12-16時点）。受け入れ基準の更新までは、このテストの
+ * M1 部分は失敗する（U1〜U5 は合格）。
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+const ROOT = path.resolve(__dirname, '..');
+const N_TRIALS = 10000;
+
+const args = process.argv.slice(2);
+let base = 0.563;
+let m1Only = false;
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--base') base = parseFloat(args[++i]);
+  else if (args[i] === '--m1-only') m1Only = true;
+  else { console.error(`unknown arg: ${args[i]}`); process.exit(2); }
+}
+
+let failures = 0;
+function check(name, fn) {
+  try {
+    fn();
+    console.log(`PASS ${name}`);
+  } catch (e) {
+    failures++;
+    console.log(`FAIL ${name}: ${e.message}`);
+  }
+}
+function approx(actual, expected, tol, label) {
+  assert.ok(Math.abs(actual - expected) <= tol,
+    `${label}: expected ${expected}±${tol}, got ${actual}`);
+}
+
+// ---- エンジンを index.html から読み込む（record_learning.js と同じ方法） ----
+function loadEngine() {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const m = html.match(/\/\*__SIM_ENGINE_START__\*\/([\s\S]*?)\/\*__SIM_ENGINE_END__\*\//);
+  if (!m) throw new Error('sim engine block not found in index.html');
+  const factory = new Function(m[1] +
+    '; return { simulateRace, generateBets, defaultSeed, escapeProb, scoreRace, trial, makeRng,' +
+    ' setBase: function (v) { VENUE_ESCAPE_BASE = v; },' +
+    ' getBase: function () { return VENUE_ESCAPE_BASE; } };');
+  return { engine: factory(), html: html };
+}
+const { engine, html } = loadEngine();
+engine.setBase(base);
+
+// ---- M1 受け入れ ----
+const fixture = JSON.parse(fs.readFileSync(
+  path.join(ROOT, 'tools/fixtures/marugame_20261215.json'), 'utf8'));
+let hits = 0;
+const m1rows = [];
+for (const race of fixture.races) {
+  const sim = engine.simulateRace(race, N_TRIALS, engine.defaultSeed(fixture.date, race.rno));
+  const bets = engine.generateBets(race, sim);
+  const hit = race.result && bets.bets.some(b => b.combo === race.result.trifecta);
+  if (hit) hits++;
+  const b1 = race.boats.find(b => b.waku === 1);
+  m1rows.push({ rno: race.rno, name: b1.name, score: sim.scores[1].total,
+    win1: sim.probs[1].win, esc: sim.escapeRate,
+    bets: bets.bets.map(b => b.combo), result: race.result.trifecta, hit: !!hit });
+}
+console.log(`-- M1 backtest (base=${base}, ${fixture.date} 丸亀 ${fixture.races.length}R) --`);
+for (const r of m1rows) {
+  console.log(`R${r.rno} 1号艇=${r.name} score=${r.score.toFixed(1)} ` +
+    `win1=${(r.win1 * 100).toFixed(1)}% esc=${(r.esc * 100).toFixed(1)}% ` +
+    `bets=[${r.bets.join(',')}] result=${r.result} ${r.hit ? 'HIT' : 'miss'}`);
+}
+console.log(`hits=${hits}/9`);
+check('M1 2/9 的中', () => assert.strictEqual(hits, 2));
+check('M1 3R の 2-6-5 が買い目に入る', () => {
+  const r3 = m1rows.find(r => r.rno === 3);
+  assert.ok(r3.bets.includes('2-6-5'), `3R bets=[${r3.bets.join(',')}]`);
+});
+
+if (m1Only) {
+  console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
+  process.exit(failures === 0 ? 0 : 1);
+}
+
+// ---- 単体テスト用の合成レース ----
+function synthRace(overrides) {
+  const boats = [];
+  for (let w = 1; w <= 6; w++) {
+    boats.push({ waku: w, name: 'X' + w, grade: 'B1', branch: '香川', age: 30,
+      win_rate: 5.0, local_win_rate: 5.0, motor_no: 1, motor_quinella: 30,
+      boat_quinella: 30, avg_st: 0.17, exhibition_time: null, exhibition_st: null,
+      exhibition_f: false, f: 0, tilt: null, session_results: [] });
+  }
+  const race = { rno: 1, deadline: '15:21', distance: 1800, grade: '予選',
+    fixed_entry: false, entry: [1, 2, 3, 4, 5, 6], boats: boats,
+    weather: null, result: null, prev_inside_win: false, prev_big_payout: false,
+    night_temp_drop: false, tide: null };
+  return Object.assign(race, overrides || {});
+}
+function synthScores(s1) {
+  const s = {};
+  for (let w = 1; w <= 6; w++) s[w] = { total: w === 1 ? s1 : 85 };
+  return s;
+}
+// ST差を指定して boats を作る（他の艇は 0.17）。
+function raceWithStDiff(diff) {
+  const race = synthRace();
+  race.boats[0].avg_st = 0.17 + diff; // 1号艇
+  race.boats[1].avg_st = 0.17;        // 2号艇
+  return race;
+}
+
+// ---- U1 クランプ ±0.25 ----
+check('U1 クランプ：弱い1号艇は base-0.25', () => {
+  engine.setBase(0.56);
+  const p = engine.escapeProb(synthRace(), synthScores(40));
+  approx(p, 0.31, 0.001, 'escapeProb(s1=40)');
+});
+check('U1 クランプ：強い1号艇は base+0.25', () => {
+  engine.setBase(0.56);
+  const p = engine.escapeProb(synthRace(), synthScores(130));
+  approx(p, 0.81, 0.001, 'escapeProb(s1=130)');
+});
+check('U1 クランプ：中間は傾き 0.01 どおり', () => {
+  engine.setBase(0.56);
+  const p = engine.escapeProb(synthRace(), synthScores(95));
+  approx(p, 0.66, 0.001, 'escapeProb(s1=95)');
+});
+
+// ---- U2 ST差のルックアップ表（§3-4） ----
+const ST_CASES = [
+  [-0.03, 0.07], [-0.02, 0.05], [-0.01, 0.03], [0, 0],
+  [0.01, -0.02], [0.02, -0.06], [0.03, -0.13],
+];
+for (const [diff, corr] of ST_CASES) {
+  check(`U2 ST差 ${diff >= 0 ? '+' : ''}${diff} → ${corr >= 0 ? '+' : ''}${corr}`, () => {
+    engine.setBase(0.56);
+    const p = engine.escapeProb(raceWithStDiff(diff), synthScores(85));
+    approx(p, 0.56 + corr, 0.001, `escapeProb(stDiff=${diff})`);
+  });
+}
+check('U2 ST差：範囲外は端でクランプ（+0.05 → -0.13）', () => {
+  engine.setBase(0.56);
+  const p = engine.escapeProb(raceWithStDiff(0.05), synthScores(85));
+  approx(p, 0.43, 0.001, 'escapeProb(stDiff=+0.05)');
+});
+check('U2 ST差：平均STが無い艇は補正なし', () => {
+  engine.setBase(0.56);
+  const race = synthRace();
+  race.boats[0].avg_st = null;
+  const p = engine.escapeProb(race, synthScores(85));
+  approx(p, 0.56, 0.001, 'escapeProb(st null)');
+});
+
+// ---- U3 風の方向別補正（§2-4） ----
+// 風向コード：北西=15（向かい風）、東=5（追い風）、南=9（横風）、無風=17。
+const WIND_CASES = [
+  // [wind_dir, wind_speed, expected correction]
+  ['北西', 6, -0.04], ['北西', 5, -0.02], ['北西', 4, -0.01], ['北西', 3, 0],
+  ['東', 6, -0.08], ['東', 5, -0.03], ['東', 4, -0.01], ['東', 3, 0],
+  ['東', 2, 0], ['南', 6, -0.03], ['南', 5, -0.01], ['南', 4, 0],
+  ['無風', 6, 0], ['北', 6, -0.03], // 北=コード1→横風
+];
+for (const [dir, speed, corr] of WIND_CASES) {
+  check(`U3 風 ${dir} ${speed}m → ${corr}`, () => {
+    engine.setBase(0.56);
+    const race = synthRace({ weather: { temp: 12, condition: '晴', wind_speed: speed,
+      wind_dir: dir, water_temp: 16, wave: 2 } });
+    const p = engine.escapeProb(race, synthScores(85));
+    approx(p, 0.56 + corr, 0.001, `escapeProb(${dir} ${speed}m)`);
+  });
+}
+check('U3 風：風向が不明なら補正なし', () => {
+  engine.setBase(0.56);
+  const race = synthRace({ weather: { temp: 12, condition: '晴', wind_speed: 6,
+    wind_dir: null, water_temp: 16, wave: 2 } });
+  approx(engine.escapeProb(race, synthScores(85)), 0.56, 0.001, 'escapeProb(dir null)');
+});
+check('U3 風：天気が null なら補正なし', () => {
+  engine.setBase(0.56);
+  approx(engine.escapeProb(synthRace(), synthScores(85)), 0.56, 0.001, 'escapeProb(weather null)');
+});
+
+// ---- U4 場別テーブル（§5-1）が index.html に埋め込まれていること ----
+check('U4 場別テーブル：24場分が §5-1 の値と一致', () => {
+  const m = html.match(/VENUE_ESCAPE_BASE_2Y\s*=\s*\{([\s\S]*?)\};/);
+  assert.ok(m, 'VENUE_ESCAPE_BASE_2Y が index.html に無い');
+  const expected = { '01': 0.510, '02': 0.428, '03': 0.480, '04': 0.448, '05': 0.534,
+    '06': 0.531, '07': 0.572, '08': 0.584, '09': 0.567, '10': 0.525,
+    '11': 0.534, '12': 0.583, '13': 0.592, '14': 0.482, '15': 0.563,
+    '16': 0.557, '17': 0.559, '18': 0.624, '19': 0.607, '20': 0.580,
+    '21': 0.600, '22': 0.574, '23': 0.557, '24': 0.622 };
+  const body = m[1];
+  for (const [jcd, v] of Object.entries(expected)) {
+    const re = new RegExp(`'${jcd}':\\s*([0-9.]+)`);
+    const mm = body.match(re);
+    assert.ok(mm, `jcd ${jcd} がテーブルに無い`);
+    assert.strictEqual(parseFloat(mm[1]), v, `jcd ${jcd}: expected ${v}, got ${mm[1]}`);
+  }
+});
+
+// ---- U5 展開の重み（trial のシナリオ分布） ----
+function scenarioShares(race, n, seed) {
+  const scores = engine.scoreRace(race);
+  const rng = engine.makeRng(seed);
+  const cnt = { escape: 0, course2: 0, course3: 0, course4: 0, course5: 0, course6: 0 };
+  let fails = 0;
+  for (let i = 0; i < n; i++) {
+    const t = engine.trial(race, scores, rng);
+    cnt[t.scenario]++;
+    if (t.scenario !== 'escape') fails++;
+  }
+  const shares = {};
+  for (const k of Object.keys(cnt)) shares[k] = fails ? cnt[k] / fails : 0;
+  return { shares: shares, fails: fails };
+}
+const N_DIST = 50000;
+const baseRace = synthRace();
+const sBase = scenarioShares(baseRace, N_DIST, 12345);
+console.log(`-- U5 trial分布（条件付き・逃げ失敗時、n=${N_DIST}、fails=${sBase.fails}） --`);
+console.log(`   基準（無風・ST差0）: 2:${(sBase.shares.course2 * 100).toFixed(1)}% ` +
+  `3:${(sBase.shares.course3 * 100).toFixed(1)}% 4:${(sBase.shares.course4 * 100).toFixed(1)}% ` +
+  `5:${(sBase.shares.course5 * 100).toFixed(1)}% 6:${(sBase.shares.course6 * 100).toFixed(1)}%`);
+check('U5 基準の2コース share が §6-2（30.2%）に近い', () => {
+  approx(sBase.shares.course2, 0.302, 0.02, 'course2 share');
+});
+check('U5 追い風6mで2コース share が上がる（+2〜3pt）', () => {
+  const race = synthRace({ weather: { temp: 12, condition: '晴', wind_speed: 6,
+    wind_dir: '東', water_temp: 16, wave: 2 } });
+  const s = scenarioShares(race, N_DIST, 12345);
+  console.log(`   追い風6m: 2:${(s.shares.course2 * 100).toFixed(1)}% (基準 ${(sBase.shares.course2 * 100).toFixed(1)}%)`);
+  assert.ok(s.shares.course2 - sBase.shares.course2 > 0.01,
+    `course2 share rise: ${(s.shares.course2 - sBase.shares.course2).toFixed(3)}`);
+});
+check('U5 ST差+0.03で2コース share が上がる（+4pt）', () => {
+  const race = raceWithStDiff(0.03);
+  const s = scenarioShares(race, N_DIST, 12345);
+  console.log(`   ST差+0.03: 2:${(s.shares.course2 * 100).toFixed(1)}% (基準 ${(sBase.shares.course2 * 100).toFixed(1)}%)`);
+  assert.ok(s.shares.course2 - sBase.shares.course2 > 0.015,
+    `course2 share rise: ${(s.shares.course2 - sBase.shares.course2).toFixed(3)}`);
+});
+check('U5 向かい風3mで3+4コース share が上がる（まくり）', () => {
+  const race = synthRace({ weather: { temp: 12, condition: '晴', wind_speed: 3,
+    wind_dir: '北西', water_temp: 16, wave: 2 } });
+  const s = scenarioShares(race, N_DIST, 12345);
+  const base34 = sBase.shares.course3 + sBase.shares.course4;
+  const s34 = s.shares.course3 + s.shares.course4;
+  console.log(`   向かい風3m: 3+4:${(s34 * 100).toFixed(1)}% (基準 ${(base34 * 100).toFixed(1)}%)`);
+  assert.ok(s34 - base34 > 0.005,
+    `course3+4 share rise: ${(s34 - base34).toFixed(3)}`);
+});
+
+console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
+process.exit(failures === 0 ? 0 : 1);

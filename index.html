@@ -35,7 +35,7 @@
     <h1 class="text-2xl font-bold text-sky-900">🚤 BoatRaceSim <span class="text-sm font-normal text-sky-700">開催一覧</span></h1>
     <p class="text-xs text-slate-500 mt-1">公式出走表・モーター・展示・展開をモンテカルロで回すシミュレーションアプリ</p>
     <div class="flex flex-wrap gap-1 mt-2">
-      <span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">⚠ 未較正モデル（手作業の閾値を初期係数にしたもの）</span>
+      <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">2年分実測で係数設定（2024-2026・164,171レース）</span>
       <span class="text-[11px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">オッズなし（確率順）</span>
       <span class="text-[11px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">1レース600円・6点以内</span>
     </div>
@@ -68,7 +68,7 @@
     </ol>
     <p class="mt-2">舟券は買いません。買うのはユーザー自身です。予想はシミュレーションの結果であり、的中を保証しません。</p>
     <p class="mt-1">トップ画面は公式モバイルサイト風の開催一覧（24場）。場をタップするとその場のレース一覧・買い目を表示します。データは <code>data/races_today_{場コード}.json</code>（代表場は <code>data/races_today.json</code>）を raw.githubusercontent.com からキャッシュバスター付きで読み、2分おきに再取得します（変わったときだけ再描画・再シミュレーション）。開催場の一覧は <code>data/venues_today.json</code>（マニフェスト）から読み、載っている場のファイルだけ取得する。マニフェストが無い・古い場合は全24場分を読む。設計書は goal ワークスペース参照。</p>
-    <p class="mt-1">M4：場別1コース勝率は <code>data/venues.json</code> から読む（集計レース数100以上ある場のみ。未取得の場は丸亀基準56%で計算する旨を表示）。開催一覧は <code>data/races_today_{場コード}.json</code> がある場だけ開催中として表示する。学習データは <code>data/boat_learning.json</code>、較正は <code>tools/calibrate.py</code>、運用手順は <code>docs/OPERATIONS.md</code> 参照。</p>
+    <p class="mt-1">M4：場別1コース勝率は <code>data/venues.json</code> から読む（集計レース数100以上ある場のみ。未取得の場は2年分実測の場別テーブル（2024-2026・164,171レース）で計算する旨を表示）。開催一覧は <code>data/races_today_{場コード}.json</code> がある場だけ開催中として表示する。学習データは <code>data/boat_learning.json</code>、較正は <code>tools/calibrate.py</code>、運用手順は <code>docs/OPERATIONS.md</code> 参照。係数の根拠は <code>~/workspace/boat-race/conditional-stats.md</code>（2年分条件付き統計）。</p>
   </footer>
 </div>
 
@@ -77,9 +77,10 @@
 /* BoatRaceSim シミュレーションエンジン v0（設計書 design-v0.md §4・§7 の実装）
    ブラウザ・Node 共通で動く。DOM には触らない。 */
 // 場別1コース勝率の基準値（escapeProbの起点）。UI側が data/venues.json から
-// 場別に設定する。未設定の場合は丸亀基準 0.56（M1の受け入れテストと同じ値）。
-// venues.json の値を使うのは races_n >= 100 の場合のみ（M4の機構。標本が小さい
-// 値は較正値として使わずフォールバックする。判定はUI側の venueEscapeBase()）。
+// 場別に設定する。未設定の場合は 2年分実測の場別テーブル（VENUE_ESCAPE_BASE_2Y）
+// を使い、無ければ全体平均 0.551。venues.json の値を使うのは races_n >= 100
+// の場合のみ（M4の機構。標本が小さい値は較正値として使わずフォールバックする。
+// 判定はUI側の venueEscapeBase()）。
 var VENUE_ESCAPE_BASE = 0.56;
 function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
 function mulberry32(a) {
@@ -159,12 +160,56 @@ function scoreRace(race) {
   race.boats.forEach(b => { out[b.waku] = scoreBoat(b, race); });
   return out;
 }
+// ST差（1号艇の平均ST − 2号艇の平均ST）。平均STが無い艇がいる場合は null（補正なし）。
+function stDiffOf(race) {
+  const b1 = race.boats.find(b => b.waku === 1);
+  const b2 = race.boats.find(b => b.waku === 2);
+  if (!b1 || !b2 || b1.avg_st == null || b2.avg_st == null) return null;
+  return b1.avg_st - b2.avg_st;
+}
+// 風向の分類（条件付き統計レポート §2 と同じ分類。Open API の風向コード
+// 3〜7=追い風、11〜15=向かい風、17=無風、それ以外=横風。wind_dir は
+// 16方位の日本語文字列で入る）。
+// 注意（2026-12-16検証）：boatcast TSV の場ごとの分類（向い風/追い風）と
+// 照合すると、江戸川・鳴門・大村でこの方位→分類の対応と食い違う。
+// コンパス方位だけでは場ごとの正しい分類は決まらない（TSV の「（向い風）」
+// というラベル自体が fetcher で落とされているため）。ここではレポートと
+// 同じ分類を使い、補正値もレポートの測定値と自己整合させる。真の場別分類を
+// 使うには fetcher の変更（TSV のラベルを残す）と §2 の取り直しが要る。
+var WIND_DIR_CODE = { '北': 1, '北北東': 2, '北東': 3, '東北東': 4, '東': 5, '東南東': 6, '南東': 7, '南南東': 8, '南': 9, '南南西': 10, '南西': 11, '西南西': 12, '西': 13, '西北西': 14, '北西': 15, '北北西': 16, '無風': 17 };
+function windClassOf(windDir) {
+  const code = WIND_DIR_CODE[windDir];
+  if (code == null) return null;
+  if (code >= 3 && code <= 7) return 'tail';
+  if (code >= 11 && code <= 15) return 'head';
+  if (code === 17) return 'calm';
+  return 'cross';
+}
 function escapeProb(race, scores) {
   const s1 = scores[1].total;
-  let p = VENUE_ESCAPE_BASE + clamp((s1 - 85) * 0.01, -0.10, 0.10); // 場別1コース勝率を基準に1号艇の実力で±10pt（既定は丸亀56%）
-  // weather は出走表だけの時点では未取得（null）のことがある。風速不明なら補正なし。
+  // 2年分実測 §4：クランプ ±0.10 → ±0.25（傾き 0.01 はそのまま）。実測 30%〜75%。
+  let p = VENUE_ESCAPE_BASE + clamp((s1 - 85) * 0.01, -0.25, 0.25);
+  // ST差の逃げ率補正（2年分実測 §3-4。ルックアップ表。+0.03 で−13pt、−0.03 で＋7pt）
+  const STDIFF_ESC = [0.07, 0.05, 0.03, 0, -0.02, -0.06, -0.13]; // ST差 -0.03〜+0.03（0.01刻み）
+  const d = stDiffOf(race);
+  if (d != null) p += STDIFF_ESC[clamp(Math.round(d * 100) + 3, 0, 6)];
+  // 風の逃げ率補正（2年分実測 §2-4。方向別。3mまでは影響なし）
+  // weather は出走表だけの時点では未取得（null）のことがある。風速・風向不明なら補正なし。
   const w = race.weather ? race.weather.wind_speed : null;
-  if (w != null && w >= 3) p -= (0.03 + (w - 3) * (0.08 / 3)); // 風速3mが分岐点（3mで−3pt、6mで−11pt）
+  const wc = race.weather ? windClassOf(race.weather.wind_dir) : null;
+  if (w != null && wc) {
+    const WIND_ESC = {
+      head: { 4: -0.01, 5: -0.02, 6: -0.04 },
+      tail: { 4: -0.01, 5: -0.03, 6: -0.08 },
+      cross: { 4: 0, 5: -0.01, 6: -0.03 },
+      calm: { 4: 0, 5: 0, 6: 0 }
+    };
+    const row = WIND_ESC[wc];
+    if (w >= 6) p += row[6];
+    else if (w >= 5) p += row[5];
+    else if (w >= 4) p += row[4];
+    // 3m以下は 0pt
+  }
   if (race.tide === 'toward_high') p += 0.02; // 追い潮はイン有利
   if (race.tide === 'toward_low') p -= 0.02; // 向かい潮はセンター有利
   if (race.prev_inside_win) p += 0.038; // インの流れ（検証で支持）
@@ -205,8 +250,26 @@ function trial(race, scores, rng) {
     })).sort((x, y) => y.s - x.s).map(x => x.waku);
     order = [1].concat(rest);
   } else {
-    // 逃げ失敗：コース別決まり手分布（丸亀のコース別勝率を正規化）×選手力で抽選
-    const base = { 2: 0.329, 3: 0.279, 4: 0.219, 5: 0.132, 6: 0.041 };
+    // 逃げ失敗：コース別重み（2年分実測 §6-2。勝ちコース別のnを逃げ失敗時で
+    // 条件付けしたもの）×選手力で抽選。旧：丸亀のコース別勝率を正規化
+    // （2: .329, 3: .279, 4: .219, 5: .132, 6: .041）。
+    const base = { 2: 0.302, 3: 0.285, 4: 0.235, 5: 0.136, 6: 0.042 };
+    // 2差し・まくりの重み（2年分実測 §2-4・§3-4）。追い風で2差しが増え、
+    // 向かい風でまくり（3・4コース）が増え、ST差が+0.03以上で2差しが増える。
+    const windSpeed = race.weather ? race.weather.wind_speed : null;
+    const wc = race.weather ? windClassOf(race.weather.wind_dir) : null;
+    if (wc === 'tail' && windSpeed != null) {
+      if (windSpeed >= 6) base[2] += 0.03; // 追い風6m+で2差し+3pt
+      else if (windSpeed >= 3) base[2] += 0.02; // 追い風3m+で2差し+2pt
+    }
+    if (wc === 'head' && windSpeed != null && windSpeed >= 3) {
+      base[3] += 0.015; base[4] += 0.015; // 向かい風3m+でまくり+3pt（3・4コースに均等配分）
+    }
+    const sd = stDiffOf(race);
+    if (sd != null) {
+      if (sd >= 0.03) base[2] += 0.04; // ST差+0.03以上で2差し+4pt
+      else if (sd <= -0.03) base[2] -= 0.03; // ST差-0.03以下で2差し-3pt
+    }
     const weights = race.boats.filter(b => b.waku !== 1).map(b => {
       let w = base[b.waku] * (scores[b.waku].total / 85);
       if (race.tide === 'toward_low' && b.waku >= 3 && b.waku <= 5) w *= 1.15; // 干潮に向かう時間は3〜5コースのまくり有利
@@ -485,9 +548,24 @@ function renderRace() {
 /* ===== 場別係数（M4）と場選択 ===== */
 // venues.json の場別1コース勝率を escapeProb の基準値にする。
 // 使うのは races_n >= MIN_VENUE_RACES の場合のみ。標本が小さい値（例：集計途中の
-// 12レースだけの 25%）は較正値として使わず、丸亀基準 56% にフォールバックする。
+// 12レースだけの 25%）は較正値として使わず、下の 2年分テーブルにフォールバックする。
 const MIN_VENUE_RACES = 100;
-const FALLBACK_ESCAPE_BASE = 0.56;
+// 場別1コース勝率の既定値（2年分実測。条件付き統計レポート §5-1。
+// Boatrace Open API 2024-01-01〜2026-12-15、全164,171レース、各場 n=6,200〜7,300）。
+// venues.json に n>=100 の値がある場はそちらを優先する。無ければ全体平均 0.551。
+// 注意：data/venues.json は M3バックフィルの集計が更新するもので、手で書き換えない
+// （OPERATIONS.md）。このテーブルは venues.json が無い・未完成のときの既定値。
+// record_learning.js は venues.json しか見ないため、venues.json が未完成の間は
+// 学習記録の基準が 0.56 フォールバックのままになる（アプリ表示と食い違う。
+// バックフィル集計が全場を埋めれば両方とも venues.json の値で一致する）。
+const VENUE_ESCAPE_BASE_2Y = {
+  '01': 0.510, '02': 0.428, '03': 0.480, '04': 0.448, '05': 0.534,
+  '06': 0.531, '07': 0.572, '08': 0.584, '09': 0.567, '10': 0.525,
+  '11': 0.534, '12': 0.583, '13': 0.592, '14': 0.482, '15': 0.563,
+  '16': 0.557, '17': 0.559, '18': 0.624, '19': 0.607, '20': 0.580,
+  '21': 0.600, '22': 0.574, '23': 0.557, '24': 0.622,
+};
+const FALLBACK_ESCAPE_BASE = 0.551; // 全体平均（2年分実測 §5-1）
 let VENUES = null; // venues.json の venues 配列（読めなければ null）
 let LEARNING = null; // boat_learning.json（学習データ。summary の場別集計だけ使う。
 // 毎晩 22:00 の recorder が追記する。2分おきの再取得には含めない
@@ -499,7 +577,12 @@ function venueEscapeBase(jcd) {
   if (v && typeof rate === 'number' && (v.races_n || 0) >= MIN_VENUE_RACES) {
     return { base: rate, note: '場別1コース勝率 ' + (rate * 100).toFixed(1).replace(/\.0$/, '') + '%（n=' + v.races_n + '・' + v.name + '）で計算', fromVenues: true };
   }
-  return { base: FALLBACK_ESCAPE_BASE, note: '場別勝率は未取得のため丸亀基準56%で計算', fromVenues: false };
+  const base2y = VENUE_ESCAPE_BASE_2Y[jcd];
+  if (typeof base2y === 'number') {
+    const name = (VENUE_ORDER.find(x => x.jcd === jcd) || {}).name || '';
+    return { base: base2y, note: '場別1コース勝率 ' + (base2y * 100).toFixed(1).replace(/\.0$/, '') + '%（2年分実測・' + name + '）で計算', fromVenues: false };
+  }
+  return { base: FALLBACK_ESCAPE_BASE, note: '場別勝率は未取得のため全体平均55.1%で計算', fromVenues: false };
 }
 
 function applyVenue(jcd) {
