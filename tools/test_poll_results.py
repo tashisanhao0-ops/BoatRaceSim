@@ -19,6 +19,14 @@
   T4 結果が入ったレースの次レースの前走フラグが再計算される
      （5R の勝ち馬 3・払戻 17,010円 → 6R は prev_inside_win=False、
      prev_big_payout=True）。
+
+結果の取得は Open API 経路をモックする（2026-12-16 commit 0a2b7c1 で
+boatrace.jp HTML から Open API に切り替わったため、旧版の
+fetch_race_page モックでは結果が入らなくなっていた。2026-12-17 修正）。
+fetch_openapi_day が合成の日次ファイルを返し、fetch_result_for_race の
+呼び出しを数えて「どのレースを取りに行ったか」を検証する。
+fetch_race_page は厳密に禁止（呼ばれたら AssertionError）し、HTML
+フォールバックに落ちていないことを保証する。オッズ取得もモックする。
 """
 import datetime
 import json
@@ -41,18 +49,33 @@ def check(name, got, want):
 
 
 # --- フィクスチャ ---
-# tools/test_kimarite_fetcher.py と同じ最小の結果ページHTML。
-# 着順 [3,1,6,2,4,5]、3連単 3-1-6、¥17,010、決まり手 まくり差し。
-RESULT_HTML = """<html><body>
-<table class="is-w495"><tr><th>着順</th><th>枠</th></tr>
-<tr><td>1</td><td>3</td></tr><tr><td>2</td><td>1</td></tr>
-<tr><td>3</td><td>6</td></tr><tr><td>4</td><td>2</td></tr>
-<tr><td>5</td><td>4</td></tr><tr><td>6</td><td>5</td></tr></table>
-<table class="is-w495"><tr><th>スタート情報</th></tr><tr><td>1</td></tr></table>
-<table class="is-w495"><tr><th>勝式</th><th>組番</th><th>払戻金</th></tr>
-<tr><td>3連単</td><td>3-1-6</td><td>¥17,010</td></tr></table>
-<table><tr><th>決まり手</th></tr><tr><td>まくり差し</td></tr></table>
-</body></html>"""
+# Open API 日次ファイル（合成）。丸亀（jcd 15）の全レースに、旧HTML
+# フィクスチャと同じ結果を入れる：着順 [3,1,6,2,4,5]、3連単 3-1-6、
+# ¥17,010、決まり手 まくり差し。parse_openapi_result の入力形に合わせる。
+def make_openapi_day():
+    races = {}
+    for rno in range(1, 7):
+        racers = {}
+        # place -> entry の対応：1着=3枠、2着=1枠、3着=6枠、4着=2枠、
+        # 5着=4枠、6着=5枠。finish は place 順の entry で [3,1,6,2,4,5]。
+        for place, entry in [(1, 3), (2, 1), (3, 6), (4, 2), (5, 4), (6, 5)]:
+            racers[str(entry)] = {"place_number": place, "entry_number": entry}
+        races[str(rno)] = {
+            "result": {
+                "racers": racers,
+                "payouts": {"trifecta": [{"combination": "3-1-6",
+                                           "amount": 17010}]},
+                "technique_number_source": "まくり差し",
+                "air_temperature": 12,
+                "weather_number_source": "晴",
+                "wind_speed": 3,
+                "wind_direction_number_source": "東",
+                "water_temperature": 16,
+                "wave_height": 3,
+            }
+        }
+    return {"programs": {"stadiums": {"15": {"races": races}}}}
+
 
 DEADLINES = {1: "15:21", 2: "15:45", 3: "16:08", 4: "16:35", 5: "17:00", 6: "17:25"}
 
@@ -76,7 +99,10 @@ def make_race(rno, result=None):
 
 def run_poll(now_hhmm):
     """フィクスチャの場ファイルを作り、beforeinfo モードで 1 tick 回す。
-    戻り値: (races_by_rno, fetch_calls, diag)。"""
+    戻り値: (races_by_rno, result_calls, diag)。
+    result_calls は fetch_result_for_race が呼ばれたレース番号の列
+    （窓ロジックの検証用。Open API は日次ファイル1回で済むため、取得
+    回数ではレースを数えられない）。"""
     tmp = tempfile.mkdtemp()
     races = [make_race(r) for r in range(1, 7)]
     # 1R は結果あり（手動の results run が入れた想定）。取り直してはいけない。
@@ -86,18 +112,27 @@ def run_poll(now_hhmm):
         json.dump({"date": "2026-12-16",
                    "venue": {"jcd": "15", "name": "丸亀", "title": "", "tide_times": None},
                    "races": races}, f, ensure_ascii=False)
-    fetch_calls = []
+    result_calls = []
+    orig_fetch_openapi_day = u.fetch_openapi_day
+    orig_fetch_result = u.fetch_result_for_race
     orig_fetch_race_page = u.fetch_race_page
     orig_fetch_beforeinfo = u.fetch_beforeinfo
     orig_fetch_sui = u.fetch_sui_weather
+    orig_fetch_odds = u.fetch_trifecta_odds
     orig_sleep = u.time.sleep
-    u.fetch_race_page = lambda url, state: (
-        fetch_calls.append(url) or (RESULT_HTML, 200)
-    ) if "raceresult" in url else (_ for _ in ()).throw(
-        AssertionError(f"unexpected fetch_race_page: {url}"))
+
+    def counting_fetch_result(race, jcd, hd, state, diag):
+        result_calls.append(race["rno"])
+        return orig_fetch_result(race, jcd, hd, state, diag)
+
+    u.fetch_openapi_day = lambda date_str, state: make_openapi_day()
+    u.fetch_result_for_race = counting_fetch_result
+    u.fetch_race_page = lambda url, state: (_ for _ in ()).throw(
+        AssertionError(f"unexpected fetch_race_page (HTML fallback): {url}"))
     u.fetch_beforeinfo = lambda jcd, date, rno, state: (
         {"boats": {}, "entry": None, "weather": None}, "stub", 200)
     u.fetch_sui_weather = lambda jcd, date, state: None
+    u.fetch_trifecta_odds = lambda jcd, date, rno, state: None
     u.time.sleep = lambda s: None
     try:
         now = datetime.datetime(2026, 12, 16, int(now_hhmm[:2]), int(now_hhmm[3:]),
@@ -106,11 +141,14 @@ def run_poll(now_hhmm):
             "15", datetime.date(2026, 12, 16), "beforeinfo",
             u.FetchState(), tmp, now_jst=now)
     finally:
+        u.fetch_openapi_day = orig_fetch_openapi_day
+        u.fetch_result_for_race = orig_fetch_result
         u.fetch_race_page = orig_fetch_race_page
         u.fetch_beforeinfo = orig_fetch_beforeinfo
         u.fetch_sui_weather = orig_fetch_sui
+        u.fetch_trifecta_odds = orig_fetch_odds
         u.time.sleep = orig_sleep
-    return {r["rno"]: r for r in races_out}, fetch_calls, diag
+    return {r["rno"]: r for r in races_out}, result_calls, diag
 
 
 # --- T1: 17:10 の tick ---
@@ -126,8 +164,7 @@ check("T1 2R は結果なし（+85分・22:00任せ）", races[2]["result"], Non
 check("T1 3R は結果なし（+62分）", races[3]["result"], None)
 check("T1 4R は結果なし（+35分）", races[4]["result"], None)
 check("T1 6R は結果なし（締切前）", races[6]["result"], None)
-check("T1 結果ページの取得は 5R の1回だけ", len(calls), 1)
-check("T1 取得したのは 5R の結果ページ", "rno=5" in calls[0] if calls else False, True)
+check("T1 結果の取得は 5R の1回だけ", calls, [5])
 check("T1 5R の diag は ok", diag["races"][5]["result"]["status"], "ok")
 
 # --- T4: 前走フラグの再計算 ---
@@ -141,16 +178,14 @@ check("T4 6R prev_big_payout=True（5R 17,010円 ≥ 10,000円）",
 races2, calls2, _ = run_poll("17:03")
 check("T2 +3分ちょうどは取りに行く", races2[5]["result"] is not None, True)
 check("T2 4R も窓の中（+28分）で取りに行く", races2[4]["result"] is not None, True)
-check("T2 取得は 4R・5R の2回", len(calls2), 2)
-check("T2 取得したのは 4R・5R", sorted("rno=4" in c or "rno=5" in c for c in calls2), [True, True])
+check("T2 取得は 4R・5R の2回", calls2, [4, 5])
 
 # --- T3: 境界 +31分 ---
 # 17:31 では 5R（+31分）は窓の外だが、6R（+6分）は窓の中に入る。
 races3, calls3, _ = run_poll("17:31")
 check("T3 +31分は取りに行かない", races3[5]["result"], None)
 check("T3 6R は窓の中（+6分）で取りに行く", races3[6]["result"] is not None, True)
-check("T3 取得は 6R の1回", len(calls3), 1)
-check("T3 取得したのは 6R", "rno=6" in calls3[0] if calls3 else False, True)
+check("T3 取得は 6R の1回", calls3, [6])
 
 print("ALL PASS" if failures == 0 else f"{failures} FAILURES")
 sys.exit(0 if failures == 0 else 1)
