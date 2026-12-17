@@ -95,8 +95,15 @@ def main():
     check("非完走艇（4号艇・6号艇）が末尾2枠",
           r["finish"][-2:] == [4, 6], r["finish"])
 
-    print("== T6: 未終了レース（丸亀7R）は None ==")
-    r = u.parse_openapi_result(get_race(day, "15", 7)["result"])
+    print("== T6: 未終了レースは None ==")
+    # 2026-12-17 にフィクスチャを取り直したところ丸亀7Rは終了済みだったため、
+    # フィクスチャの特定レースに依存せず、未終了の result を合成して確認する。
+    # （未終了＝全艇の place_number が null。parse_openapi_result の定義。）
+    src = copy.deepcopy(get_race(day, "15", 1)["result"])
+    for racer in src["racers"].values():
+        racer["place_number"] = None
+        racer["place_number_source"] = None
+    r = u.parse_openapi_result(src)
     check("未終了は None", r is None, r)
 
     print("== T7: 決まり手が未知の値 → その他 ==")
