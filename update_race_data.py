@@ -1312,6 +1312,14 @@ def write_pipeline_diag(diag, out_dir):
 #   fetched: 直近の反復で取得対象になったレース [{jcd, rno, deadline}]
 #   exhibition_fetched: 直近の反復で本物の展示データが入ったレース [{jcd, rno, deadline}]
 #   next_deadline_at: 全開催場のうち最も近い締切（JST ISO）。当日分が全て終われば null
+#   waiting_for_racelist: 出走表待ちであること（真のときのみ存在）。
+#     出走表ファイルが無い tick では update_race_data.py が走らず、代わりに
+#     tools/poll_beforeinfo.sh の stamp_waiting_heartbeat が立てる。
+#     出走表が現れて通常 tick が走ると build_poll_heartbeat がハートビートを
+#     作り直す際に落とす（待機終了）。ウォッチドッグはこのフラグで
+#     「待機中」と「死亡」を区別する（2026-12-17の修正）。
+#   waiting_since: 待機が始まった時刻（JST ISO）。waiting_for_racelist が
+#     真のときのみ存在。待機中は引き継ぐ（開始時刻を維持する）。
 POLL_FAIL_THRESHOLD = 5  # 連続失敗がこの回数を超えたらポーリングジョブを失敗終了させる
 
 

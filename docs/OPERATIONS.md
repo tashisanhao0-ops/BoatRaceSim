@@ -128,7 +128,9 @@ python3 update_race_data.py --mode results --date 2026-12-15 --jcd 15
     "fetched": [{"jcd": "15", "rno": 3, "deadline": "16:08"}],
     "exhibition_fetched": [{"jcd": "15", "rno": 3, "deadline": "16:08"}],
     "next_deadline_at": "2026-12-16T16:08:00+09:00",
-    "poll_expected_end_at": "2026-12-16T14:05:00+09:00"
+    "poll_expected_end_at": "2026-12-16T14:05:00+09:00",
+    "waiting_for_racelist": true,
+    "waiting_since": "2026-12-17T08:05:00+09:00"
   }
 }
 ```
@@ -144,12 +146,14 @@ python3 update_race_data.py --mode results --date 2026-12-15 --jcd 15
 | `exhibition_fetched` | 直近の反復で本物の展示データが入ったレース `[{jcd, rno, deadline}]` |
 | `next_deadline_at` | 全開催場のうち最も近い締切（JST ISO）。当日分が全て終われば `null` |
 | `poll_expected_end_at` | そのポーリング run の予定終了時刻（JST ISO）。ポーリング自身が各 tick のコミット直前に書き込むリースで、次の毎時起動が引き継ぎ時刻を知るために使う。`update_race_data.py` はハートビートを毎回作り直すため、ポーリングが走っているあいだだけ新しい値が入る。走っていない run の古い値が残っていても、引き継ぎ判定は `last_poll_at` の鮮度が先に見るため害はない |
+| `waiting_for_racelist` | 出走表待ちであること（真のときのみ存在）。出走表ファイルが無い tick では `update_race_data.py` が走らず、代わりに `tools/poll_beforeinfo.sh` の `stamp_waiting_heartbeat` が立てる。出走表が現れて通常 tick が走ると消える。ウォッチドッグはこのフラグで「待機中」と「死亡」を区別する（2026-12-17の修正） |
+| `waiting_since` | 待機が始まった時刻（JST ISO）。`waiting_for_racelist` が真のときのみ存在。待機中は引き継ぐ（開始時刻を維持する）。ウォッチドッグは待機が30分以上続いたら「出走表が遅れている」として知らせる |
 
-**コミット頻度**：データ変更時のコミットに同梱するほか、データ変更がなくても5分おきにハートビートだけコミットする（`tools/commit_race_data.sh --heartbeat` が間引く）。リポジトリ上の `last_poll_at` は最大で約5分遅れる。リース（`poll_expected_end_at`）も同じコミットに載るため、run の開始から最初の tick のコミット（最大で約5分後）にはリポジトリに載る。
+**コミット頻度**：データ変更時のコミットに同梱するほか、データ変更がなくても5分おきにハートビートだけコミットする（`tools/commit_race_data.sh --heartbeat` が間引く）。リポジトリ上の `last_poll_at` は最大で約5分遅れる。リース（`poll_expected_end_at`）も同じコミットに載るため、run の開始から最初の tick のコミット（最大で約5分後）にはリポジトリに載る。**出走表待ちの tick は例外**：待機中は `last_poll_at` だけを更新し、`waiting_for_racelist=true` と `waiting_since` を立てる（`last_success_at` は触らない。liveness と readiness の分離。Gemini監修 2026-12-17）。コミットは開始時1回＋1時間に1回に間引く（2分おきのコミットは履歴を汚すため）。待機中に `update_race_data.py` が走ることはなく、待機ハートビートは `tools/poll_beforeinfo.sh` が直接書き込む。出走表が現れて通常 tick が走ると、ハートビートが作り直されて待機フラグは消える。
 
 **ウォッチドッグの判定**（レース開催時間中 08:00〜21:00 JST）：
 
-1. **第1段（ポーリングの生死）**：`last_poll_at` / `last_success_at` が**10分以上**更新なしなら警報。ポーリングは2分おきなので10分止まるのは5回連続の取り損ね。ハートビートのコミット間引き（5分）を差し引いても約4分の余裕がある。ポーリングが死んでから警報までは約10〜15分。`poll_heartbeat` 自体が無い場合も警報（ポーリングが一度も走っていない／出走表ジョブが失敗している）。
+1. **第1段（ポーリングの生死）**：`last_poll_at` / `last_success_at` が**10分以上**更新なしなら警報。ポーリングは2分おきなので10分止まるのは5回連続の取り損ね。ハートビートのコミット間引き（5分）を差し引いても約4分の余裕がある。ポーリングが死んでから警報までは約10〜15分。`poll_heartbeat` 自体が無い場合も警報（ポーリングが一度も走っていない／出走表ジョブが失敗している）。**出走表待ちのときは別扱い**：`waiting_for_racelist=true` の場合、待機中は取得が成功しないため `last_success_at` は更新されない。ウォッチドッグはこの場合、`last_poll_at` だけで生死を判定する（しきい値90分。待機ハートビートは1時間に1回のコミットのため）。展示の警報は出さない（出走表が無ければ展示は期待できない）。待機が30分以上続いたら条件 `waiting_for_racelist` で知らせる（出走表ジョブの不発・遅れが原因のことが多く、次に取るべき手は出走表の手動取得 `mode=racelist`）。
 2. **第2段（展示データの到着）**：レースが差し迫っているのに `last_exhibition_at` が**15分以上**更新なしなら警報。30分では1レース分まるっと見逃してから鳴ることになるため、2026-12-16のGemini監修レビューで厳しくした（たくみ承認）。レースが控えていない時間帯（`next_deadline_at` が30分より先か `null`）は鳴らさない。
    - **警告（第2段の前段階）**：`next_deadline_at` まで残り8分を切っているのに、そのレースが `exhibition_fetched` に入っていない（展示未取得のまま）**かつ** `last_poll_at` が5分以上前なら警告。展示公開（締切約9分前）から2分以内の tick で拾う設計のため、この条件は「展示が出るはずの時刻を過ぎても拾えていない」ことを意味する。
 

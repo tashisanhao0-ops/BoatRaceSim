@@ -70,6 +70,11 @@ fi
 # うちのコミットの SHA（rebase 中は HEAD が付け替わるため、push 前に保存する）。
 OURS=$(git rev-parse HEAD)
 echo "commit_race_data: push rejected; pull --rebase and retry once" >&2
+# 前回の呼び出しが rebase の途中で中断されていた場合に備え、残っている
+# rebase 状態を片付けてから pull --rebase する（2026-12-17の待機
+# ハートビート対応で、並行するポーリング同士のコミット競合が増えるため）。
+# 進行中の rebase が無ければ何もしない（|| true）。
+git rebase --abort 2>/dev/null || true
 if git pull --rebase; then
   if git push; then
     exit 0

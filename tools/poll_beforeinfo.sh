@@ -46,6 +46,15 @@
 #   ハートビートだけのコミットは5分おきに間引く（commit_race_data.sh
 #   --heartbeat）。リポジトリ上の last_poll_at は最大で約5分遅れるため、
 #   第1段の10分判定には約4分の余裕がある。
+#   出走表待ちの tick でもハートビートを更新・コミットする（2026-12-17の
+#   教訓：出走表が無いと fetch が走らず、ハートビートが更新されないため、
+#   ウォッチドッグは「待機中」と「死亡」を区別できなかった）。待機中は
+#   last_poll_at だけを更新し、waiting_for_racelist=true と waiting_since
+#   を立てる（last_success_at は触らない。liveness と readiness の分離。
+#   Gemini監修 2026-12-17）。コミットは開始時1回＋1時間に1回に間引く
+#   （2分おきのコミットは履歴を汚すため）。ウォッチドッグは待機中は
+#   last_poll_at だけを生死判定に使い（しきい値90分）、待機が30分以上
+#   続いたら「出走表が遅れている」として知らせる。
 #   python がクラッシュ等でハートビートを書けなかった反復は
 #   tools/record_poll_failure.py が追記する。取得は成功したがその後の
 #   push が失敗した反復も、--force で push 失敗として記録する（成功
@@ -148,8 +157,85 @@ if not isinstance(hb, dict):
 hb["poll_expected_end_at"] = iso
 d["poll_heartbeat"] = hb
 with open("data/pipeline_diag.json", "w", encoding="utf-8") as f:
-    json.dump(d, f, ensure_ascii=False)
+    json.dump(d, f, ensure_ascii=False, indent=2)
 PYEOF
+}
+
+# 出走表待ちのハートビートを data/pipeline_diag.json に書き込む。
+# 出走表ファイルが無い tick では update_race_data.py が走らず、ハートビートが
+# 更新されないため、ウォッチドッグは「待機中」と「死亡」を区別できなかった
+# （2026-12-17朝の教訓：run #16 が3時間「waiting for 07:00 racelist job」
+# のまま何もコミットせず、午前1Rの展示を取り逃した）。
+# 待機中は liveness と readiness を分離する（Gemini監修 2026-12-17）：
+#   - liveness: last_poll_at だけを更新する（プロセスが生きて tick している証拠）。
+#   - readiness: waiting_for_racelist=true と waiting_since を立てる。
+#     last_success_at / consecutive_failures は触らない（取得が成功した
+#     わけではないため）。next_deadline_at は null にする（出走表が無ければ
+#     当日の締切は分からない）。fetched / exhibition_fetched は空にする
+#     （この tick では何も取得していない）。
+# update_race_data.py の build_poll_heartbeat はハートビートを作り直す際に
+# 未知のフィールドを落とすため、出走表が現れて通常 tick が走ると
+# waiting_for_racelist / waiting_since は消える（待機終了）。
+# 書き込みに失敗してもポーリングは止めない（|| true）。
+stamp_waiting_heartbeat() {
+  python3 - <<'PYEOF' || true
+import datetime, json
+JST = datetime.timezone(datetime.timedelta(hours=9))
+try:
+    with open("data/pipeline_diag.json", encoding="utf-8") as f:
+        d = json.load(f)
+except Exception:
+    d = {}
+if not isinstance(d, dict):
+    d = {}
+hb = d.get("poll_heartbeat")
+if not isinstance(hb, dict):
+    hb = {}
+now = datetime.datetime.now(JST)
+prev_waiting = hb.get("waiting_for_racelist") is True
+prev_since = hb.get("waiting_since")
+hb["last_poll_at"] = now.isoformat(timespec="seconds")
+hb["waiting_for_racelist"] = True
+if prev_waiting and isinstance(prev_since, str) and prev_since:
+    hb["waiting_since"] = prev_since
+else:
+    hb["waiting_since"] = now.isoformat(timespec="seconds")
+hb["next_deadline_at"] = None
+hb["fetched"] = []
+hb["exhibition_fetched"] = []
+d["poll_heartbeat"] = hb
+with open("data/pipeline_diag.json", "w", encoding="utf-8") as f:
+    json.dump(d, f, ensure_ascii=False, indent=2)
+PYEOF
+}
+
+# 待機中ハートビートのコミット（開始時1回＋1時間に1回）。
+# 2分おきに毎回コミットすると1日数百コミットになり履歴が汚れるため
+# （Gemini監修 2026-12-17）、前回の diag コミットから1時間以上経って
+# いる場合だけ commit_race_data.sh --heartbeat を呼ぶ。初回の待機 tick
+# では前回の diag コミットが前日分などで古いため、開始時の1回が入る。
+# 失敗した場合は10分間は再試行しない（連打防止）。成功・失敗にかかわらず
+# 終了コードは常に 0（待機中のコミット失敗でポーリングを止めない。
+# ハートビートが古くなればウォッチドッグが警報する）。
+# commit_race_data.sh --heartbeat は5分間引きでコミットしないことがあるが、
+# ここでは前回コミットから1時間以上経っている場合だけ呼ぶため、5分間引き
+# には当たらない（1時間＞5分）。
+WAITING_ATTEMPT_AT=0
+maybe_commit_waiting_heartbeat() {
+  local now last_diag_commit
+  now=$(date +%s)
+  last_diag_commit=$(git log -1 --format=%ct -- data/pipeline_diag.json 2>/dev/null || echo 0)
+  if [ "$last_diag_commit" -gt 0 ] && [ $(( now - last_diag_commit )) -lt 3600 ]; then
+    return 0
+  fi
+  if [ "$WAITING_ATTEMPT_AT" -ne 0 ] && [ $(( now - WAITING_ATTEMPT_AT )) -lt 600 ]; then
+    return 0
+  fi
+  WAITING_ATTEMPT_AT=$now
+  if ! bash tools/commit_race_data.sh --heartbeat; then
+    echo "poll tick $TICK: waiting heartbeat commit failed; will retry in 10 min" >&2
+  fi
+  return 0
 }
 
 # 他のポーリングが生きていれば、引き継ぎ時刻まで待つ。
@@ -310,6 +396,14 @@ while [ "$(date +%s)" -lt "$END" ]; do
   JCDS=$(todays_jcds)
   if [ -z "$JCDS" ]; then
     echo "poll tick $TICK: no race data files for today yet; waiting for 07:00 racelist job"
+    # 出走表待ちでもハートビートを更新・コミットする（2026-12-17の教訓）。
+    # fetch が走らない tick でも last_poll_at を更新し、待機中であることを
+    # waiting_for_racelist で示す（ウォッチドッグが「待機中」と「死亡」を
+    # 区別できるようにする）。コミットは開始時1回＋1時間に1回に間引く。
+    # リースも書き込む（次の毎時起動が引き継ぎ時刻を知るため）。
+    stamp_waiting_heartbeat
+    stamp_lease
+    maybe_commit_waiting_heartbeat
   else
     FETCH_OK=1
     RECORDED_THIS_TICK=0
