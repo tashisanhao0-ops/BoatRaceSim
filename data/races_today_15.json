@@ -1,6 +1,6 @@
 {
   "date": "2026-12-17",
-  "last_updated": "2026-12-17T20:54:06+09:00",
+  "last_updated": "2026-12-17T22:58:27+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -1607,15 +1607,35 @@
         }
       ],
       "weather": {
-        "temp": 15.0,
+        "temp": 15,
         "condition": "晴",
         "wind_speed": 5,
-        "wind_dir": "南西",
-        "wind_class": "cross",
-        "water_temp": 16.0,
+        "wind_dir": "南",
+        "water_temp": 16,
         "wave": 5
       },
-      "result": null,
+      "result": {
+        "finish": [
+          1,
+          2,
+          6,
+          3,
+          4,
+          5
+        ],
+        "payout": 1540,
+        "trifecta": "1-2-6",
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 15,
+          "condition": "晴",
+          "wind_speed": 5,
+          "wind_dir": "南",
+          "water_temp": 16,
+          "wave": 5,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -2195,7 +2215,7 @@
           "_asof": ""
         }
       },
-      "prev_inside_win": false,
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": "toward_high",
@@ -2752,15 +2772,35 @@
         }
       ],
       "weather": {
-        "temp": 15.0,
+        "temp": 15,
         "condition": "晴",
-        "wind_speed": 5,
+        "wind_speed": 6,
         "wind_dir": "南西",
-        "wind_class": "cross",
-        "water_temp": 16.0,
-        "wave": 5
+        "water_temp": 16,
+        "wave": 6
       },
-      "result": null,
+      "result": {
+        "finish": [
+          4,
+          3,
+          6,
+          2,
+          1,
+          5
+        ],
+        "payout": 21750,
+        "trifecta": "4-3-6",
+        "kimarite": "まくり",
+        "weather": {
+          "temp": 15,
+          "condition": "晴",
+          "wind_speed": 6,
+          "wind_dir": "南西",
+          "water_temp": 16,
+          "wave": 6,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -3355,7 +3395,7 @@
         }
       },
       "prev_inside_win": false,
-      "prev_big_payout": false,
+      "prev_big_payout": true,
       "night_temp_drop": false,
       "tide": "toward_low",
       "odds": {
