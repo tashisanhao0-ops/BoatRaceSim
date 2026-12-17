@@ -122,6 +122,17 @@ for f in $CHANGED; do
 done
 if git diff --cached --quiet; then
   # 再適用できたファイルが無い（変えたファイルが全て競合した）。
+  # ただし origin に既に同じ日付の出走表が入っている場合は、別経路
+  # （手動push・他の run）で同じ作業が済んだ冗長なだけなので、失敗では
+  # なく成功として終える。2026-12-17 run #17 の教訓：手動push b93adf5
+  # （12/17 出走表）と競合して全ファイル競合→exit 2 となり、データは
+  # 揃っているのに run が失敗扱いになった。
+  OURS_DATE=$(git show "$OURS":data/races_today.json 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin).get('date',''))" 2>/dev/null || echo "")
+  ORIGIN_DATE=$(git show origin/main:data/races_today.json 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin).get('date',''))" 2>/dev/null || echo "")
+  if [ -n "$OURS_DATE" ] && [ "$OURS_DATE" = "$ORIGIN_DATE" ]; then
+    echo "commit_race_data: racelist for $OURS_DATE already in origin/main; nothing to do" >&2
+    exit 0
+  fi
   echo "commit_race_data: all changed files conflicted; nothing to re-apply" >&2
   exit 2
 fi
