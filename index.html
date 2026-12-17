@@ -58,8 +58,6 @@
 
   <footer class="mt-6 text-xs text-slate-500 leading-relaxed">
     <p>舟券は買いません。買うのはユーザー自身です。予想はシミュレーションの結果であり、的中を保証しません。</p>
-    <p class="mt-1">トップ画面は公式モバイルサイト風の開催一覧（24場）。場をタップするとその場のレース一覧・買い目を表示します。データは <code>data/races_today_{場コード}.json</code>（代表場は <code>data/races_today.json</code>）を raw.githubusercontent.com からキャッシュバスター付きで読み、2分おきに再取得します（変わったときだけ再描画・再シミュレーション）。開催場の一覧は <code>data/venues_today.json</code>（マニフェスト）から読み、載っている場のファイルだけ取得する。マニフェストが無い・古い場合は全24場分を読む。設計書は goal ワークスペース参照。</p>
-    <p class="mt-1">M4：場別1コース勝率は <code>data/venues.json</code> から読む（集計レース数100以上ある場のみ。未取得の場は2年分実測の場別テーブル（2024-2026・164,171レース）で計算する旨を表示）。開催一覧は <code>data/races_today_{場コード}.json</code> がある場だけ開催中として表示する。学習データは <code>data/boat_learning.json</code>、較正は <code>tools/calibrate.py</code>、運用手順は <code>docs/OPERATIONS.md</code> 参照。係数の根拠は <code>~/workspace/boat-race/conditional-stats.md</code>（2年分条件付き統計）。</p>
   </footer>
 </div>
 
