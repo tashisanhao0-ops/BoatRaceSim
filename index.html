@@ -183,12 +183,17 @@ function wakuInCourse(race, course) {
 // 風向の分類（条件付き統計レポート §2 と同じ分類。Open API の風向コード
 // 3〜7=追い風、11〜15=向かい風、17=無風、それ以外=横風。wind_dir は
 // 16方位の日本語文字列で入る）。
-// 注意（2026-12-16検証）：boatcast TSV の場ごとの分類（向い風/追い風）と
-// 照合すると、江戸川・鳴門・大村でこの方位→分類の対応と食い違う。
-// コンパス方位だけでは場ごとの正しい分類は決まらない（TSV の「（向い風）」
-// というラベル自体が fetcher で落とされているため）。ここではレポートと
-// 同じ分類を使い、補正値もレポートの測定値と自己整合させる。真の場別分類を
-// 使うには fetcher の変更（TSV のラベルを残す）と §2 の取り直しが要る。
+// 注意（2026-12-17修正）：方位コードからの全国一律分類は、場のコース向きが
+// 違う場では間違う。boatcast TSV には場ごとの真の分類ラベル「（向い風）」
+// 「（追い風）」が付いており、2026-12-17 に生確認した食い違いは鳴門・北西=
+// 追い風（方位分類では向かい風）、浜名湖・北=追い風（同・横風）、江戸川・
+// 北=向い風（同・横風）、大村・南=追い風（同・横風）。フェッチャー
+// （update_race_data.py の parse_sui_tsv）はこのラベルを weather.wind_class
+// として残す。シムは wind_class があればそれを優先し、無ければ方位分類に
+// フォールバックする（結果ページ・Open API 経由の気象にはラベルが無いため）。
+// なお §2 の補正値（向かい風6m+で-4pt、追い風6m+で-8pt等）は分類が正しく
+// なれば概ね正しいはずで、§2 の取り直しはしていない（2年分データの
+// 場別取り直しは別途の作業になるため）。
 var WIND_DIR_CODE = { '北': 1, '北北東': 2, '北東': 3, '東北東': 4, '東': 5, '東南東': 6, '南東': 7, '南南東': 8, '南': 9, '南南西': 10, '南西': 11, '西南西': 12, '西': 13, '西北西': 14, '北西': 15, '北北西': 16, '無風': 17 };
 function windClassOf(windDir) {
   const code = WIND_DIR_CODE[windDir];
@@ -197,6 +202,12 @@ function windClassOf(windDir) {
   if (code >= 11 && code <= 15) return 'head';
   if (code === 17) return 'calm';
   return 'cross';
+}
+// レースの風向分類。weather.wind_class（TSV の場別ラベル）があれば優先。
+function windClassOfRace(race) {
+  const wc = race.weather ? race.weather.wind_class : null;
+  if (wc === 'head' || wc === 'tail' || wc === 'cross' || wc === 'calm') return wc;
+  return race.weather ? windClassOf(race.weather.wind_dir) : null;
 }
 // カド（4コース）の攻めの強さ（展開セオリー。study-notes.md 参照）。
 // 条件：4コースになること、平均STが内艇（1〜3コース）より速い、展示STも良い、
@@ -255,14 +266,23 @@ function escapeProb(race, scores) {
   const s1 = scores[1].total;
   // 2年分実測 §4：クランプ ±0.10 → ±0.25（傾き 0.01 はそのまま）。実測 30%〜75%。
   let p = VENUE_ESCAPE_BASE + clamp((s1 - 85) * 0.01, -0.25, 0.25);
-  // ST差の逃げ率補正（2年分実測 §3-4。ルックアップ表。+0.03 で−13pt、−0.03 で＋7pt）
-  const STDIFF_ESC = [0.07, 0.05, 0.03, 0, -0.02, -0.06, -0.13]; // ST差 -0.03〜+0.03（0.01刻み）
+  // ST差の逃げ率補正（2年分実測 §3-4 のルックアップ表を半分に縮小。
+  // 2026-12-17修正：元の表（+0.03 で−13pt、−0.03 で＋7pt）は §3-2 の
+  // 測定値をそのまま写したものだが、スコアのST項（約1.7pt/0.01）と
+  // 合わせると合計のST傾きは約5.1pt/0.01になり、実測を上回る二重計上に
+  // なっていた。直近30日分（4,310レース）の回帰では、1号艇勝率は
+  // ST1（絶対）に 4.44pt/0.01、ST2 に 0.25pt/0.01 しか反応せず、2号艇の
+  // ST は1号艇の勝率にほぼ効かない（c≈0）。また §3-2 の「3.4pt/0.01」は
+  // ビン端（0.06幅）で割った過大評価で、端ビンの平均ST差（約±0.043）で
+  // 割ると真値は約2.4pt/0.01。半分にすると条件付き傾きは約2.5pt/0.01
+  // となり真値にほぼ一致する。スコアのST項と2差しの重み調整は変更なし。）
+  const STDIFF_ESC = [0.035, 0.025, 0.015, 0, -0.01, -0.03, -0.065]; // ST差 -0.03〜+0.03（0.01刻み）、元の表の半分
   const d = stDiffOf(race);
   if (d != null) p += STDIFF_ESC[clamp(Math.round(d * 100) + 3, 0, 6)];
   // 風の逃げ率補正（2年分実測 §2-4。方向別。3mまでは影響なし）
   // weather は出走表だけの時点では未取得（null）のことがある。風速・風向不明なら補正なし。
   const w = race.weather ? race.weather.wind_speed : null;
-  const wc = race.weather ? windClassOf(race.weather.wind_dir) : null;
+  const wc = windClassOfRace(race);
   if (w != null && wc) {
     const WIND_ESC = {
       head: { 4: -0.01, 5: -0.02, 6: -0.04 },
@@ -366,7 +386,7 @@ function trial(race, scores, rng) {
     // 2差し・まくりの重み（2年分実測 §2-4・§3-4）。追い風で2差しが増え、
     // 向かい風でまくり（3・4コース）が増え、ST差が+0.03以上で2差しが増える。
     const windSpeed = race.weather ? race.weather.wind_speed : null;
-    const wc = race.weather ? windClassOf(race.weather.wind_dir) : null;
+    const wc = windClassOfRace(race);
     if (wc === 'tail' && windSpeed != null) {
       if (windSpeed >= 6) base[2] += 0.03; // 追い風6m+で2差し+3pt
       else if (windSpeed >= 3) base[2] += 0.02; // 追い風3m+で2差し+2pt

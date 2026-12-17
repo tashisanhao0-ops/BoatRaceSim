@@ -8,7 +8,7 @@
  * 検証すること:
  *  M1 受け入れ（必須）: 2026-12-15 丸亀 9R（tools/fixtures/marugame_20261215.json）
  *     を 10,000回・defaultSeed で回し、1/9 的中（R2のみ）かつ 3R の 2-6-5 が
- *     7番手（5.51%）であること。--base は逃げ率の基準値。既定 0.563 はアプリが丸亀に使う
+ *     8番手（5.12%）であること。--base は逃げ率の基準値。既定 0.563 はアプリが丸亀に使う
  *     2年分実測値（venues.json に n>=100 が無い場合のフォールバック）。
  *     変更前後の 1号艇予測1着率の変化も表示する（弱い1号艇が下がること）。
  *     【経緯】旧基準は 2/9 的中（R2・R3）・3R 2-6-5 が買い目に入ることだったが、
@@ -21,8 +21,12 @@
  *     係数を 1レースの結果に合わせて手でいじるのは過適合なのでやらない。
  *     2026-12-16 にユーザーの承認（「較正を採用して基準を更新」）を得て、
  *     M1 の受け入れ基準を較正後のモデルに更新した（1/9 的中・3R 2-6-5 は 7番手）。
+ *     2026-12-17 の ST差二重計上の修正（ST差lookup を半分に）で、2-6-5 は
+ *     8番手 5.12% になった。1/9 的中（R2のみ）は変わらず、2-6-5 は買い目外の
+ *     まま。ST差lookup の半分化は 30日分 4,310レースの回帰（b=4.44、c=0.25）
+ *     に基づくもので、1レースに合わせた調整ではない。
  *  U1 クランプ: escapeProb が ±0.25 でクランプされること（旧 ±0.10）。
- *  U2 ST差: ST差（1号艇−2号艇）のルックアップ表どおりに逃げ率が補正されること。
+ *  U2 ST差: ST差（1号艇−2号艇）のルックアップ表（§3-4 の半分）どおりに逃げ率が補正されること。
  *  U3 風: 方向別の逃げ率補正表どおりになること（3m は 0pt）。
  *  U4 場別テーブル: index.html に埋め込んだ 2年分テーブルが §5-1 の値と一致すること。
  *  U5 展開の重み: 逃げ失敗時のコース別重みが、追い風・ST差・向かい風で
@@ -39,6 +43,8 @@
  *
  * 注意：M1 の受け入れ基準は 2026-12-16 に較正後のモデルに更新済み
  * （旧：2/9 的中・3R 2-6-5 あり → 新：1/9 的中・3R 2-6-5 は 7番手 5.51%）。
+ * 2026-12-17 の ST差lookup 半分化で 2-6-5 は 8番手 5.12% になったが、
+ * 1/9 的中（R2のみ）・2-6-5 買い目外は変わらない。
  * 詳細は上の M1 の項の【経緯】を参照。係数を1レースの結果に合わせて手でいじらないこと。
  */
 'use strict';
@@ -115,11 +121,11 @@ for (const r of m1rows) {
 }
 console.log(`hits=${hits}/9`);
 check('M1 1/9 的中（R2のみ）', () => assert.strictEqual(hits, 1));
-check('M1 3R の 2-6-5 は 7番手 5.51%', () => {
+check('M1 3R の 2-6-5 は 8番手 5.12%', () => {
   const r3 = m1rows.find(r => r.rno === 3);
   assert.strictEqual(r3.result, '2-6-5');
-  assert.strictEqual(r3.resultRank, 7, `3R 2-6-5 rank: ${r3.resultRank}`);
-  approx(r3.resultProb, 0.0551, 0.005, '3R 2-6-5 prob');
+  assert.strictEqual(r3.resultRank, 8, `3R 2-6-5 rank: ${r3.resultRank}`);
+  approx(r3.resultProb, 0.0512, 0.005, '3R 2-6-5 prob');
   assert.ok(!r3.bets.includes('2-6-5'), `3R bets=[${r3.bets.join(',')}]`);
 });
 
@@ -173,10 +179,10 @@ check('U1 クランプ：中間は傾き 0.01 どおり', () => {
   approx(p, 0.66, 0.001, 'escapeProb(s1=95)');
 });
 
-// ---- U2 ST差のルックアップ表（§3-4） ----
+// ---- U2 ST差のルックアップ表（§3-4 の半分。2026-12-17修正：二重計上のため半分に） ----
 const ST_CASES = [
-  [-0.03, 0.07], [-0.02, 0.05], [-0.01, 0.03], [0, 0],
-  [0.01, -0.02], [0.02, -0.06], [0.03, -0.13],
+  [-0.03, 0.035], [-0.02, 0.025], [-0.01, 0.015], [0, 0],
+  [0.01, -0.01], [0.02, -0.03], [0.03, -0.065],
 ];
 for (const [diff, corr] of ST_CASES) {
   check(`U2 ST差 ${diff >= 0 ? '+' : ''}${diff} → ${corr >= 0 ? '+' : ''}${corr}`, () => {
@@ -185,10 +191,10 @@ for (const [diff, corr] of ST_CASES) {
     approx(p, 0.56 + corr, 0.001, `escapeProb(stDiff=${diff})`);
   });
 }
-check('U2 ST差：範囲外は端でクランプ（+0.05 → -0.13）', () => {
+check('U2 ST差：範囲外は端でクランプ（+0.05 → -0.065）', () => {
   engine.setBase(0.56);
   const p = engine.escapeProb(raceWithStDiff(0.05), synthScores(85));
-  approx(p, 0.43, 0.001, 'escapeProb(stDiff=+0.05)');
+  approx(p, 0.495, 0.001, 'escapeProb(stDiff=+0.05)');
 });
 check('U2 ST差：平均STが無い艇は補正なし', () => {
   engine.setBase(0.56);
@@ -221,6 +227,29 @@ check('U3 風：風向が不明なら補正なし', () => {
   const race = synthRace({ weather: { temp: 12, condition: '晴', wind_speed: 6,
     wind_dir: null, water_temp: 16, wave: 2 } });
   approx(engine.escapeProb(race, synthScores(85)), 0.56, 0.001, 'escapeProb(dir null)');
+});
+// ---- U3b wind_class 優先（2026-12-17修正。TSV の場別ラベル） ----
+// 方位分類と食い違う場の実例。wind_class があれば方位ではなくラベルを使う。
+// 鳴門：北西は方位では向かい風（6mで-0.04）だが TSV では追い風（-0.08）。
+// 浜名湖：北は方位では横風（6mで-0.03）だが TSV では追い風（-0.08）。
+// 江戸川：北は方位では横風（6mで-0.03）だが TSV では向い風（-0.04）。
+for (const [dir, wc, corr, label] of [
+  ['北西', 'tail', -0.08, '鳴門 北西=追い風'],
+  ['北', 'tail', -0.08, '浜名湖 北=追い風'],
+  ['北', 'head', -0.04, '江戸川 北=向い風'],
+]) {
+  check(`U3b wind_class優先 ${label} 6m → ${corr}`, () => {
+    engine.setBase(0.56);
+    const race = synthRace({ weather: { temp: 12, condition: '晴', wind_speed: 6,
+      wind_dir: dir, wind_class: wc, water_temp: 16, wave: 2 } });
+    approx(engine.escapeProb(race, synthScores(85)), 0.56 + corr, 0.001, `escapeProb(${label})`);
+  });
+}
+check('U3b wind_class が無ければ方位にフォールバック（鳴門・北西=向かい風）', () => {
+  engine.setBase(0.56);
+  const race = synthRace({ weather: { temp: 12, condition: '晴', wind_speed: 6,
+    wind_dir: '北西', water_temp: 16, wave: 2 } });
+  approx(engine.escapeProb(race, synthScores(85)), 0.52, 0.001, 'escapeProb(北西 6m, no class)');
 });
 check('U3 風：天気が null なら補正なし', () => {
   engine.setBase(0.56);

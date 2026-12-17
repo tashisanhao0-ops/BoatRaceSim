@@ -8,7 +8,7 @@
  * 検証すること:
  *  T1 M1 再現: 空の学習ファイルに 12/15 丸亀 9R を追記すると、買い目・
  *     1着率・的中が M1 の 9レコードと完全一致する（1/9 的中、R2 のみ。
- *     3R の 2-6-5 は買い目外で 7番手 5.51%。較正後の新基準）。
+ *     3R の 2-6-5 は買い目外で 8番手 5.12%。ST差lookup 半分化後の基準）。
  *     これが M1 受け入れの維持条件。エンジン文字列・決まり手・結果の
  *     天気は M1 が手入力のため比較対象外。決まり手はフィクスチャに
  *     公式値を補完済みのため、再現レコードの kimarite も入る。
@@ -89,7 +89,7 @@ check('T1-2 買い目・1着率・的中が M1 と完全一致（1/9 的中、R2
     assert.strictEqual(rec.data_source, 'auto');
   }
   const r3 = learned.records.find(r => r.rno === 3);
-  assert.ok(!r3.prediction.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5 は無い（7番手）');
+  assert.ok(!r3.prediction.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5 は無い（8番手）');
   const r2 = learned.records.find(r => r.rno === 2);
   assert.ok(r2.hit, '2R は的中');
   assert.ok(r2.prediction.bets.some(b => b.combo === '1-5-2'), '2R の買い目に 1-5-2');

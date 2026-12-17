@@ -908,6 +908,24 @@ def parse_sui_tsv(text):
         return None
     wind_raw = norm_text(fields[3])
     wind_dir = wind_raw.split("(")[0].strip() or None
+    # TSV の風向欄は「北　　(向い風)」のように方位＋場別ラベルが付く。
+    # ラベルはその場のコース向きを反映した真の分類（向い風/追い風）で、
+    # 方位コードからの全国一律分類（index.html の windClassOf）と食い違う場が
+    # ある（2026-12-17確認：鳴門は北西=追い風、浜名湖は北=追い風、江戸川は
+    # 北=向い風、大村は南=追い風。方位分類ではそれぞれ向かい風/横風/横風/横風）。
+    # ラベルがあれば wind_class として残し、シムはそれを優先する。
+    # ラベルが無い場合（横風はラベル無しのことがある）は None で、シムは
+    # 方位分類にフォールバックする。
+    wind_class = None
+    m = re.search(r"\(([^)]*)\)", wind_raw)
+    if m:
+        label = m.group(1).strip()
+        if "向い" in label:
+            wind_class = "head"
+        elif "追い" in label:
+            wind_class = "tail"
+        elif "横" in label:
+            wind_class = "cross"
     cond_code = parse_int(fields[1])
     tide_times = None
     if len(fields) >= 9:
@@ -920,6 +938,7 @@ def parse_sui_tsv(text):
         "condition": "晴" if cond_code == 1 else None,
         "wind_speed": parse_int(fields[2]),
         "wind_dir": wind_dir,
+        "wind_class": wind_class,
         "water_temp": parse_float(fields[6]),
         "wave": parse_int(fields[4]),
         "tide_times": tide_times,
@@ -1449,7 +1468,7 @@ def build_output(date_str, venue, races, source_note):
         "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
         "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
         "今節成績は出走表発表時点のもの（当日の走りは含まない）。",
-        "風向は直前情報・結果ページの風向アイコン（is-windN）から推定したもの。",
+        "風向は直前情報・結果ページの風向アイコン（is-windN）から推定したもの。風の分類（wind_class）は boatcast 水面気象TSV の「（向い風）」「（追い風）」ラベルがあればそれを優先し、無ければ方位から判定する。",
     ]
     return {
         "date": date_str,

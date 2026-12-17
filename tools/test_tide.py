@@ -58,6 +58,18 @@ check("大村 tide_times", parse_sui_tsv(rows["24"])["tide_times"],
 check("鳴門 tide_times", parse_sui_tsv(rows["14"])["tide_times"],
       {"low": "05:29", "high": "12:54"})
 check("丸亀 気象も取れる", parse_sui_tsv(rows["15"])["temp"], 12.0)
+# T2b wind_class：TSV の場別ラベル（向い風/追い風）を保持する。
+# 方位コードからの全国一律分類と食い違う場があるため、ラベルが真の分類。
+# 丸亀 東(追い風)=tail は方位分類とも一致。江戸川 北(向い風)=head・
+# 大村 南(追い風)=tail・鳴門 北西(追い風)=tail は方位分類（横風/横風/
+# 向かい風）と食い違う。ラベル無し（横風相当）は None で方位分類に
+# フォールバックする。
+check("丸亀 wind_class", parse_sui_tsv(rows["15"])["wind_class"], "tail")
+check("丸亀 wind_dir", parse_sui_tsv(rows["15"])["wind_dir"], "東")
+check("江戸川 wind_class", parse_sui_tsv(rows["03"])["wind_class"], "head")
+check("大村 wind_class", parse_sui_tsv(rows["24"])["wind_class"], "tail")
+check("鳴門 wind_class", parse_sui_tsv(rows["14"])["wind_class"], "tail")
+check("ラベル無し wind_class", parse_sui_tsv("1637\t2\t3\t東\t3\t+12.0\t+16.0")["wind_class"], None)
 # 12/15 の docstring の例（丸亀：干潮 21:50・満潮 15:18。ユーザーの
 # 「満潮 ~15:29」と一致する範囲）。
 old_row = "2039\t1\t3\t北　　(向い風)\t3\t+10.0\t+16.0\t2150\t1518"
