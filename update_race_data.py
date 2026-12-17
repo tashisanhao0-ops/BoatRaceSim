@@ -38,6 +38,11 @@ TSV（直前情報の主経路）、Boatrace Open API（結果の主経路）か
        当日最初の開催場）のコピーで、index.html が読む単一ファイル。
        場選択UI（M3）まではこの方式で、複数場のデータが互いを上書きしない。
        前回値保持も場別ファイルから読む）
+  python3 update_race_data.py --mode ensure-racelist
+      （出走表の自己修復。今日の開催場のうち出走表ファイルが無い／不完全な
+       場を1場だけ取得する。ポーリングの tools/poll_beforeinfo.sh が各 tick
+       の終わりに呼ぶ。07:00ジョブの不発でもポーリングが自力で立ち上がる。
+       全場そろっていれば何もせず終了コード0。取得に失敗したら終了コード1）
 
 依存: requests, beautifulsoup4, lxml
 """
@@ -1313,11 +1318,15 @@ def write_pipeline_diag(diag, out_dir):
 #   exhibition_fetched: 直近の反復で本物の展示データが入ったレース [{jcd, rno, deadline}]
 #   next_deadline_at: 全開催場のうち最も近い締切（JST ISO）。当日分が全て終われば null
 #   waiting_for_racelist: 出走表待ちであること（真のときのみ存在）。
-#     出走表ファイルが無い tick では update_race_data.py が走らず、代わりに
+#     出走表ファイルが無い tick では beforeinfo の fetch が走らず、代わりに
 #     tools/poll_beforeinfo.sh の stamp_waiting_heartbeat が立てる。
-#     出走表が現れて通常 tick が走ると build_poll_heartbeat がハートビートを
-#     作り直す際に落とす（待機終了）。ウォッチドッグはこのフラグで
-#     「待機中」と「死亡」を区別する（2026-12-17の修正）。
+#     ただし tick の終わりには出走表の自己修復（ensure-racelist モード）が
+#     走るため、待機中でも update_race_data.py は出走表取得のために動く。
+#     ensure-racelist はハートビートを作り直さない（前回のものを引き継ぐ）
+#     ため、待機フラグは消えない。出走表が現れて通常 tick が走ると
+#     build_poll_heartbeat がハートビートを作り直す際に落とす（待機終了）。
+#     ウォッチドッグはこのフラグで「待機中」と「死亡」を区別する
+#     （2026-12-17の修正）。
 #   waiting_since: 待機が始まった時刻（JST ISO）。waiting_for_racelist が
 #     真のときのみ存在。待機中は引き継ぐ（開始時刻を維持する）。
 POLL_FAIL_THRESHOLD = 5  # 連続失敗がこの回数を超えたらポーリングジョブを失敗終了させる
@@ -1452,11 +1461,53 @@ def build_output(date_str, venue, races, source_note):
     }
 
 
+def _atomic_write_json(data, path):
+    """JSONを一時ファイルに書いて検証してからアトミックに置換する。
+
+    途中でプロセスが死んでも「ファイルはあるが中身が空／不完全」にならない
+    ようにする（2026-12-17の出走表自己修復で導入。Gemini指摘）。
+    検証：JSONとして読めること、日付が意図したものと一致すること、
+    races / jcds が意図したものと一致すること（ある場合）。
+    検証に失敗したら一時ファイルを消して例外を投げ、既存ファイルは残す。
+    一時ファイル名に PID を入れて、07:00出走表ジョブとポーリングが同時に
+    書いても衝突しないようにする。置換は os.replace（同一ファイルシステム上
+    のアトミックなリネーム）で、並行する書き手がいてもファイルが途切れた
+    状態にはならない（後勝ち）。
+    """
+    tmp_path = f"{path}.tmp.{os.getpid()}"
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        with open(tmp_path, encoding="utf-8") as f:
+            back = json.load(f)
+        if back.get("date") != data.get("date"):
+            raise ValueError(
+                f"atomic write validation failed: date mismatch "
+                f"({back.get('date')!r} != {data.get('date')!r})")
+        d_races = data.get("races")
+        if isinstance(d_races, list):
+            b_races = back.get("races")
+            if not isinstance(b_races, list) or len(b_races) != len(d_races):
+                raise ValueError(
+                    "atomic write validation failed: race count mismatch")
+        d_jcds = data.get("jcds")
+        if isinstance(d_jcds, list):
+            if back.get("jcds") != d_jcds:
+                raise ValueError(
+                    "atomic write validation failed: jcds mismatch")
+        os.replace(tmp_path, path)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
 def write_output(data, out_dir, filename="races_today.json"):
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, filename)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    _atomic_write_json(data, path)
     print(f"output written: {path} ({len(data['races'])} races)")
 
 
@@ -1546,8 +1597,7 @@ def write_venues_today(out_dir, date_str):
     if old == data:
         return False
     os.makedirs(out_dir, exist_ok=True)
-    with open(manifest_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    _atomic_write_json(data, manifest_path)
     return True
 
 
@@ -1917,13 +1967,135 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
 
 
 # ---------------------------------------------------------------------------
+# 出走表の自己修復（ensure-racelist モード）
+# ---------------------------------------------------------------------------
+# 2026-12-17朝の教訓：07:00の出走表の定時起動が発火せず、リポジトリに
+# 今日分の出走表が無かった。ポーリング（run #16）は出走表待ちで3時間
+# 空回りし、午前1Rの展示を取り逃した。GitHub Actions のスケジュール起動は
+# best-effort で確約されない（12/16は18:00・19:00・22:00が不発、
+# 12/17は07:00・08:00・09:00・10:00が不発で11:00だけ発火）。
+# そこでポーリング自身を自律型にする：tools/poll_beforeinfo.sh が各 tick の
+# 終わりに ensure-racelist を呼び、今日の開催場のうち出走表ファイルが
+# 無い／不完全な場を1場だけ取得する（Gemini監修 2026-12-17）。
+# 1回に1場だけなのは、ポーリングの tick（2分）をブロックしないため。
+# 全場の取得はシェルが tick ごとに呼ぶことで進む。代表場（丸亀）を先に
+# 取得して data/races_today.json を早く新しくする。
+# 取得は update_venue(mode="racelist") と同じ経路（前回値保持あり）。
+# 07:00ジョブと重なった場合の競合は、アトミックな書き込み
+# （_atomic_write_json）と前回値保持で吸収する（後勝ちで安全。出走表は
+# 日中に変わらず、展示データは前回値として引き継がれるため。push の競合は
+# commit_race_data.sh が処理する）。
+# 戻り値: 0 = 1場を取得して前進した／全場そろっている（やることが無い）。
+#         1 = 取得に失敗した／前進しなかった（シェルは待機してリトライする）。
+
+RACELIST_RACES_PER_DAY = 12  # 1場1日のレース数（出走表の完全性の判定に使う）
+
+
+def _racelist_file_race_count(out_dir, date_str, jcd):
+    """場別ファイルのレース数を返す。無効／日付不一致／レース無しなら 0。"""
+    path = _venue_output_path(out_dir, jcd)
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return 0
+    if d.get("date") != date_str:
+        return 0
+    races = d.get("races")
+    if not isinstance(races, list):
+        return 0
+    return len(races)
+
+
+def run_ensure_racelist(date, jcds, holding, state, out_dir, now_jst):
+    """ensure-racelist モードの本体。戻り値はプロセスの終了コード。"""
+    date_str = date.strftime("%Y-%m-%d")
+    if not jcds:
+        print("ensure-racelist: no venues for today")
+        return 1
+    # 代表場（丸亀が開催中なら丸亀）を先に取得する。それ以外は jcd 順。
+    primary_jcd = "15" if "15" in jcds else jcds[0]
+    ordered = [primary_jcd] + [c for c in jcds if c != primary_jcd]
+    target = None
+    for jcd in ordered:
+        if _racelist_file_race_count(out_dir, date_str, jcd) < RACELIST_RACES_PER_DAY:
+            target = jcd
+            break
+    if target is None:
+        print(f"ensure-racelist: all {len(jcds)} venues have racelist for {date_str}")
+        return 0
+    prev_count = _racelist_file_race_count(out_dir, date_str, target)
+    print(f"== ensure-racelist {target} {JCD_NAME.get(target, target)} "
+          f"{date_str} (prev {prev_count} races) ==")
+    prev_diag = load_previous_diag(out_dir)
+    diag = {
+        "generated_at": now_jst.isoformat(timespec="seconds"),
+        "date": date_str,
+        "mode": "ensure-racelist",
+        "venues": {},
+        "aborted_403": False,
+    }
+    # ハートビートは前回の診断ファイルから引き継ぐ（消さない。
+    # beforeinfo モード以外では build_poll_heartbeat が走らないため）。
+    prev_hb = prev_diag.get("poll_heartbeat")
+    if prev_hb:
+        diag["poll_heartbeat"] = prev_hb
+    try:
+        races, venue, vdiag = update_venue(
+            target, date, "racelist", state, out_dir,
+            holding=holding, now_jst=now_jst)
+    except FetchAborted as e:
+        print(f"  ensure-racelist aborted: {e}")
+        diag["venues"][target] = {"name": JCD_NAME.get(target, target),
+                                  "status": "aborted_403", "reason": str(e),
+                                  "races": {}}
+        diag["aborted_403"] = state.aborted
+        write_pipeline_diag(diag, out_dir)
+        return 1
+    except Exception as e:  # noqa: BLE001 - 失敗は終了コードでシェルに伝える
+        print(f"  ensure-racelist failed: {type(e).__name__}: {e}")
+        diag["venues"][target] = {"name": JCD_NAME.get(target, target),
+                                  "status": "failed",
+                                  "reason": f"{type(e).__name__}: {e}",
+                                  "races": {}}
+        write_pipeline_diag(diag, out_dir)
+        return 1
+    diag["venues"][target] = vdiag
+    new_count = len(races)
+    if races:
+        source_note = (
+            "boatrace.jp 公式出走表・直前情報・結果"
+            "（直前情報は race.boatcast.jp のTSVを主経路とし、"
+            "取れない場合は公式HTMLにフォールバック）。"
+            "カード類のデータは使っていない。"
+        )
+        data = build_output(date_str, venue, races, source_note)
+        write_output_if_changed(data, out_dir, f"races_today_{target}.json")
+        if target == primary_jcd:
+            write_output_if_changed(data, out_dir, "races_today.json")
+        write_venues_today(out_dir, date_str)
+    diag["aborted_403"] = state.aborted
+    diag["updated_races"] = new_count
+    write_pipeline_diag(diag, out_dir)
+    # 進捗：レース数が増えたら前進。増えなければ（403で同じ数しか取れない等）
+    # 失敗扱いにしてシェルのバックオフに任せる。
+    if new_count > prev_count:
+        print(f"ensure-racelist: {target} {prev_count} -> {new_count} races")
+        return 0
+    print(f"ensure-racelist: {target} no progress "
+          f"({prev_count} -> {new_count} races)")
+    return 1
+
+
+# ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="BoatRaceSim データ自動取得（M2）")
     p.add_argument("--mode", required=True,
-                   choices=["racelist", "beforeinfo", "results", "all"],
+                   choices=["racelist", "beforeinfo", "results", "all",
+                            "ensure-racelist"],
                    help="取得モード")
     p.add_argument("--date", default=None,
                    help="対象日 YYYY-MM-DD（省略時は当日 JST）")
@@ -1971,6 +2143,12 @@ def main(argv=None):
     if not jcds:
         print("対象の開催場が見つからなかった")
         return 1
+
+    if args.mode == "ensure-racelist":
+        # 出走表の自己修復：1場だけ取得する（ポーリングの tick から呼ぶ）。
+        # 開催場の解決（holding → スケジュール）は上で済ませてある。
+        return run_ensure_racelist(date, jcds, holding, state,
+                                   args.out_dir, now_jst)
 
     diag = {
         "generated_at": now_jst.isoformat(timespec="seconds"),

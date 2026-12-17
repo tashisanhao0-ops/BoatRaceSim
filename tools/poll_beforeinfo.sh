@@ -20,6 +20,21 @@
 # ファイルが現れた後の tick から自動で拾い始める。ファイルが無い場の
 # 出走表HTML取得（遅い・403の恐れ）に時間を取られないための絞り込み。
 #
+# 出走表の自己修復（2026-12-17の教訓）：07:00ジョブが発火しなかった朝、
+# ポーリングは出走表待ちで3時間空回りした。GitHub Actions のスケジュール
+# 起動は best-effort で確約されない。そこで各 tick の終わりに
+# `update_race_data.py --mode ensure-racelist` を呼び、今日の開催場のうち
+# 出走表ファイルが無い／不完全な場を1場だけ取得する。ポーリングが先で取得は
+# そのあと。出走表が一部ある場合、レースが差し迫っている tick では取得せず
+# 既にある場のポーリングを優先する。出走表が全く無い場合はレースが
+# 差し迫っていても取得を試みる（ポーリングするものが無いため遅らせるものが
+# 無い）。取得に失敗したら10分（RACELIST_RETRY_SECONDS）だけ間を空けて
+# リトライする（2分おきに連打しない）。取得できたら次の tick からその場を
+# ポーリングする。全場そろったことが確認できたら、この run ではもう試みない。
+# 07:00ジョブと重なった場合の競合は、アトミックな書き込みと前回値保持で
+# 吸収する（後勝ちで安全。詳細は update_race_data.py の ensure-racelist
+# のコメントと docs/OPERATIONS.md §4）。
+#
 # 起動は毎時（08:00〜21:00 JST）。1 run は次の毎時起動＋5分まで回す
 # （65分。21:00 JST の run だけ22:00 JST の結果ジョブと重ならないよう
 # 22:00 JST で終える）。開始時にリポジトリ上のハートビートを見て、
@@ -47,14 +62,18 @@
 #   --heartbeat）。リポジトリ上の last_poll_at は最大で約5分遅れるため、
 #   第1段の10分判定には約4分の余裕がある。
 #   出走表待ちの tick でもハートビートを更新・コミットする（2026-12-17の
-#   教訓：出走表が無いと fetch が走らず、ハートビートが更新されないため、
-#   ウォッチドッグは「待機中」と「死亡」を区別できなかった）。待機中は
-#   last_poll_at だけを更新し、waiting_for_racelist=true と waiting_since
-#   を立てる（last_success_at は触らない。liveness と readiness の分離。
-#   Gemini監修 2026-12-17）。コミットは開始時1回＋1時間に1回に間引く
-#   （2分おきのコミットは履歴を汚すため）。ウォッチドッグは待機中は
-#   last_poll_at だけを生死判定に使い（しきい値90分）、待機が30分以上
-#   続いたら「出走表が遅れている」として知らせる。
+#   教訓：出走表が無いと beforeinfo の fetch が走らず、ハートビートが更新
+#   されないため、ウォッチドッグは「待機中」と「死亡」を区別できなかった）。
+#   待機中は last_poll_at だけを更新し、waiting_for_racelist=true と
+#   waiting_since を立てる（last_success_at は触らない。liveness と
+#   readiness の分離。Gemini監修 2026-12-17）。コミットは開始時1回＋
+#   1時間に1回に間引く（2分おきのコミットは履歴を汚すため）。
+#   ウォッチドッグは待機中は last_poll_at だけを生死判定に使い（しきい値90分）、
+#   待機が30分以上続いたら「出走表が遅れている」として知らせる。
+#   なお待機中の tick でも、tick の終わりに出走表の自己修復
+#   （ensure-racelist）が走る。取得に失敗したら待機が続き、取得できたら
+#   次の tick から通常ポーリングになる（待機フラグは build_poll_heartbeat
+#   がハートビートを作り直す際に消える）。
 #   python がクラッシュ等でハートビートを書けなかった反復は
 #   tools/record_poll_failure.py が追記する。取得は成功したがその後の
 #   push が失敗した反復も、--force で push 失敗として記録する（成功
@@ -109,6 +128,18 @@ POLL_ALIVE_RECHECK_SECONDS="${POLL_ALIVE_RECHECK_SECONDS:-60}"
 POLL_MAX_WAIT_SECONDS="${POLL_MAX_WAIT_SECONDS:-4500}"
 POLL_FALLBACK_WAIT_SECONDS="${POLL_FALLBACK_WAIT_SECONDS:-300}"
 POLL_SKIP_ALIVE_CHECK="${POLL_SKIP_ALIVE_CHECK:-0}"
+
+# 出走表の自己修復（ensure-racelist）の設定（2026-12-17の教訓）。
+# 07:00の出走表ジョブが不発でも、ポーリングが自力で出走表を取りに行く。
+#   RACELIST_RETRY_SECONDS: 出走表の取得に失敗したあと、次に試みるまでの
+#     間隔（秒。既定600=10分）。成功したときは次の tick ですぐ次の場を
+#     取りに行く（前進しているため連打ではない）。失敗だけを間引く。
+#   RACELIST_IMMINENT_MINUTES: レースの締切がこの分数以内に迫っている
+#     tick では出走表の取得をしない（ポーリングを優先する）。
+#   RACELIST_SKIP_SELF_HEAL=1: 自己修復をしない（テスト用）。
+RACELIST_RETRY_SECONDS="${RACELIST_RETRY_SECONDS:-600}"
+RACELIST_IMMINENT_MINUTES="${RACELIST_IMMINENT_MINUTES:-25}"
+RACELIST_SKIP_SELF_HEAL="${RACELIST_SKIP_SELF_HEAL:-0}"
 
 # リモートの診断ファイルから poll_heartbeat を読む。
 # 成功すれば "LAST_EPOCH EXPECTED_END_EPOCH" を出力する（欠けている項目は空）。
@@ -221,6 +252,10 @@ PYEOF
 # ここでは前回コミットから1時間以上経っている場合だけ呼ぶため、5分間引き
 # には当たらない（1時間＞5分）。
 WAITING_ATTEMPT_AT=0
+# 出走表の自己修復の状態（tick をまたいで保持するシェル変数）。
+RACELIST_COMPLETE=0   # 1: 全場の出走表がそろっていると確認済み（この run ではもう試みない）
+RACELIST_FAILED=0     # 1: 前回の取得が失敗した（バックオフ中）
+RACELIST_ATTEMPT_AT=0 # 前回の取得を試みた時刻（UNIX秒）
 maybe_commit_waiting_heartbeat() {
   local now last_diag_commit
   now=$(date +%s)
@@ -236,6 +271,64 @@ maybe_commit_waiting_heartbeat() {
     echo "poll tick $TICK: waiting heartbeat commit failed; will retry in 10 min" >&2
   fi
   return 0
+}
+
+# レースの締切が RACELIST_IMMINENT_MINUTES 分以内に迫っているか。
+# 迫っている場合は 0（真）を返す（出走表の取得よりポーリングを優先するため）。
+# ファイルが無い（出走表がまだ無い）場合は迫っているレースは無いので
+# 1（偽）を返す。判定に失敗した場合は進むことを優先して 1 を返す。
+race_imminent() {
+  python3 - "$RACELIST_IMMINENT_MINUTES" <<'PYEOF'
+import datetime, glob, json, sys
+minutes = int(sys.argv[1])
+now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+today = now.date().isoformat()
+for f in glob.glob("data/races_today_??.json"):
+    try:
+        d = json.load(open(f))
+    except Exception:
+        continue
+    if d.get("date") != today:
+        continue
+    for r in d.get("races", []):
+        dl = r.get("deadline")
+        if not dl:
+            continue
+        try:
+            hh, mm = dl.split(":")
+            dl_dt = now.replace(hour=int(hh), minute=int(mm),
+                                second=0, microsecond=0)
+        except ValueError:
+            continue
+        delta = (dl_dt - now).total_seconds() / 60.0
+        if 0 <= delta <= minutes:
+            sys.exit(0)
+sys.exit(1)
+PYEOF
+}
+
+# 出走表の自己修復を1回試みる（1場だけ取得する）。
+# 戻り値 0: 取得して前進した／全場そろっている。1: 失敗した。
+# 全場そろっている場合（出力に "have racelist for" がある）は
+# RACELIST_COMPLETE=1 を立て、この run ではもう試みない。
+# （当日の開催場は朝に決まるため、そろった後に増えることはない。
+#  次の毎時起動は新しい run なのでまた確認する。）
+try_ensure_racelist() {
+  local out rc
+  RACELIST_ATTEMPT_AT=$(date +%s)
+  # shellcheck disable=SC2086
+  out=$(python3 update_race_data.py --mode ensure-racelist $DATE_ARG 2>&1)
+  rc=$?
+  echo "$out"
+  if [ "$rc" -eq 0 ]; then
+    RACELIST_FAILED=0
+    if printf '%s\n' "$out" | grep -q "have racelist for"; then
+      RACELIST_COMPLETE=1
+    fi
+    return 0
+  fi
+  RACELIST_FAILED=1
+  return 1
 }
 
 # 他のポーリングが生きていれば、引き継ぎ時刻まで待つ。
@@ -472,6 +565,29 @@ while [ "$(date +%s)" -lt "$END" ]; do
     if [ "${CONSEC_FAIL:-0}" -ge 5 ]; then
       echo "poll tick $TICK: $CONSEC_FAIL consecutive failures; failing the job so the next hourly run restarts it" >&2
       exit 1
+    fi
+  fi
+  # 出走表の自己修復（2026-12-17の教訓）：07:00ジョブが不発でも、ポーリングが
+  # 自力で出走表を取りに行く。1 tick に1場だけ取得する（tick をブロックしない）。
+  # ポーリング（上の分岐）が先で、取得はそのあと。取得できたら次の tick から
+  # その場をポーリングする。取得に失敗したら RACELIST_RETRY_SECONDS だけ
+  # 間を空けてリトライする（2分おきに boatcast / boatrace.jp を叩き続けない）。
+  # 出走表が一部ある場合、レースが差し迫っている tick ではポーリングを優先して
+  # 取得しない。出走表が全く無い場合は取得を試みる（遅らせるポーリングが無い）。
+  # 全場そろったことが確認できたら、この run ではもう試みない。
+  # 優先順位：取得を試みて失敗したら待機（waiting_for_racelist）、
+  # 取得できたら通常ポーリングへ。待機ハートビートは上の分岐が立てる。
+  if [ "$RACELIST_COMPLETE" != 1 ] && [ "$RACELIST_SKIP_SELF_HEAL" != 1 ]; then
+    # 出走表が全く無い場合は、レースが差し迫っていても取得を試みる
+    # （ポーリングするものが無いため、取得がポーリングを遅らせることはない。
+    #  boatrace.jp が午前中に復旧した場合も、ここで拾い直せる）。
+    # 出走表が一部ある場合だけ、レースが差し迫っている tick では取得せず、
+    # 既にある場のポーリングを優先する。
+    if [ -z "$JCDS" ] || ! race_imminent; then
+      NOW_EPOCH=$(date +%s)
+      if [ "$RACELIST_FAILED" != 1 ] || [ $(( NOW_EPOCH - RACELIST_ATTEMPT_AT )) -ge "$RACELIST_RETRY_SECONDS" ]; then
+        try_ensure_racelist || true
+      fi
     fi
   fi
   # 次のINTERVAL境界まで待つ（取得がINTERVALを超えたら即次へ）
