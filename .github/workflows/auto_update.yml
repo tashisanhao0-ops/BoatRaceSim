@@ -210,7 +210,12 @@ jobs:
           # 失敗を握りつぶすと「成功なのにデータが無い」になる。
           # 診断ファイルは後続のコミットステップ（if: always()）が必ず
           # コミットするため、失敗しても診断は残る。
-          python3 update_race_data.py $ARGS
+          # -u（unbuffered）で回す。2026-12-17 run #17 の教訓：
+          # 出走表取得は13場×12レースで約30分かかるが、python の標準出力は
+          # パイプ時にブロックバッファされるため、-u 無しだと17分以上ログが
+          # 1行も出ず「ハングしている」ように見えた。-u で場ごとの進捗
+          # （"== jcd =="）がリアルタイムに出る。
+          python3 -u update_race_data.py $ARGS
 
       - name: 学習の自動追記と較正レポート
         if: always() && steps.mode.outputs.mode == 'results'
