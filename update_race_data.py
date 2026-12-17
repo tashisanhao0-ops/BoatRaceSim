@@ -96,6 +96,17 @@ MAX_RETRIES = 3          # fetchのリトライ回数（初回＋3回＝最大4�
 RETRY_SLEEP_SEC = 2.0    # リトライ間隔
 ABORT_403_THRESHOLD = 5  # 403がこの回数連続したら残りの取得を打ち切る
 
+# 3連単オッズ（odds3tページ）の取得窓と更新間隔（2026-12-17、修正6件目）。
+# Boatrace Open API には事前オッズが無い（結果の払戻のみ）ため、boatrace.jp の
+# odds3t ページから取る。結果ページは Actions から 403 だが、オッズページは
+# 2026-12-17 に VM から HTTP 200 で取得できることを確認済み（odds3tf は
+# URL誤りで「システムエラー」ページになるため odds3t を使う）。
+# 期待値（確率×オッズ）で買い目を並べ替えるための入力。シムの確率計算は変えない。
+ODDS_WINDOW_MIN = 60       # 締切この分数以内のレースをオッズ取得の対象にする
+ODDS_REFRESH_MIN = 10      # 締切10分より前の更新間隔（分）
+ODDS_REFRESH_NEAR_MIN = 2  # 締切10分以内の更新間隔（分。締切直前の変動に追従）
+ODDS_MIN_COMBOS = 50       # パース結果の最低組み合わせ数（欠場で60通りになるため50）
+
 DATA_DIR = "data"
 OUTPUT_FILE = os.path.join(DATA_DIR, "races_today.json")
 DIAG_FILE = os.path.join(DATA_DIR, "pipeline_diag.json")
@@ -1019,6 +1030,91 @@ def fetch_beforeinfo(jcd, date, rno, state):
 
 
 # ---------------------------------------------------------------------------
+# パース・取得：3連単オッズ（2026-12-17、修正6件目）
+# ---------------------------------------------------------------------------
+
+def parse_trifecta_odds_html(html):
+    """boatrace.jp の3連単オッズページ（odds3t）をパースする。
+
+    戻り値: {組合せ "1-2-3": オッズ(float)}。120通り（欠場時は60通り）。
+    システムエラーページ・オッズ表が無い・組み合わせ数が少なすぎる場合は None。
+
+    表の構造（2026-12-17、江戸川6Rで確認）:
+    - thead に1着艇（1〜6号艇）が6グループ並ぶ。
+    - tbody は20行。1行は6グループ分で、各グループは (2着艇, 3着艇, オッズ)
+      の3セル。ただし2着艇のセルは rowspan=4 のため、4行に1回しか現れない
+      （現れない行は (3着艇, オッズ) の2セルだけ）。
+    - 1着艇はグループの位置（0〜5 → 1〜6号艇）で決まる。
+    - オッズが「-」など数値でない組み合わせ（欠場艇絡み）は飛ばす。
+    """
+    if not html or "オッズ（3連単）" not in html:
+        return None
+    soup = BeautifulSoup(html, "html.parser")
+    odds = {}
+    second = {}  # グループ -> 現在の2着艇（rowspanの持ち越し）
+    for table in soup.find_all("table"):
+        tbody = table.find("tbody")
+        if tbody is None:
+            continue
+        rows = tbody.find_all("tr")
+        if len(rows) < 20:
+            continue
+        if not table.find("td", class_="oddsPoint"):
+            continue
+        for row in rows:
+            cells = [norm_text(c.get_text(" ", strip=True))
+                     for c in row.find_all(["td", "th"])]
+            if len(cells) == 18:
+                # 2着艇あり（4行に1回）
+                for g in range(6):
+                    b2, b3, o = cells[g * 3], cells[g * 3 + 1], cells[g * 3 + 2]
+                    second[g] = b2
+                    ov = parse_float(o)
+                    if ov is not None:
+                        odds[f"{g + 1}-{b2}-{b3}"] = ov
+            elif len(cells) == 12:
+                # 2着艇は持ち越し
+                for g in range(6):
+                    b3, o = cells[g * 2], cells[g * 2 + 1]
+                    b2 = second.get(g)
+                    if b2 is None:
+                        continue
+                    ov = parse_float(o)
+                    if ov is not None:
+                        odds[f"{g + 1}-{b2}-{b3}"] = ov
+            # それ以外の行は無視
+        break
+    if len(odds) < ODDS_MIN_COMBOS:
+        return None
+    # 検証：同じ艇の重複が無いこと（キーの紐付けミスは全損につながるため）
+    for combo in odds:
+        parts = combo.split("-")
+        if len(parts) != 3 or len(set(parts)) != 3:
+            return None
+    return odds
+
+
+def fetch_trifecta_odds(jcd, date, rno, state):
+    """3連単オッズを1レース分取得する。戻り値: {組合せ: オッズ}。
+    取れなければ None（呼び出し側は前回値を保持する）。
+    Open APIには事前オッズが無いため boatrace.jp の odds3t ページを使う。
+    403が連続した場合は FetchAborted を投げ、呼び出し側は残りを打ち切る。
+    """
+    hd = date.strftime("%Y%m%d")
+    url = f"{BASE_PC}/odds3t?rno={rno}&jcd={jcd}&hd={hd}"
+    try:
+        html, _status = fetch_race_page(url, state)
+    except FetchAborted:
+        raise
+    except Exception:
+        return None
+    try:
+        return parse_trifecta_odds_html(html)
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------------------
 # パース：結果
 # ---------------------------------------------------------------------------
 
@@ -1779,6 +1875,7 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
                             b[k] = ob.get(k, b.get(k))
                     race["weather"] = old.get("weather")
                     race["result"] = old.get("result")
+                    race["odds"] = old.get("odds")
                     race["entry"] = old.get("entry", race["entry"])
                     race["prev_inside_win"] = old.get("prev_inside_win", False)
                     race["prev_big_payout"] = old.get("prev_big_payout", False)
@@ -1921,6 +2018,66 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
                 diag(rno, "beforeinfo", "failed",
                      reason=f"{type(e).__name__}: {e}（前回値を保持）")
             time.sleep(SLEEP_SEC)
+
+        # --- 3連単オッズの取得（beforeinfo モードのみ。2026-12-17、修正6件目） ---
+        # Open APIには事前オッズが無いため boatrace.jp の odds3t ページから取る。
+        # 対象は締切60分以内で、オッズが無いか古いレースだけ。更新間隔は
+        # 締切10分より前は10分、締切10分以内は2分（締切直前の変動に追従）。
+        # 取得できなければ前回値を保持し、オッズ無しとして確率順にフォールバック
+        # する（ポーリングを止めない）。オッズは買い目の並べ替えのみに使い、
+        # シムの確率計算は変えない。
+        if mode == "beforeinfo":
+            if now_jst is None:
+                now_jst = datetime.datetime.now(JST)
+            for rno in sorted(races_by_rno.keys()):
+                if state.aborted:
+                    break
+                race = races_by_rno[rno]
+                dl = race.get("deadline")
+                if not dl:
+                    continue
+                try:
+                    hh, mm = dl.split(":")
+                    dl_dt = now_jst.replace(hour=int(hh), minute=int(mm),
+                                            second=0, microsecond=0)
+                except (ValueError, AttributeError):
+                    continue
+                delta_min = (dl_dt - now_jst).total_seconds() / 60.0
+                if delta_min < 0 or delta_min > ODDS_WINDOW_MIN:
+                    continue
+                odds_old = race.get("odds") or {}
+                updated_at = odds_old.get("updated_at")
+                age_min = None
+                if isinstance(updated_at, str) and updated_at:
+                    try:
+                        age_min = (now_jst - datetime.datetime.fromisoformat(
+                            updated_at)).total_seconds() / 60.0
+                    except ValueError:
+                        age_min = None
+                refresh = (ODDS_REFRESH_NEAR_MIN if delta_min <= 10
+                           else ODDS_REFRESH_MIN)
+                if odds_old.get("trifecta") and age_min is not None \
+                        and age_min < refresh:
+                    continue
+                try:
+                    trifecta = fetch_trifecta_odds(jcd, date, rno, state)
+                except FetchAborted as e:
+                    diag(rno, "odds", "aborted", reason=str(e))
+                    break
+                except Exception as e:  # noqa: BLE001
+                    diag(rno, "odds", "failed",
+                         reason=f"{type(e).__name__}: {e}（前回値を保持）")
+                    continue
+                if trifecta:
+                    race["odds"] = {
+                        "trifecta": trifecta,
+                        "updated_at": now_jst.isoformat(timespec="seconds"),
+                    }
+                    diag(rno, "odds", "ok", reason=f"{len(trifecta)}通り")
+                else:
+                    diag(rno, "odds", "no_odds",
+                         reason="オッズ表が無い／パース失敗（前回値を保持）")
+                time.sleep(SLEEP_SEC)
 
         # --- 結果の拾い（beforeinfo モードのみ。2026-12-16 17:10 の指摘の修正） ---
         # 22:00 の results ジョブだけでは日中は結果がアプリに出ないため、

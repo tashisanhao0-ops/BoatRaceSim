@@ -443,5 +443,61 @@ check('U6 逃げ率：カドの強さは escapeProb を変えない（到達順�
   assert.strictEqual(pFast, pSlow, `escapeProb fast=${pFast} slow=${pSlow}`);
 });
 
+// ---- U7 期待値ランキング（2026-12-17、修正6件目：オッズ導入） ----
+// オッズがある場合、確率 1.0% 以上の候補を期待値（確率×オッズ）順に並べ替える。
+// 1.0% 未満の高オッズ（宝くじ）は除外される。オッズが無ければ確率順のまま。
+// 合成シム（generateBets は sim.trifecta だけを見る）。
+function synthSim(triProbs) {
+  return { trifecta: triProbs, probs: {}, scores: {}, escapeRate: 0.5,
+    scenario: {}, n: 10000 };
+}
+const EV_PROBS = {
+  '1-2-3': 0.10, '1-2-4': 0.08, '1-3-2': 0.07, '2-1-3': 0.06,
+  '2-3-1': 0.05, '3-1-2': 0.04, '3-2-1': 0.03, '4-1-2': 0.02,
+  '5-1-2': 0.015, '6-1-2': 0.005, '1-2-5': 0.012, '1-2-6': 0.011,
+};
+const EV_ODDS = {
+  '1-2-3': 10.0, '1-2-4': 12.0, '1-3-2': 20.0, '2-1-3': 15.0,
+  '2-3-1': 30.0, '3-1-2': 25.0, '3-2-1': 40.0, '4-1-2': 50.0,
+  '5-1-2': 100.0, '6-1-2': 500.0, '1-2-5': 10.0, '1-2-6': 10.0,
+};
+// 期待値：2-3-1=1.50、5-1-2=1.50、1-3-2=1.40、3-2-1=1.20、
+// 1-2-3=1.00、3-1-2=1.00、4-1-2=1.00、1-2-4=0.96、2-1-3=0.90。
+// 6-1-2 は EV 2.50 で最大だが確率 0.5% で 1.0% の下限に届かず除外される。
+check('U7 オッズあり：期待値順に並ぶ（6-1-2 は確率下限で除外）', () => {
+  const race = synthRace({ odds: { trifecta: EV_ODDS, updated_at: '2026-12-17T12:00:00+09:00' } });
+  const bets = engine.generateBets(race, synthSim(EV_PROBS));
+  assert.strictEqual(bets.evRanked, true, 'evRanked should be true');
+  assert.deepStrictEqual(bets.bets.map(b => b.combo),
+    ['2-3-1', '5-1-2', '1-3-2', '3-2-1', '1-2-3', '3-1-2'],
+    `EV bets=[${bets.bets.map(b => b.combo).join(',')}]`);
+  assert.ok(!bets.bets.some(b => b.combo === '6-1-2'), '6-1-2 must be excluded by the 1.0% floor');
+  const b0 = bets.bets[0];
+  assert.strictEqual(b0.odds, 30.0, `2-3-1 odds: ${b0.odds}`);
+  assert.ok(Math.abs(b0.ev - 1.50) < 1e-9, `2-3-1 ev: ${b0.ev}`);
+});
+check('U7 オッズなし：確率順のまま（evRanked=false）', () => {
+  const race = synthRace();
+  const bets = engine.generateBets(race, synthSim(EV_PROBS));
+  assert.strictEqual(bets.evRanked, false, 'evRanked should be false');
+  assert.deepStrictEqual(bets.bets.map(b => b.combo),
+    ['1-2-3', '1-2-4', '1-3-2', '2-1-3', '2-3-1', '3-1-2'],
+    `prob bets=[${bets.bets.map(b => b.combo).join(',')}]`);
+  assert.ok(bets.bets.every(b => b.odds == null && b.ev == null), 'no odds/ev without odds');
+});
+check('U7 1.0%以上が6点未満なら確率上位6点を候補にする', () => {
+  // 1.0% 以上が 3点だけ。候補は確率上位6点になり、期待値順に並ぶ。
+  const probs = { '1-2-3': 0.10, '1-2-4': 0.08, '1-3-2': 0.07,
+    '2-1-3': 0.005, '2-3-1': 0.004, '3-1-2': 0.003 };
+  const odds = { '1-2-3': 10.0, '1-2-4': 12.0, '1-3-2': 50.0,
+    '2-1-3': 100.0, '2-3-1': 100.0, '3-1-2': 100.0 };
+  const race = synthRace({ odds: { trifecta: odds, updated_at: '2026-12-17T12:00:00+09:00' } });
+  const bets = engine.generateBets(race, synthSim(probs));
+  // 期待値：1-3-2=3.50、1-2-3=1.00、1-2-4=0.96、2-1-3=0.50、2-3-1=0.40、3-1-2=0.30
+  assert.deepStrictEqual(bets.bets.map(b => b.combo),
+    ['1-3-2', '1-2-3', '1-2-4', '2-1-3', '2-3-1', '3-1-2'],
+    `fallback bets=[${bets.bets.map(b => b.combo).join(',')}]`);
+});
+
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

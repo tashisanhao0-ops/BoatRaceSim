@@ -516,14 +516,45 @@ function enforceCaps(bets, combos) {
     const repl = combos.find(okReplacement)
       || combos.find(c => !used[c.combo] && c.combo.split('-')[worst.pos] !== worst.boat);
     if (!repl) return bets;
-    bets[cand.i] = { combo: repl.combo, prob: repl.prob, adjusted: true };
+    bets[cand.i] = { combo: repl.combo, prob: repl.prob, odds: repl.odds, ev: repl.ev, adjusted: true };
   }
   return bets;
 }
 function generateBets(race, sim) {
-  const combos = Object.keys(sim.trifecta).map(k => ({ combo: k, prob: sim.trifecta[k] }))
-    .sort((a, b) => b.prob - a.prob);
-  let bets = combos.slice(0, 6).map(c => ({ combo: c.combo, prob: c.prob, adjusted: false }));
+  // オッズ（修正6件目）：race.odds.trifecta があれば期待値で並べ替える。
+  // 期待値 = 確率 × オッズ。低確率の高オッズ（宝くじ的な買い目）が上位に
+  // 来ないよう、候補は確率 1.0% 以上に絞る（1万回試行で100回以上＝統計的に
+  // 意味のある水準。Gemini監修 2026-12-17：固定の順位切りではなく確率の
+  // 下限値で絞る）。1.0% 以上が6点に満たないレースでは確率上位6点を候補に
+  // する。オッズが無ければ従来通り確率順。シムの確率計算は変えない。
+  const oddsMap = (race.odds && race.odds.trifecta) || null;
+  const hasOdds = !!oddsMap;
+  let combos = Object.keys(sim.trifecta).map(k => {
+    const prob = sim.trifecta[k];
+    const o = hasOdds ? oddsMap[k] : null;
+    const od = (typeof o === 'number' && o > 0) ? o : null;
+    return { combo: k, prob: prob, odds: od, ev: (od != null ? prob * od : null) };
+  });
+  let ranked;
+  if (hasOdds) {
+    const pool = combos.filter(c => c.prob >= 0.01);
+    const base = pool.length >= 6 ? pool
+      : combos.slice().sort((a, b) => b.prob - a.prob).slice(0, 6);
+    // 期待値順（オッズが無い組み合わせは最後尾）。同値は確率順。
+    ranked = base.slice().sort((a, b) => {
+      const ea = (a.ev == null ? -1 : a.ev), eb = (b.ev == null ? -1 : b.ev);
+      return eb - ea || b.prob - a.prob;
+    });
+    // enforceCaps の補充用に、候補外の組み合わせを確率順で後ろに並べる。
+    const inPool = {};
+    base.forEach(c => { inPool[c.combo] = true; });
+    const rest = combos.filter(c => !inPool[c.combo]).sort((a, b) => b.prob - a.prob);
+    combos = ranked.concat(rest);
+  } else {
+    combos = combos.sort((a, b) => b.prob - a.prob);
+    ranked = combos;
+  }
+  let bets = ranked.slice(0, 6).map(c => ({ combo: c.combo, prob: c.prob, odds: c.odds, ev: c.ev, adjusted: false }));
   // 鉄則4：1頭への依存は全体の2/3以下（軸＝1着、対抗＝2着の出現回数で判定。準優勝戦・優勝戦・進入固定は例外）
   // 注意：全ての位置での出現回数で数えると、強い2艇が絡む買い目ばかりになり満たせないうえ
   // 良い買い目を壊して振動するため、軸・対抗の位置だけで判定する（設計書§7.1の文言通り）。
@@ -545,13 +576,16 @@ function generateBets(race, sim) {
         if (parts[0] === fw || parts[1] === fw) continue;
         const nc = parts[0] + '-' + parts[1] + '-' + fw;
         if (bets.some(c => c.combo === nc)) continue;
-        bets[x.i] = { combo: nc, prob: sim.trifecta[nc] || 0, adjusted: true };
+        const nprob = sim.trifecta[nc] || 0;
+        const nodds = hasOdds ? oddsMap[nc] : null;
+        const nod = (typeof nodds === 'number' && nodds > 0) ? nodds : null;
+        bets[x.i] = { combo: nc, prob: nprob, odds: nod, ev: (nod != null ? nprob * nod : null), adjusted: true };
         break;
       }
     }
   }
   const total = bets.length * 100; // 鉄則6：合計は出す前に足し直す（100円×点数）
-  return { bets: bets, total: total };
+  return { bets: bets, total: total, evRanked: hasOdds };
 }
 /*__SIM_ENGINE_END__*/
 </script>
@@ -651,13 +685,24 @@ function renderRace() {
   }).join('');
 
   const scen = sim.scenario;
-  const betsHtml = bets.bets.map((b, i) => {
+  // 表示だけランキング順に並べ替える（鉄則4・鉄則3の差し替えで選択順が崩れるため。
+  // generateBets の返り値（学習記録が読む順序）は変えない。コピーを並べ替える）。
+  const displayBets = bets.bets.slice().sort((a, b) => {
+    if (bets.evRanked) {
+      const ea = (a.ev == null ? -1 : a.ev), eb = (b.ev == null ? -1 : b.ev);
+      return eb - ea || b.prob - a.prob;
+    }
+    return b.prob - a.prob;
+  });
+  const betsHtml = displayBets.map((b, i) => {
     const parts = b.combo.split('-');
     return '<div class="flex items-center gap-2 bg-white border border-sky-100 rounded-lg px-2.5 py-2 mb-1.5">' +
       '<span class="text-xs text-slate-400 w-4">' + (i + 1) + '</span>' +
       parts.map(wk => '<span class="waku-chip ' + WAKU_COLOR[wk] + '">' + wk + '</span>').join('<span class="text-slate-400 text-xs">-</span>') +
       '<span class="font-bold">' + b.combo + '</span>' +
       '<span class="ml-auto text-sm text-slate-600">' + pct(b.prob) + '</span>' +
+      (b.odds != null ? '<span class="text-[11px] text-slate-500">' + b.odds.toFixed(1) + '倍</span>' : '') +
+      (b.ev != null ? '<span class="text-[11px] font-bold ' + (b.ev >= 1 ? 'text-emerald-600' : 'text-slate-400') + '">EV ' + b.ev.toFixed(2) + '</span>' : '') +
       (b.adjusted ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-1 rounded">調整</span>' : '') +
       '<span class="text-sm">100円</span></div>';
   }).join('');
@@ -693,7 +738,8 @@ function renderRace() {
       '<span class="text-[11px] text-slate-400 ml-2">試行回数 ' + sim.n.toLocaleString() + '回・シード ' + s.seed + '</span>' +
     '</section>' +
     '<section><h3 class="font-bold text-sm mb-1.5">出走表＋スコア（90中心スケール）</h3>' + boatsHtml + '</section>' +
-    '<section class="mt-3"><h3 class="font-bold text-sm mb-1.5">買い目（3連単・100円×6点）</h3>' + betsHtml +
+    '<section class="mt-3"><h3 class="font-bold text-sm mb-1.5">買い目（3連単・100円×6点）' +
+      (bets.evRanked ? '<span class="text-[11px] font-normal text-emerald-600 ml-1">期待値順（オッズあり）</span>' : '<span class="text-[11px] font-normal text-slate-400 ml-1">確率順（オッズ未取得）</span>') + '</h3>' + betsHtml +
       '<div class="text-right font-bold text-sky-900">合計 ' + bets.total.toLocaleString() + '円（' + bets.bets.length + '点×100円）</div>' +
     '</section>' +
     resHtml;
