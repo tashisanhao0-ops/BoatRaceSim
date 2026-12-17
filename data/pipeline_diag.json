@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T19:18:01+09:00",
+  "generated_at": "2026-12-17T19:22:00+09:00",
   "date": "2026-12-17",
   "mode": "beforeinfo",
   "venues": {
@@ -361,11 +361,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "12": {
@@ -815,15 +810,10 @@
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
           },
-          "beforeinfo": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
-          },
-          "odds": {
-            "status": "ok",
+          "result": {
+            "status": "no_data",
             "http_status": null,
-            "reason": "120通り"
+            "reason": "未確定（Open API に結果なし）"
           }
         },
         "11": {
@@ -1219,17 +1209,12 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-17T19:18:01+09:00",
-    "last_success_at": "2026-12-17T19:18:01+09:00",
-    "last_exhibition_at": "2026-12-17T19:18:01+09:00",
+    "last_poll_at": "2026-12-17T19:22:00+09:00",
+    "last_success_at": "2026-12-17T19:22:00+09:00",
+    "last_exhibition_at": "2026-12-17T19:22:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
-      {
-        "jcd": "15",
-        "rno": 10,
-        "deadline": "19:19"
-      },
       {
         "jcd": "24",
         "rno": 10,
@@ -1238,17 +1223,12 @@
     ],
     "exhibition_fetched": [
       {
-        "jcd": "15",
-        "rno": 10,
-        "deadline": "19:19"
-      },
-      {
         "jcd": "24",
         "rno": 10,
         "deadline": "19:28"
       }
     ],
-    "next_deadline_at": "2026-12-17T19:19:00+09:00",
+    "next_deadline_at": "2026-12-17T19:28:00+09:00",
     "poll_expected_end_at": "2026-12-17T19:47:57+09:00"
   },
   "updated_races": 156
