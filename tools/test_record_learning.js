@@ -7,10 +7,11 @@
  *
  * 検証すること:
  *  T1 M1 再現: 空の学習ファイルに 12/15 丸亀 9R を追記すると、買い目・
- *     1着率・的中が M1 の 9レコードと完全一致する（2/9 的中、3R の 2-6-5 あり）。
+ *     1着率・的中が M1 の 9レコードと完全一致する（1/9 的中、R2 のみ。
+ *     3R の 2-6-5 は買い目外で 7番手 5.51%。較正後の新基準）。
  *     これが M1 受け入れの維持条件。エンジン文字列・決まり手・結果の
- *     天気は M1 が手入力のため比較対象外（レースファイルに決まり手が無い
- *     ため再現レコードの kimarite は null になる）。
+ *     天気は M1 が手入力のため比較対象外。決まり手はフィクスチャに
+ *     公式値を補完済みのため、再現レコードの kimarite も入る。
  *  T2 重複排除: 同じ日をもう一度回しても追加 0 件。
  *  T3 summary: 全体・場別・決まり手別・負け方別の集計が正しい。
  *  T4 負け方分類: 定義どおりの分類になること（1R は「軸は絡んだが勝てず」、
@@ -55,8 +56,9 @@ function check(name, fn) {
 
 // ---- T1: M1 再現 ----
 resetTmp();
-// 12/15 のレースファイル（丸亀 9R、結果つき）を per-venue ファイルとして置く。
-const raceFile = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/races_today.json'), 'utf8'));
+// 12/15 のレースファイル（丸亀 9R、結果・決まり手つき）を per-venue ファイルとして置く。
+// data/races_today.json は日々上書きされるため使わない。フィクスチャを読む。
+const raceFile = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/fixtures/marugame_20261215.json'), 'utf8'));
 writeJson(path.join(TMP, 'data/races_today_15.json'), raceFile);
 fs.copyFileSync(path.join(ROOT, 'data/venues.json'), path.join(TMP, 'data/venues.json'));
 fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(TMP, 'index.html'));
@@ -70,8 +72,8 @@ const m1 = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/boat_learning.json')
 check('T1-1 9件追記される', () => {
   assert.strictEqual(learned.records.length, 9);
 });
-check('T1-2 買い目・1着率・的中が M1 と完全一致（2/9 的中、3R 2-6-5 あり）', () => {
-  assert.strictEqual(learned.records.filter(r => r.hit).length, 2);
+check('T1-2 買い目・1着率・的中が M1 と完全一致（1/9 的中、R2 のみ）', () => {
+  assert.strictEqual(learned.records.filter(r => r.hit).length, 1);
   for (const rec of learned.records) {
     const m = m1.records.find(x => x.rno === rec.rno);
     assert.ok(m, `M1 に ${rec.rno}R が無い`);
@@ -87,7 +89,10 @@ check('T1-2 買い目・1着率・的中が M1 と完全一致（2/9 的中、3R
     assert.strictEqual(rec.data_source, 'auto');
   }
   const r3 = learned.records.find(r => r.rno === 3);
-  assert.ok(r3.prediction.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5');
+  assert.ok(!r3.prediction.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5 は無い（7番手）');
+  const r2 = learned.records.find(r => r.rno === 2);
+  assert.ok(r2.hit, '2R は的中');
+  assert.ok(r2.prediction.bets.some(b => b.combo === '1-5-2'), '2R の買い目に 1-5-2');
 });
 
 // ---- T2: 重複排除 ----
@@ -100,42 +105,48 @@ check('T2 2回目は追加 0 件', () => {
 });
 
 // ---- T3: summary ----
-check('T3-1 全体集計（9レース・2的中・回収 29990/5400）', () => {
+check('T3-1 全体集計（9レース・1的中・回収 12980/5400）', () => {
   const s = learned.summary;
   assert.strictEqual(s.races, 9);
-  assert.strictEqual(s.hits, 2);
-  assert.strictEqual(s.hit_rate, 0.2222);
+  assert.strictEqual(s.hits, 1);
+  assert.strictEqual(s.hit_rate, 0.1111);
   assert.strictEqual(s.total_cost, 5400);
-  assert.strictEqual(s.total_payout, 29990);
-  assert.strictEqual(s.recovery_rate, 5.5537);
+  assert.strictEqual(s.total_payout, 12980);
+  assert.strictEqual(s.recovery_rate, 2.4037);
   assert.strictEqual(s.course1_win_actual, 1);
 });
-check('T3-2 場別集計（丸亀 9レース・2的中）', () => {
+check('T3-2 場別集計（丸亀 9レース・1的中）', () => {
   const bv = learned.summary.by_venue['15'];
   assert.ok(bv, '丸亀の場別集計がある');
   assert.strictEqual(bv.venue, '丸亀');
   assert.strictEqual(bv.races, 9);
-  assert.strictEqual(bv.hits, 2);
-  assert.strictEqual(bv.hit_rate, 0.2222);
-  assert.strictEqual(bv.recovery_rate, 5.5537);
+  assert.strictEqual(bv.hits, 1);
+  assert.strictEqual(bv.hit_rate, 0.1111);
+  assert.strictEqual(bv.recovery_rate, 2.4037);
 });
-check('T3-3 決まり手別（12/15 のレースファイルには決まり手が無いため「不明」9件）', () => {
-  assert.deepStrictEqual(learned.summary.by_kimarite, { '不明': { races: 9, hits: 2, hit_rate: 0.2222 } });
+check('T3-3 決まり手別（フィクスチャに公式の決まり手つき）', () => {
+  assert.deepStrictEqual(learned.summary.by_kimarite, {
+    '抜き': { races: 2, hits: 0, hit_rate: 0 },
+    '逃げ': { races: 1, hits: 1, hit_rate: 1 },
+    '差し': { races: 2, hits: 0, hit_rate: 0 },
+    'まくり差し': { races: 1, hits: 0, hit_rate: 0 },
+    'まくり': { races: 3, hits: 0, hit_rate: 0 },
+  });
 });
 check('T3-4 負け方別の合計が 9 件', () => {
   const total = Object.values(learned.summary.loss_types).reduce((a, b) => a + b, 0);
   assert.strictEqual(total, 9);
-  assert.strictEqual(learned.summary.loss_types['的中'], 2);
+  assert.strictEqual(learned.summary.loss_types['的中'], 1);
 });
 
 // ---- T4: 負け方分類の spot check ----
-check('T4-1 1R は「軸は絡んだが勝てず」（軸1が3着、勝ち馬3は予測3位）', () => {
+check('T4-1 1R は「軸は絡んだが勝てず」（軸1が3着）', () => {
   const r1 = learned.records.find(r => r.rno === 1);
   assert.strictEqual(r1.loss_type, '軸は絡んだが勝てず');
 });
-check('T4-2 3R は「的中」', () => {
+check('T4-2 3R は「軸が飛んだ」（2-6-5 は買い目外）', () => {
   const r3 = learned.records.find(r => r.rno === 3);
-  assert.strictEqual(r3.loss_type, '的中');
+  assert.strictEqual(r3.loss_type, '軸が飛んだ');
 });
 check('T4-3 分類は既知の5値のみ', () => {
   const known = new Set(['的中', '勝ち馬が予想外', '軸1着・ヒモ外れ', '軸は絡んだが勝てず', '軸が飛んだ']);
