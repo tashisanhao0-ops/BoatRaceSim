@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T01:22:53+09:00",
+  "generated_at": "2026-12-18T01:26:06+09:00",
   "date": "2026-12-18",
   "mode": "beforeinfo",
   "venues": {
@@ -391,12 +391,17 @@
       "name": "児島",
       "status": "aborted_403",
       "races": {}
+    },
+    "17": {
+      "name": "宮島",
+      "status": "aborted_403",
+      "races": {}
     }
   },
   "aborted_403": true,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-18T01:22:53+09:00",
-    "last_success_at": "2026-12-18T01:22:53+09:00",
+    "last_poll_at": "2026-12-18T01:26:06+09:00",
+    "last_success_at": "2026-12-18T01:26:06+09:00",
     "last_exhibition_at": "2026-12-17T20:38:01+09:00",
     "consecutive_failures": 0,
     "last_error": null,

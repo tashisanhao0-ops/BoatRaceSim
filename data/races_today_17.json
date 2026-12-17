@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-17",
-  "last_updated": "2026-12-17T22:58:51+09:00",
+  "date": "2026-12-18",
+  "last_updated": "2026-12-18T01:26:05+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -25,594 +25,6 @@
       "boats": [
         {
           "waku": 1,
-          "racer_id": 4373,
-          "name": "若狭 奈美子",
-          "grade": "A1",
-          "branch": "岡山",
-          "age": 38,
-          "weight": 47.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.17,
-          "win_rate": 6.14,
-          "local_win_rate": 5.88,
-          "motor_no": 27,
-          "motor_quinella": 40.82,
-          "boat_no": 13,
-          "boat_quinella": 18.42,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 10,
-              "course": 4,
-              "st": 0.24,
-              "finish": 2
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 2,
-          "racer_id": 4708,
-          "name": "半田 尚也",
-          "grade": "B1",
-          "branch": "広島",
-          "age": 37,
-          "weight": 53.1,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.18,
-          "win_rate": 4.81,
-          "local_win_rate": 4.8,
-          "motor_no": 39,
-          "motor_quinella": 34.09,
-          "boat_no": 15,
-          "boat_quinella": 16.28,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 3,
-              "course": 4,
-              "st": 0.38,
-              "finish": 5
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 3,
-          "racer_id": 4781,
-          "name": "西舘 果里",
-          "grade": "B2",
-          "branch": "東京",
-          "age": 40,
-          "weight": 49.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.18,
-          "win_rate": 3.0,
-          "local_win_rate": 2.67,
-          "motor_no": 63,
-          "motor_quinella": 43.48,
-          "boat_no": 69,
-          "boat_quinella": 45.71,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 5,
-              "course": 4,
-              "st": 0.1,
-              "finish": 3
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 4,
-          "racer_id": 4521,
-          "name": "小池 公生",
-          "grade": "B1",
-          "branch": "福岡",
-          "age": 39,
-          "weight": 51.5,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.21,
-          "win_rate": 4.78,
-          "local_win_rate": 6.22,
-          "motor_no": 22,
-          "motor_quinella": 28.26,
-          "boat_no": 54,
-          "boat_quinella": 40.0,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 6,
-              "course": 3,
-              "st": 0.19,
-              "finish": 5
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 5,
-          "racer_id": 4973,
-          "name": "栗原 直也",
-          "grade": "B1",
-          "branch": "埼玉",
-          "age": 34,
-          "weight": 52.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.17,
-          "win_rate": 4.62,
-          "local_win_rate": 7.71,
-          "motor_no": 36,
-          "motor_quinella": 26.67,
-          "boat_no": 20,
-          "boat_quinella": 55.26,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 7,
-              "course": 3,
-              "st": 0.15,
-              "finish": 5
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 6,
-          "racer_id": 4083,
-          "name": "福島 勇樹",
-          "grade": "A1",
-          "branch": "東京",
-          "age": 47,
-          "weight": 52.0,
-          "f": 3,
-          "l": 0,
-          "avg_st": 0.14,
-          "win_rate": 6.04,
-          "local_win_rate": 6.63,
-          "motor_no": 50,
-          "motor_quinella": 13.64,
-          "boat_no": 57,
-          "boat_quinella": 44.44,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 2,
-              "course": 6,
-              "st": 0.22,
-              "finish": 5
-            },
-            {
-              "day": 1,
-              "rno": 11,
-              "course": 6,
-              "st": 0.2,
-              "finish": 5
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        }
-      ],
-      "weather": {
-        "temp": 11,
-        "condition": "曇り",
-        "wind_speed": 0,
-        "wind_dir": "無風",
-        "water_temp": 15,
-        "wave": 1
-      },
-      "result": {
-        "finish": [
-          2,
-          1,
-          3,
-          5,
-          6,
-          4
-        ],
-        "payout": 7360,
-        "trifecta": "2-1-3",
-        "kimarite": "まくり",
-        "weather": {
-          "temp": 11,
-          "condition": "曇り",
-          "wind_speed": 0,
-          "wind_dir": "無風",
-          "water_temp": 15,
-          "wave": 1,
-          "_asof": ""
-        }
-      },
-      "prev_inside_win": false,
-      "prev_big_payout": false,
-      "night_temp_drop": false,
-      "tide": "toward_high"
-    },
-    {
-      "rno": 2,
-      "deadline": "10:42",
-      "distance": 1800,
-      "grade": "予選",
-      "fixed_entry": false,
-      "entry": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "boats": [
-        {
-          "waku": 1,
-          "racer_id": 4233,
-          "name": "亀山 雅幸",
-          "grade": "A2",
-          "branch": "群馬",
-          "age": 43,
-          "weight": 52.2,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.17,
-          "win_rate": 5.7,
-          "local_win_rate": 5.77,
-          "motor_no": 58,
-          "motor_quinella": 48.89,
-          "boat_no": 25,
-          "boat_quinella": 48.89,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 8,
-              "course": 3,
-              "st": 0.1,
-              "finish": 1
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 2,
-          "racer_id": 4873,
-          "name": "蒲原 健太",
-          "grade": "B1",
-          "branch": "佐賀",
-          "age": 33,
-          "weight": 52.1,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.2,
-          "win_rate": 4.84,
-          "local_win_rate": 4.8,
-          "motor_no": 61,
-          "motor_quinella": 28.57,
-          "boat_no": 33,
-          "boat_quinella": 29.79,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 3,
-              "course": 3,
-              "st": 0.3,
-              "finish": 2
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 3,
-          "racer_id": 5058,
-          "name": "前原 大道",
-          "grade": "A1",
-          "branch": "岡山",
-          "age": 30,
-          "weight": 52.0,
-          "f": 1,
-          "l": 0,
-          "avg_st": 0.17,
-          "win_rate": 6.65,
-          "local_win_rate": 6.13,
-          "motor_no": 19,
-          "motor_quinella": 23.26,
-          "boat_no": 70,
-          "boat_quinella": 48.78,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 4,
-              "course": 2,
-              "st": 0.25,
-              "finish": 2
-            },
-            {
-              "day": 1,
-              "rno": 12,
-              "course": 6,
-              "st": 0.28,
-              "finish": 4
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 4,
-          "racer_id": 4791,
-          "name": "黒澤 めぐみ",
-          "grade": "B1",
-          "branch": "東京",
-          "age": 37,
-          "weight": 47.2,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.2,
-          "win_rate": 6.13,
-          "local_win_rate": 6.24,
-          "motor_no": 52,
-          "motor_quinella": 47.62,
-          "boat_no": 28,
-          "boat_quinella": 35.14,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 4,
-              "course": 1,
-              "st": 0.15,
-              "finish": 1
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 5,
-          "racer_id": 4487,
-          "name": "三原 司",
-          "grade": "B1",
-          "branch": "福岡",
-          "age": 40,
-          "weight": 52.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.18,
-          "win_rate": 3.82,
-          "local_win_rate": 5.78,
-          "motor_no": 37,
-          "motor_quinella": 40.0,
-          "boat_no": 76,
-          "boat_quinella": 43.18,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 5,
-              "course": 1,
-              "st": 0.14,
-              "finish": 4
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 6,
-          "racer_id": 3629,
-          "name": "浅見 昌克",
-          "grade": "A2",
-          "branch": "埼玉",
-          "age": 57,
-          "weight": 51.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.14,
-          "win_rate": 5.56,
-          "local_win_rate": 4.56,
-          "motor_no": 33,
-          "motor_quinella": 42.86,
-          "boat_no": 55,
-          "boat_quinella": 25.58,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 6,
-              "course": 1,
-              "st": 0.19,
-              "finish": 3
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        }
-      ],
-      "weather": {
-        "temp": 11,
-        "condition": "曇り",
-        "wind_speed": 1,
-        "wind_dir": "東",
-        "water_temp": 15,
-        "wave": 1
-      },
-      "result": {
-        "finish": [
-          1,
-          3,
-          2,
-          4,
-          5,
-          6
-        ],
-        "payout": 710,
-        "trifecta": "1-3-2",
-        "kimarite": "逃げ",
-        "weather": {
-          "temp": 11,
-          "condition": "曇り",
-          "wind_speed": 1,
-          "wind_dir": "東",
-          "water_temp": 15,
-          "wave": 1,
-          "_asof": ""
-        }
-      },
-      "prev_inside_win": false,
-      "prev_big_payout": false,
-      "night_temp_drop": false,
-      "tide": "toward_high"
-    },
-    {
-      "rno": 3,
-      "deadline": "11:07",
-      "distance": 1800,
-      "grade": "予選",
-      "fixed_entry": false,
-      "entry": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "boats": [
-        {
-          "waku": 1,
-          "racer_id": 4630,
-          "name": "岩永 雅人",
-          "grade": "A2",
-          "branch": "愛知",
-          "age": 39,
-          "weight": 52.7,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.19,
-          "win_rate": 5.38,
-          "local_win_rate": 6.72,
-          "motor_no": 55,
-          "motor_quinella": 47.62,
-          "boat_no": 35,
-          "boat_quinella": 31.91,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 4,
-              "course": 3,
-              "st": 0.17,
-              "finish": 5
-            },
-            {
-              "day": 1,
-              "rno": 9,
-              "course": 5,
-              "st": 0.14,
-              "finish": 4
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 2,
-          "racer_id": 3566,
-          "name": "川添 英正",
-          "grade": "B1",
-          "branch": "福岡",
-          "age": 56,
-          "weight": 52.5,
-          "f": 0,
-          "l": 1,
-          "avg_st": 0.19,
-          "win_rate": 4.32,
-          "local_win_rate": 5.11,
-          "motor_no": 30,
-          "motor_quinella": 38.64,
-          "boat_no": 36,
-          "boat_quinella": 25.53,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 7,
-              "course": 4,
-              "st": 0.19,
-              "finish": 3
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 3,
-          "racer_id": 4533,
-          "name": "峰重 侑治",
-          "grade": "B1",
-          "branch": "岡山",
-          "age": 38,
-          "weight": 51.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.18,
-          "win_rate": 4.43,
-          "local_win_rate": 6.14,
-          "motor_no": 51,
-          "motor_quinella": 36.96,
-          "boat_no": 58,
-          "boat_quinella": 18.37,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 5,
-              "course": 6,
-              "st": 0.12,
-              "finish": 6
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 4,
           "racer_id": 4123,
           "name": "細川 裕子",
           "grade": "A1",
@@ -642,43 +54,19 @@
               "course": 3,
               "st": 0.2,
               "finish": 2
-            }
-          ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 5,
-          "racer_id": 4872,
-          "name": "山下 流心",
-          "grade": "B1",
-          "branch": "広島",
-          "age": 33,
-          "weight": 52.2,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.18,
-          "win_rate": 4.86,
-          "local_win_rate": 5.2,
-          "motor_no": 64,
-          "motor_quinella": 38.64,
-          "boat_no": 19,
-          "boat_quinella": 28.57,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 1,
-              "course": 2,
-              "st": 0.16,
-              "finish": 2
             },
             {
-              "day": 1,
-              "rno": 8,
-              "course": 6,
-              "st": 0.21,
+              "day": 2,
+              "rno": 3,
+              "course": 4,
+              "st": 0.11,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 11,
+              "course": 5,
+              "st": 0.23,
               "finish": 5
             }
           ],
@@ -688,361 +76,135 @@
           "tilt": null
         },
         {
-          "waku": 6,
-          "racer_id": 4508,
-          "name": "野間 大樹",
-          "grade": "A2",
-          "branch": "大阪",
-          "age": 38,
-          "weight": 52.2,
+          "waku": 2,
+          "racer_id": 5243,
+          "name": "三馬 崇史",
+          "grade": "B1",
+          "branch": "広島",
+          "age": 26,
+          "weight": 53.0,
           "f": 0,
           "l": 0,
-          "avg_st": 0.18,
-          "win_rate": 5.08,
-          "local_win_rate": 0.0,
-          "motor_no": 31,
-          "motor_quinella": 36.17,
-          "boat_no": 67,
-          "boat_quinella": 26.83,
+          "avg_st": 0.17,
+          "win_rate": 5.88,
+          "local_win_rate": 5.28,
+          "motor_no": 62,
+          "motor_quinella": 32.5,
+          "boat_no": 78,
+          "boat_quinella": 26.19,
           "session_results": [
             {
               "day": 1,
-              "rno": 5,
-              "course": 2,
-              "st": 0.2,
-              "finish": 2
+              "rno": 3,
+              "course": 1,
+              "st": 0.28,
+              "finish": 1
             },
             {
               "day": 1,
               "rno": 10,
+              "course": 6,
+              "st": 0.21,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 8,
               "course": 3,
-              "st": 0.26,
-              "finish": 4
+              "st": 0.19,
+              "finish": 2
             }
           ],
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
           "tilt": null
-        }
-      ],
-      "weather": {
-        "temp": 12,
-        "condition": "曇り",
-        "wind_speed": 1,
-        "wind_dir": "東",
-        "water_temp": 15,
-        "wave": 1
-      },
-      "result": {
-        "finish": [
-          4,
-          5,
-          3,
-          2,
-          1,
-          6
-        ],
-        "payout": 45410,
-        "trifecta": "4-5-3",
-        "kimarite": "まくり",
-        "weather": {
-          "temp": 12,
-          "condition": "曇り",
-          "wind_speed": 1,
-          "wind_dir": "東",
-          "water_temp": 15,
-          "wave": 1,
-          "_asof": ""
-        }
-      },
-      "prev_inside_win": true,
-      "prev_big_payout": false,
-      "night_temp_drop": false,
-      "tide": "toward_high"
-    },
-    {
-      "rno": 4,
-      "deadline": "11:38",
-      "distance": 1800,
-      "grade": "予選",
-      "fixed_entry": false,
-      "entry": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "boats": [
-        {
-          "waku": 1,
-          "racer_id": 4277,
-          "name": "金田 大輔",
-          "grade": "B1",
-          "branch": "岡山",
-          "age": 43,
-          "weight": 50.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.16,
-          "win_rate": 4.78,
-          "local_win_rate": 3.78,
-          "motor_no": 35,
-          "motor_quinella": 36.84,
-          "boat_no": 11,
-          "boat_quinella": 38.3,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 1,
-              "course": 5,
-              "st": 0.21,
-              "finish": 5
-            },
-            {
-              "day": 1,
-              "rno": 7,
-              "course": 2,
-              "st": 0.12,
-              "finish": 1
-            }
-          ],
-          "exhibition_time": 6.68,
-          "exhibition_st": 0.15,
-          "exhibition_f": false,
-          "tilt": -0.5
         },
         {
-          "waku": 2,
-          "racer_id": 4938,
-          "name": "小芦 るり華",
-          "grade": "A1",
-          "branch": "佐賀",
-          "age": 29,
-          "weight": 47.4,
+          "waku": 3,
+          "racer_id": 5109,
+          "name": "川崎 智稔",
+          "grade": "B1",
+          "branch": "岡山",
+          "age": 27,
+          "weight": 51.5,
           "f": 0,
           "l": 0,
-          "avg_st": 0.14,
-          "win_rate": 6.35,
-          "local_win_rate": 6.21,
-          "motor_no": 66,
-          "motor_quinella": 20.83,
-          "boat_no": 52,
-          "boat_quinella": 41.67,
+          "avg_st": 0.15,
+          "win_rate": 4.72,
+          "local_win_rate": 4.75,
+          "motor_no": 24,
+          "motor_quinella": 63.27,
+          "boat_no": 53,
+          "boat_quinella": 38.78,
           "session_results": [
             {
               "day": 1,
               "rno": 8,
-              "course": 4,
-              "st": 0.13,
-              "finish": 3
-            },
-            {
-              "day": 1,
-              "rno": 12,
-              "course": 5,
-              "st": 0.22,
-              "finish": 5
-            }
-          ],
-          "exhibition_time": 6.7,
-          "exhibition_st": 0.13,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 3,
-          "racer_id": 3757,
-          "name": "畑 和宏",
-          "grade": "A2",
-          "branch": "広島",
-          "age": 55,
-          "weight": 52.7,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.16,
-          "win_rate": 5.41,
-          "local_win_rate": 5.8,
-          "motor_no": 56,
-          "motor_quinella": 35.14,
-          "boat_no": 22,
-          "boat_quinella": 39.02,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 4,
-              "course": 5,
-              "st": 0.23,
-              "finish": 3
-            },
-            {
-              "day": 1,
-              "rno": 11,
               "course": 2,
-              "st": 0.11,
-              "finish": 2
+              "st": 0.07,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 5,
+              "course": 4,
+              "st": 0.14,
+              "finish": 6
             }
           ],
-          "exhibition_time": 6.67,
-          "exhibition_st": 0.18,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
           "tilt": null
         },
         {
           "waku": 4,
-          "racer_id": 5124,
-          "name": "上瀧 絢也",
+          "racer_id": 3566,
+          "name": "川添 英正",
           "grade": "B1",
-          "branch": "佐賀",
-          "age": 30,
-          "weight": 53.3,
+          "branch": "福岡",
+          "age": 56,
+          "weight": 52.5,
           "f": 0,
-          "l": 0,
-          "avg_st": 0.17,
-          "win_rate": 3.92,
-          "local_win_rate": 1.9,
-          "motor_no": 28,
-          "motor_quinella": 37.5,
-          "boat_no": 50,
-          "boat_quinella": 26.0,
+          "l": 1,
+          "avg_st": 0.19,
+          "win_rate": 4.32,
+          "local_win_rate": 5.11,
+          "motor_no": 30,
+          "motor_quinella": 38.64,
+          "boat_no": 36,
+          "boat_quinella": 25.53,
           "session_results": [
             {
               "day": 1,
-              "rno": 6,
+              "rno": 7,
+              "course": 4,
+              "st": 0.19,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 3,
               "course": 2,
               "st": 0.22,
-              "finish": 6
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 10,
+              "course": 1,
+              "st": 0.21,
+              "finish": 1
             }
           ],
-          "exhibition_time": 6.69,
-          "exhibition_st": 0.13,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
           "tilt": null
         },
         {
           "waku": 5,
-          "racer_id": 4172,
-          "name": "森定 晃史",
-          "grade": "A2",
-          "branch": "岡山",
-          "age": 44,
-          "weight": 51.5,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.17,
-          "win_rate": 5.62,
-          "local_win_rate": 6.95,
-          "motor_no": 23,
-          "motor_quinella": 38.78,
-          "boat_no": 63,
-          "boat_quinella": 36.73,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 2,
-              "course": 3,
-              "st": 0.14,
-              "finish": 3
-            },
-            {
-              "day": 1,
-              "rno": 8,
-              "course": 1,
-              "st": 0.06,
-              "finish": 2
-            }
-          ],
-          "exhibition_time": 6.77,
-          "exhibition_st": 0.17,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 6,
-          "racer_id": 5481,
-          "name": "阿久根 芳仁",
-          "grade": "B2",
-          "branch": "大阪",
-          "age": 23,
-          "weight": 57.1,
-          "f": 0,
-          "l": 0,
-          "avg_st": null,
-          "win_rate": 1.35,
-          "local_win_rate": 0.0,
-          "motor_no": 38,
-          "motor_quinella": 22.5,
-          "boat_no": 61,
-          "boat_quinella": 30.95,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 4,
-              "course": 6,
-              "st": 0.24,
-              "finish": 6
-            }
-          ],
-          "exhibition_time": 6.73,
-          "exhibition_st": 0.19,
-          "exhibition_f": false,
-          "tilt": null
-        }
-      ],
-      "weather": {
-        "temp": 13,
-        "condition": "曇り",
-        "wind_speed": 0,
-        "wind_dir": "無風",
-        "water_temp": 14,
-        "wave": 1
-      },
-      "result": {
-        "finish": [
-          1,
-          3,
-          5,
-          2,
-          4,
-          6
-        ],
-        "payout": 1000,
-        "trifecta": "1-3-5",
-        "kimarite": "逃げ",
-        "weather": {
-          "temp": 13,
-          "condition": "曇り",
-          "wind_speed": 0,
-          "wind_dir": "無風",
-          "water_temp": 14,
-          "wave": 1,
-          "_asof": ""
-        }
-      },
-      "prev_inside_win": false,
-      "prev_big_payout": true,
-      "night_temp_drop": false,
-      "tide": "toward_high"
-    },
-    {
-      "rno": 5,
-      "deadline": "12:03",
-      "distance": 1800,
-      "grade": "予選",
-      "fixed_entry": false,
-      "entry": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "boats": [
-        {
-          "waku": 1,
           "racer_id": 3463,
           "name": "乙津 康志",
           "grade": "B1",
@@ -1072,46 +234,270 @@
               "course": 5,
               "st": 0.27,
               "finish": 6
-            }
-          ],
-          "exhibition_time": 6.71,
-          "exhibition_st": 0.15,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 2,
-          "racer_id": 4384,
-          "name": "鶴本 崇文",
-          "grade": "A1",
-          "branch": "大阪",
-          "age": 41,
-          "weight": 53.1,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.16,
-          "win_rate": 5.55,
-          "local_win_rate": 5.26,
-          "motor_no": 20,
-          "motor_quinella": 13.33,
-          "boat_no": 27,
-          "boat_quinella": 40.43,
-          "session_results": [
+            },
             {
-              "day": 1,
-              "rno": 9,
-              "course": 4,
-              "st": 0.17,
+              "day": 2,
+              "rno": 5,
+              "course": 1,
+              "st": 0.25,
               "finish": 3
             }
           ],
-          "exhibition_time": 6.66,
-          "exhibition_st": 0.13,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": -0.5
+          "tilt": null
+        },
+        {
+          "waku": 6,
+          "racer_id": 4233,
+          "name": "亀山 雅幸",
+          "grade": "A2",
+          "branch": "群馬",
+          "age": 43,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.17,
+          "win_rate": 5.7,
+          "local_win_rate": 5.77,
+          "motor_no": 58,
+          "motor_quinella": 48.89,
+          "boat_no": 25,
+          "boat_quinella": 48.89,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 8,
+              "course": 3,
+              "st": 0.1,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 2,
+              "course": 1,
+              "st": 0.04,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 10,
+              "course": 5,
+              "st": 0.31,
+              "finish": 5
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        }
+      ],
+      "weather": null,
+      "result": null,
+      "prev_inside_win": false,
+      "prev_big_payout": false,
+      "night_temp_drop": false,
+      "tide": null
+    },
+    {
+      "rno": 2,
+      "deadline": "10:42",
+      "distance": 1800,
+      "grade": "予選",
+      "fixed_entry": false,
+      "entry": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "boats": [
+        {
+          "waku": 1,
+          "racer_id": 3546,
+          "name": "中里 昌志",
+          "grade": "B1",
+          "branch": "埼玉",
+          "age": 57,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.19,
+          "win_rate": 4.47,
+          "local_win_rate": 5.0,
+          "motor_no": 21,
+          "motor_quinella": 44.9,
+          "boat_no": 65,
+          "boat_quinella": 37.25,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 1,
+              "course": 4,
+              "st": 0.19,
+              "finish": 4
+            },
+            {
+              "day": 1,
+              "rno": 6,
+              "course": 6,
+              "st": 0.21,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 7,
+              "course": 3,
+              "st": 0.07,
+              "finish": 4
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 2,
+          "racer_id": 3334,
+          "name": "角 ひとみ",
+          "grade": "A2",
+          "branch": "広島",
+          "age": 58,
+          "weight": 45.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.2,
+          "win_rate": 5.37,
+          "local_win_rate": 5.93,
+          "motor_no": 34,
+          "motor_quinella": 31.91,
+          "boat_no": 60,
+          "boat_quinella": 22.22,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 7,
+              "course": 1,
+              "st": 0.13,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 5,
+              "course": 6,
+              "st": 0.28,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 11,
+              "course": 4,
+              "st": 0.29,
+              "finish": 6
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
         },
         {
           "waku": 3,
+          "racer_id": 4436,
+          "name": "渋谷 明憲",
+          "grade": "A1",
+          "branch": "大阪",
+          "age": 40,
+          "weight": 51.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.15,
+          "win_rate": 6.25,
+          "local_win_rate": 6.23,
+          "motor_no": 57,
+          "motor_quinella": 32.5,
+          "boat_no": 74,
+          "boat_quinella": 16.33,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 1,
+              "course": 1,
+              "st": 0.11,
+              "finish": 3
+            },
+            {
+              "day": 1,
+              "rno": 11,
+              "course": 4,
+              "st": 0.11,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 9,
+              "course": 2,
+              "st": 0.21,
+              "finish": 5
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 4,
+          "racer_id": 4195,
+          "name": "前川 守嗣",
+          "grade": "B1",
+          "branch": "福岡",
+          "age": 44,
+          "weight": 57.4,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.16,
+          "win_rate": 5.06,
+          "local_win_rate": 5.56,
+          "motor_no": 26,
+          "motor_quinella": 27.66,
+          "boat_no": 72,
+          "boat_quinella": 52.27,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 4,
+              "course": 4,
+              "st": 0.25,
+              "finish": 4
+            },
+            {
+              "day": 1,
+              "rno": 10,
+              "course": 1,
+              "st": 0.2,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 7,
+              "course": 5,
+              "st": 0.11,
+              "finish": 2
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 5,
           "racer_id": 4295,
           "name": "小坂 尚哉",
           "grade": "A1",
@@ -1141,145 +527,83 @@
               "course": 1,
               "st": 0.16,
               "finish": 1
-            }
-          ],
-          "exhibition_time": 6.65,
-          "exhibition_st": 0.07,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 4,
-          "racer_id": 5109,
-          "name": "川崎 智稔",
-          "grade": "B1",
-          "branch": "岡山",
-          "age": 27,
-          "weight": 51.5,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.15,
-          "win_rate": 4.72,
-          "local_win_rate": 4.75,
-          "motor_no": 24,
-          "motor_quinella": 63.27,
-          "boat_no": 53,
-          "boat_quinella": 38.78,
-          "session_results": [
+            },
             {
-              "day": 1,
-              "rno": 8,
+              "day": 2,
+              "rno": 5,
+              "course": 3,
+              "st": 0.11,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 10,
               "course": 2,
-              "st": 0.07,
-              "finish": 4
+              "st": 0.22,
+              "finish": 2
             }
           ],
-          "exhibition_time": 6.69,
-          "exhibition_st": 0.03,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 5,
-          "racer_id": 5437,
-          "name": "中澤 里桜",
-          "grade": "B2",
-          "branch": "香川",
-          "age": 21,
-          "weight": 50.5,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.23,
-          "win_rate": 1.55,
-          "local_win_rate": 1.0,
-          "motor_no": 73,
-          "motor_quinella": 10.53,
-          "boat_no": 29,
-          "boat_quinella": 40.43,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 3,
-              "course": 6,
-              "st": 0.21,
-              "finish": 6
-            }
-          ],
-          "exhibition_time": 6.76,
-          "exhibition_st": 0.19,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
           "tilt": null
         },
         {
           "waku": 6,
-          "racer_id": 3334,
-          "name": "角 ひとみ",
-          "grade": "A2",
-          "branch": "広島",
-          "age": 58,
-          "weight": 45.5,
+          "racer_id": 3448,
+          "name": "高山 秀雄",
+          "grade": "B1",
+          "branch": "群馬",
+          "age": 56,
+          "weight": 53.3,
           "f": 0,
           "l": 0,
-          "avg_st": 0.2,
+          "avg_st": 0.19,
           "win_rate": 5.37,
-          "local_win_rate": 5.93,
-          "motor_no": 34,
-          "motor_quinella": 31.91,
-          "boat_no": 60,
-          "boat_quinella": 22.22,
+          "local_win_rate": 5.13,
+          "motor_no": 32,
+          "motor_quinella": 35.56,
+          "boat_no": 34,
+          "boat_quinella": 33.33,
           "session_results": [
             {
               "day": 1,
-              "rno": 7,
+              "rno": 2,
               "course": 1,
-              "st": 0.13,
-              "finish": 4
+              "st": 0.12,
+              "finish": 2
+            },
+            {
+              "day": 1,
+              "rno": 9,
+              "course": 3,
+              "st": 0.17,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 8,
+              "course": 5,
+              "st": 0.28,
+              "finish": 3
             }
           ],
-          "exhibition_time": 6.69,
-          "exhibition_st": 0.28,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": -0.5
+          "tilt": null
         }
       ],
-      "weather": {
-        "temp": 13,
-        "condition": "曇り",
-        "wind_speed": 1,
-        "wind_dir": "西",
-        "water_temp": 14,
-        "wave": 1
-      },
-      "result": {
-        "finish": [
-          3,
-          5,
-          1,
-          2,
-          6,
-          4
-        ],
-        "payout": 58850,
-        "trifecta": "3-5-1",
-        "kimarite": "まくり",
-        "weather": {
-          "temp": 13,
-          "condition": "曇り",
-          "wind_speed": 1,
-          "wind_dir": "西",
-          "water_temp": 14,
-          "wave": 1,
-          "_asof": ""
-        }
-      },
-      "prev_inside_win": true,
+      "weather": null,
+      "result": null,
+      "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": "toward_high"
+      "tide": null
     },
     {
-      "rno": 6,
-      "deadline": "12:30",
+      "rno": 3,
+      "deadline": "11:11",
       "distance": 1800,
       "grade": "予選",
       "fixed_entry": false,
@@ -1294,189 +618,51 @@
       "boats": [
         {
           "waku": 1,
-          "racer_id": 4450,
-          "name": "平高 奈菜",
-          "grade": "A2",
-          "branch": "香川",
-          "age": 39,
-          "weight": 47.0,
+          "racer_id": 4384,
+          "name": "鶴本 崇文",
+          "grade": "A1",
+          "branch": "大阪",
+          "age": 41,
+          "weight": 53.0,
           "f": 0,
           "l": 0,
           "avg_st": 0.16,
-          "win_rate": 6.75,
-          "local_win_rate": 6.7,
-          "motor_no": 72,
-          "motor_quinella": 24.32,
-          "boat_no": 26,
-          "boat_quinella": 21.74,
+          "win_rate": 5.55,
+          "local_win_rate": 5.26,
+          "motor_no": 20,
+          "motor_quinella": 13.33,
+          "boat_no": 27,
+          "boat_quinella": 40.43,
           "session_results": [
-            {
-              "day": 1,
-              "rno": 1,
-              "course": 6,
-              "st": 0.25,
-              "finish": 6
-            },
             {
               "day": 1,
               "rno": 9,
-              "course": 2,
-              "st": 0.12,
-              "finish": 1
-            }
-          ],
-          "exhibition_time": 6.75,
-          "exhibition_st": 0.21,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 2,
-          "racer_id": 4114,
-          "name": "深澤 達徳",
-          "grade": "B1",
-          "branch": "東京",
-          "age": 46,
-          "weight": 52.3,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.19,
-          "win_rate": 4.46,
-          "local_win_rate": 0.0,
-          "motor_no": 70,
-          "motor_quinella": 28.95,
-          "boat_no": 71,
-          "boat_quinella": 39.02,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 3,
-              "course": 5,
-              "st": 0.27,
+              "course": 4,
+              "st": 0.17,
               "finish": 3
             },
             {
-              "day": 1,
-              "rno": 9,
-              "course": 1,
-              "st": 0.14,
-              "finish": 2
-            }
-          ],
-          "exhibition_time": 6.7,
-          "exhibition_st": 0.24,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 3,
-          "racer_id": 4666,
-          "name": "日笠 勝弘",
-          "grade": "B1",
-          "branch": "大阪",
-          "age": 43,
-          "weight": 52.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.16,
-          "win_rate": 4.87,
-          "local_win_rate": 4.29,
-          "motor_no": 59,
-          "motor_quinella": 33.33,
-          "boat_no": 79,
-          "boat_quinella": 32.35,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 2,
-              "course": 4,
-              "st": 0.21,
-              "finish": 6
-            },
-            {
-              "day": 1,
-              "rno": 7,
-              "course": 6,
-              "st": 0.18,
-              "finish": 6
-            }
-          ],
-          "exhibition_time": 6.75,
-          "exhibition_st": 0.14,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 4,
-          "racer_id": 4973,
-          "name": "栗原 直也",
-          "grade": "B1",
-          "branch": "埼玉",
-          "age": 34,
-          "weight": 52.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.17,
-          "win_rate": 4.62,
-          "local_win_rate": 7.71,
-          "motor_no": 36,
-          "motor_quinella": 26.67,
-          "boat_no": 20,
-          "boat_quinella": 55.26,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 7,
-              "course": 3,
-              "st": 0.15,
-              "finish": 5
-            }
-          ],
-          "exhibition_time": 6.66,
-          "exhibition_st": 0.07,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 5,
-          "racer_id": 4518,
-          "name": "大須賀 友",
-          "grade": "A1",
-          "branch": "愛知",
-          "age": 39,
-          "weight": 52.7,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.16,
-          "win_rate": 6.61,
-          "local_win_rate": 6.03,
-          "motor_no": 54,
-          "motor_quinella": 27.78,
-          "boat_no": 56,
-          "boat_quinella": 15.56,
-          "session_results": [
-            {
-              "day": 1,
+              "day": 2,
               "rno": 5,
-              "course": 3,
-              "st": 0.23,
-              "finish": 5
+              "course": 2,
+              "st": 0.21,
+              "finish": 4
             },
             {
-              "day": 1,
+              "day": 2,
               "rno": 12,
-              "course": 4,
-              "st": 0.19,
+              "course": 6,
+              "st": 0.24,
               "finish": 6
             }
           ],
-          "exhibition_time": 6.65,
-          "exhibition_st": 0.16,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
           "tilt": null
         },
         {
-          "waku": 6,
+          "waku": 2,
           "racer_id": 3874,
           "name": "山本 寛久",
           "grade": "A2",
@@ -1506,72 +692,156 @@
               "course": 1,
               "st": 0.05,
               "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 6,
+              "course": 6,
+              "st": 0.25,
+              "finish": 5
             }
           ],
-          "exhibition_time": 6.64,
-          "exhibition_st": 0.22,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
           "tilt": null
-        }
-      ],
-      "weather": {
-        "temp": 15,
-        "condition": "曇り",
-        "wind_speed": 4,
-        "wind_dir": "西",
-        "water_temp": 14,
-        "wave": 4
-      },
-      "result": {
-        "finish": [
-          4,
-          2,
-          1,
-          5,
-          6,
-          3
-        ],
-        "payout": 22440,
-        "trifecta": "4-2-1",
-        "kimarite": "まくり",
-        "weather": {
-          "temp": 15,
-          "condition": "曇り",
-          "wind_speed": 4,
-          "wind_dir": "西",
-          "water_temp": 14,
-          "wave": 4,
-          "_asof": ""
-        }
-      },
-      "prev_inside_win": false,
-      "prev_big_payout": true,
-      "night_temp_drop": false,
-      "tide": "toward_high"
-    },
-    {
-      "rno": 7,
-      "deadline": "13:06",
-      "distance": 1800,
-      "grade": "予選",
-      "fixed_entry": false,
-      "entry": [
-        1,
-        2,
-        3,
-        4,
-        6,
-        5
-      ],
-      "boats": [
+        },
         {
-          "waku": 1,
+          "waku": 3,
+          "racer_id": 4791,
+          "name": "黒澤 めぐみ",
+          "grade": "B1",
+          "branch": "東京",
+          "age": 37,
+          "weight": 47.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.2,
+          "win_rate": 6.13,
+          "local_win_rate": 6.24,
+          "motor_no": 52,
+          "motor_quinella": 47.62,
+          "boat_no": 28,
+          "boat_quinella": 35.14,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 4,
+              "course": 1,
+              "st": 0.15,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 2,
+              "course": 4,
+              "st": 0.12,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 11,
+              "course": 6,
+              "st": 0.21,
+              "finish": 4
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 4,
+          "racer_id": 5393,
+          "name": "藤原 駿",
+          "grade": "B2",
+          "branch": "大阪",
+          "age": 25,
+          "weight": 54.9,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.23,
+          "win_rate": 1.56,
+          "local_win_rate": 1.11,
+          "motor_no": 67,
+          "motor_quinella": 30.43,
+          "boat_no": 31,
+          "boat_quinella": 41.67,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 9,
+              "course": 6,
+              "st": 0.15,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 8,
+              "course": 4,
+              "st": 0.35,
+              "finish": 6
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 5,
+          "racer_id": 4708,
+          "name": "半田 尚也",
+          "grade": "B1",
+          "branch": "広島",
+          "age": 37,
+          "weight": 53.4,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.18,
+          "win_rate": 4.81,
+          "local_win_rate": 4.8,
+          "motor_no": 39,
+          "motor_quinella": 34.09,
+          "boat_no": 15,
+          "boat_quinella": 16.28,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 3,
+              "course": 4,
+              "st": 0.38,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 1,
+              "course": 2,
+              "st": 0.16,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 9,
+              "course": 5,
+              "st": 0.26,
+              "finish": 4
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 6,
           "racer_id": 4925,
           "name": "森 悠稀",
           "grade": "A2",
           "branch": "兵庫",
           "age": 34,
-          "weight": 52.2,
+          "weight": 52.0,
           "f": 0,
           "l": 0,
           "avg_st": 0.16,
@@ -1595,235 +865,31 @@
               "course": 3,
               "st": 0.13,
               "finish": 4
-            }
-          ],
-          "exhibition_time": 6.63,
-          "exhibition_st": 0.12,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 2,
-          "racer_id": 3546,
-          "name": "中里 昌志",
-          "grade": "B1",
-          "branch": "埼玉",
-          "age": 57,
-          "weight": 52.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.19,
-          "win_rate": 4.47,
-          "local_win_rate": 5.0,
-          "motor_no": 21,
-          "motor_quinella": 44.9,
-          "boat_no": 24,
-          "boat_quinella": 37.78,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 1,
-              "course": 4,
-              "st": 0.19,
-              "finish": 4
             },
             {
-              "day": 1,
-              "rno": 6,
-              "course": 6,
-              "st": 0.21,
-              "finish": 4
-            }
-          ],
-          "exhibition_time": 6.68,
-          "exhibition_st": 0.09,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 3,
-          "racer_id": 3983,
-          "name": "須藤 博倫",
-          "grade": "A1",
-          "branch": "埼玉",
-          "age": 49,
-          "weight": 52.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.15,
-          "win_rate": 6.2,
-          "local_win_rate": 6.5,
-          "motor_no": 69,
-          "motor_quinella": 26.19,
-          "boat_no": 39,
-          "boat_quinella": 26.67,
-          "session_results": [
-            {
-              "day": 1,
+              "day": 2,
               "rno": 7,
-              "course": 5,
-              "st": 0.15,
-              "finish": 2
-            },
-            {
-              "day": 1,
-              "rno": 12,
-              "course": 2,
-              "st": 0.19,
-              "finish": 3
-            }
-          ],
-          "exhibition_time": 6.6,
-          "exhibition_st": 0.23,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 4,
-          "racer_id": 4873,
-          "name": "蒲原 健太",
-          "grade": "B1",
-          "branch": "佐賀",
-          "age": 33,
-          "weight": 52.1,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.2,
-          "win_rate": 4.84,
-          "local_win_rate": 4.8,
-          "motor_no": 61,
-          "motor_quinella": 28.57,
-          "boat_no": 33,
-          "boat_quinella": 29.79,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 3,
-              "course": 3,
-              "st": 0.3,
-              "finish": 2
-            }
-          ],
-          "exhibition_time": 6.68,
-          "exhibition_st": 0.08,
-          "exhibition_f": true,
-          "tilt": -0.5
-        },
-        {
-          "waku": 5,
-          "racer_id": 4083,
-          "name": "福島 勇樹",
-          "grade": "A1",
-          "branch": "東京",
-          "age": 47,
-          "weight": 52.0,
-          "f": 3,
-          "l": 0,
-          "avg_st": 0.14,
-          "win_rate": 6.04,
-          "local_win_rate": 6.63,
-          "motor_no": 50,
-          "motor_quinella": 13.64,
-          "boat_no": 57,
-          "boat_quinella": 44.44,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 2,
-              "course": 6,
-              "st": 0.22,
-              "finish": 5
-            },
-            {
-              "day": 1,
-              "rno": 11,
-              "course": 6,
-              "st": 0.2,
-              "finish": 5
-            }
-          ],
-          "exhibition_time": 6.63,
-          "exhibition_st": 0.27,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 6,
-          "racer_id": 4195,
-          "name": "前川 守嗣",
-          "grade": "B1",
-          "branch": "福岡",
-          "age": 44,
-          "weight": 58.3,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.16,
-          "win_rate": 5.06,
-          "local_win_rate": 5.56,
-          "motor_no": 26,
-          "motor_quinella": 27.66,
-          "boat_no": 72,
-          "boat_quinella": 52.27,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 4,
-              "course": 4,
-              "st": 0.25,
-              "finish": 4
-            },
-            {
-              "day": 1,
-              "rno": 10,
               "course": 1,
-              "st": 0.2,
+              "st": 0.07,
               "finish": 1
             }
           ],
-          "exhibition_time": 6.67,
-          "exhibition_st": 0.14,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": 15,
-        "condition": "曇り",
-        "wind_speed": 2,
-        "wind_dir": "西",
-        "water_temp": 15,
-        "wave": 2
-      },
-      "result": {
-        "finish": [
-          1,
-          6,
-          3,
-          2,
-          4,
-          5
-        ],
-        "payout": 5340,
-        "trifecta": "1-6-3",
-        "kimarite": "逃げ",
-        "weather": {
-          "temp": 15,
-          "condition": "曇り",
-          "wind_speed": 2,
-          "wind_dir": "西",
-          "water_temp": 15,
-          "wave": 2,
-          "_asof": ""
-        }
-      },
+      "weather": null,
+      "result": null,
       "prev_inside_win": false,
-      "prev_big_payout": true,
+      "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": "toward_high"
+      "tide": null
     },
     {
-      "rno": 8,
-      "deadline": "13:30",
+      "rno": 4,
+      "deadline": "11:41",
       "distance": 1800,
       "grade": "予選",
       "fixed_entry": false,
@@ -1838,464 +904,12 @@
       "boats": [
         {
           "waku": 1,
-          "racer_id": 4872,
-          "name": "山下 流心",
-          "grade": "B1",
-          "branch": "広島",
-          "age": 33,
-          "weight": 52.2,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.18,
-          "win_rate": 4.86,
-          "local_win_rate": 5.2,
-          "motor_no": 64,
-          "motor_quinella": 38.64,
-          "boat_no": 19,
-          "boat_quinella": 28.57,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 1,
-              "course": 2,
-              "st": 0.16,
-              "finish": 2
-            },
-            {
-              "day": 1,
-              "rno": 8,
-              "course": 6,
-              "st": 0.21,
-              "finish": 5
-            }
-          ],
-          "exhibition_time": 6.61,
-          "exhibition_st": 0.16,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 2,
-          "racer_id": 4487,
-          "name": "三原 司",
-          "grade": "B1",
-          "branch": "福岡",
-          "age": 40,
-          "weight": 52.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.18,
-          "win_rate": 3.82,
-          "local_win_rate": 5.78,
-          "motor_no": 37,
-          "motor_quinella": 40.0,
-          "boat_no": 76,
-          "boat_quinella": 43.18,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 5,
-              "course": 1,
-              "st": 0.14,
-              "finish": 4
-            }
-          ],
-          "exhibition_time": 6.62,
-          "exhibition_st": 0.22,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 3,
-          "racer_id": 5243,
-          "name": "三馬 崇史",
-          "grade": "B1",
-          "branch": "広島",
-          "age": 26,
-          "weight": 53.4,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.17,
-          "win_rate": 5.88,
-          "local_win_rate": 5.28,
-          "motor_no": 62,
-          "motor_quinella": 32.5,
-          "boat_no": 78,
-          "boat_quinella": 26.19,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 3,
-              "course": 1,
-              "st": 0.28,
-              "finish": 1
-            },
-            {
-              "day": 1,
-              "rno": 10,
-              "course": 6,
-              "st": 0.21,
-              "finish": 3
-            }
-          ],
-          "exhibition_time": 6.59,
-          "exhibition_st": 0.07,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 4,
-          "racer_id": 5393,
-          "name": "藤原 駿",
-          "grade": "B2",
-          "branch": "大阪",
-          "age": 25,
-          "weight": 55.7,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.23,
-          "win_rate": 1.56,
-          "local_win_rate": 1.11,
-          "motor_no": 67,
-          "motor_quinella": 30.43,
-          "boat_no": 31,
-          "boat_quinella": 41.67,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 9,
-              "course": 6,
-              "st": 0.15,
-              "finish": 6
-            }
-          ],
-          "exhibition_time": 6.64,
-          "exhibition_st": 0.14,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 5,
-          "racer_id": 3448,
-          "name": "高山 秀雄",
-          "grade": "B1",
-          "branch": "群馬",
-          "age": 56,
-          "weight": 53.2,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.19,
-          "win_rate": 5.37,
-          "local_win_rate": 5.13,
-          "motor_no": 32,
-          "motor_quinella": 35.56,
-          "boat_no": 34,
-          "boat_quinella": 33.33,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 2,
-              "course": 1,
-              "st": 0.12,
-              "finish": 2
-            },
-            {
-              "day": 1,
-              "rno": 9,
-              "course": 3,
-              "st": 0.17,
-              "finish": 5
-            }
-          ],
-          "exhibition_time": 6.61,
-          "exhibition_st": 0.07,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 6,
-          "racer_id": 4521,
-          "name": "小池 公生",
-          "grade": "B1",
-          "branch": "福岡",
-          "age": 39,
-          "weight": 51.5,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.21,
-          "win_rate": 4.78,
-          "local_win_rate": 6.22,
-          "motor_no": 22,
-          "motor_quinella": 28.26,
-          "boat_no": 54,
-          "boat_quinella": 40.0,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 6,
-              "course": 3,
-              "st": 0.19,
-              "finish": 5
-            }
-          ],
-          "exhibition_time": 6.66,
-          "exhibition_st": 0.04,
-          "exhibition_f": true,
-          "tilt": -0.5
-        }
-      ],
-      "weather": {
-        "temp": 14,
-        "condition": "曇り",
-        "wind_speed": 3,
-        "wind_dir": "北西",
-        "water_temp": 15,
-        "wave": 3
-      },
-      "result": {
-        "finish": [
-          1,
-          3,
-          5,
-          2,
-          6,
-          4
-        ],
-        "payout": 580,
-        "trifecta": "1-3-5",
-        "kimarite": "逃げ",
-        "weather": {
-          "temp": 14,
-          "condition": "曇り",
-          "wind_speed": 3,
-          "wind_dir": "北西",
-          "water_temp": 15,
-          "wave": 3,
-          "_asof": ""
-        }
-      },
-      "prev_inside_win": true,
-      "prev_big_payout": false,
-      "night_temp_drop": false,
-      "tide": "toward_high",
-      "odds": {
-        "trifecta": {
-          "1-2-3": 13.3,
-          "2-1-3": 81.6,
-          "3-1-2": 21.2,
-          "4-1-2": 744.4,
-          "5-1-2": 202.1,
-          "6-1-2": 647.3,
-          "1-2-4": 127.3,
-          "2-1-4": 264.5,
-          "3-1-4": 64.4,
-          "4-1-3": 576.6,
-          "5-1-3": 94.5,
-          "6-1-3": 341.1,
-          "1-2-5": 30.7,
-          "2-1-5": 143.5,
-          "3-1-5": 10.2,
-          "4-1-5": 751.2,
-          "5-1-4": 424.2,
-          "6-1-4": 1780.0,
-          "1-2-6": 44.8,
-          "2-1-6": 191.1,
-          "3-1-6": 14.3,
-          "4-1-6": 875.8,
-          "5-1-6": 162.7,
-          "6-1-5": 499.3,
-          "1-3-2": 7.3,
-          "2-3-1": 96.2,
-          "3-2-1": 61.6,
-          "4-2-1": 880.5,
-          "5-2-1": 347.7,
-          "6-2-1": 957.7,
-          "1-3-4": 39.8,
-          "2-3-4": 301.0,
-          "3-2-4": 247.3,
-          "4-2-3": 1153.0,
-          "5-2-3": 309.0,
-          "6-2-3": 779.8,
-          "1-3-5": 5.8,
-          "2-3-5": 180.5,
-          "3-2-5": 86.1,
-          "4-2-5": 1289.0,
-          "5-2-4": 1030.0,
-          "6-2-4": 2684.0,
-          "1-3-6": 8.7,
-          "2-3-6": 237.0,
-          "3-2-6": 143.4,
-          "4-2-6": 2183.0,
-          "5-2-6": 597.7,
-          "6-2-5": 1017.0,
-          "1-4-2": 199.9,
-          "2-4-1": 693.9,
-          "3-4-1": 140.9,
-          "4-3-1": 553.2,
-          "5-3-1": 93.2,
-          "6-3-1": 358.3,
-          "1-4-3": 148.7,
-          "2-4-3": 857.4,
-          "3-4-2": 284.8,
-          "4-3-2": 1299.0,
-          "5-3-2": 247.7,
-          "6-3-2": 699.8,
-          "1-4-5": 191.9,
-          "2-4-5": 1063.0,
-          "3-4-5": 152.0,
-          "4-3-5": 578.7,
-          "5-3-4": 361.5,
-          "6-3-4": 1231.0,
-          "1-4-6": 213.8,
-          "2-4-6": 1530.0,
-          "3-4-6": 198.9,
-          "4-3-6": 866.5,
-          "5-3-6": 165.9,
-          "6-3-5": 436.7,
-          "1-5-2": 47.6,
-          "2-5-1": 306.1,
-          "3-5-1": 25.4,
-          "4-5-1": 761.7,
-          "5-4-1": 798.9,
-          "6-4-1": 2274.0,
-          "1-5-3": 25.3,
-          "2-5-3": 303.2,
-          "3-5-2": 66.6,
-          "4-5-2": 1436.0,
-          "5-4-2": 1342.0,
-          "6-4-2": 2977.0,
-          "1-5-4": 234.6,
-          "2-5-4": 992.5,
-          "3-5-4": 131.8,
-          "4-5-3": 685.2,
-          "5-4-3": 814.8,
-          "6-4-3": 2126.0,
-          "1-5-6": 53.7,
-          "2-5-6": 652.4,
-          "3-5-6": 40.9,
-          "4-5-6": 1129.0,
-          "5-4-6": 1129.0,
-          "6-4-5": 1819.0,
-          "1-6-2": 99.1,
-          "2-6-1": 606.5,
-          "3-6-1": 76.1,
-          "4-6-1": 1153.0,
-          "5-6-1": 344.0,
-          "6-5-1": 691.0,
-          "1-6-3": 47.9,
-          "2-6-3": 613.3,
-          "3-6-2": 147.4,
-          "4-6-2": 2021.0,
-          "5-6-2": 620.3,
-          "6-5-2": 1213.0,
-          "1-6-4": 303.2,
-          "2-6-4": 1475.0,
-          "3-6-4": 228.0,
-          "4-6-3": 471.9,
-          "5-6-3": 284.8,
-          "6-5-3": 493.2,
-          "1-6-5": 103.5,
-          "2-6-5": 712.0,
-          "3-6-5": 84.5,
-          "4-6-5": 1559.0,
-          "5-6-4": 1099.0,
-          "6-5-4": 1973.0
-        },
-        "updated_at": "2026-12-17T13:27:36+09:00"
-      }
-    },
-    {
-      "rno": 9,
-      "deadline": "13:58",
-      "distance": 1800,
-      "grade": "予選",
-      "fixed_entry": false,
-      "entry": [
-        1,
-        2,
-        3,
-        4,
-        6,
-        5
-      ],
-      "boats": [
-        {
-          "waku": 1,
-          "racer_id": 4533,
-          "name": "峰重 侑治",
-          "grade": "B1",
-          "branch": "岡山",
-          "age": 38,
-          "weight": 51.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.18,
-          "win_rate": 4.43,
-          "local_win_rate": 6.14,
-          "motor_no": 51,
-          "motor_quinella": 36.96,
-          "boat_no": 58,
-          "boat_quinella": 18.37,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 5,
-              "course": 6,
-              "st": 0.12,
-              "finish": 6
-            }
-          ],
-          "exhibition_time": 6.66,
-          "exhibition_st": 0.07,
-          "exhibition_f": true,
-          "tilt": null
-        },
-        {
-          "waku": 2,
-          "racer_id": 4436,
-          "name": "渋谷 明憲",
-          "grade": "A1",
-          "branch": "大阪",
-          "age": 40,
-          "weight": 52.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.15,
-          "win_rate": 6.25,
-          "local_win_rate": 6.23,
-          "motor_no": 57,
-          "motor_quinella": 32.5,
-          "boat_no": 74,
-          "boat_quinella": 16.33,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 1,
-              "course": 1,
-              "st": 0.11,
-              "finish": 3
-            },
-            {
-              "day": 1,
-              "rno": 11,
-              "course": 4,
-              "st": 0.11,
-              "finish": 3
-            }
-          ],
-          "exhibition_time": 6.71,
-          "exhibition_st": 0.02,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 3,
           "racer_id": 3679,
           "name": "飯島 昌弘",
           "grade": "A2",
           "branch": "埼玉",
           "age": 53,
-          "weight": 52.4,
+          "weight": 52.0,
           "f": 0,
           "l": 0,
           "avg_st": 0.17,
@@ -2319,21 +933,73 @@
               "course": 2,
               "st": 0.2,
               "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 9,
+              "course": 3,
+              "st": 0.21,
+              "finish": 3
             }
           ],
-          "exhibition_time": 6.68,
-          "exhibition_st": 0.07,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": -0.5
+          "tilt": null
         },
         {
-          "waku": 4,
+          "waku": 2,
+          "racer_id": 4973,
+          "name": "栗原 直也",
+          "grade": "B1",
+          "branch": "埼玉",
+          "age": 34,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.17,
+          "win_rate": 4.62,
+          "local_win_rate": 7.71,
+          "motor_no": 36,
+          "motor_quinella": 26.67,
+          "boat_no": 20,
+          "boat_quinella": 55.26,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 7,
+              "course": 3,
+              "st": 0.15,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 1,
+              "course": 5,
+              "st": 0.18,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 6,
+              "course": 4,
+              "st": 0.22,
+              "finish": 1
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 3,
           "racer_id": 5058,
           "name": "前原 大道",
           "grade": "A1",
           "branch": "岡山",
           "age": 30,
-          "weight": 52.0,
+          "weight": 51.5,
           "f": 1,
           "l": 0,
           "avg_st": 0.17,
@@ -2357,1057 +1023,112 @@
               "course": 6,
               "st": 0.28,
               "finish": 4
-            }
-          ],
-          "exhibition_time": 6.68,
-          "exhibition_st": 0.06,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 5,
-          "racer_id": 5481,
-          "name": "阿久根 芳仁",
-          "grade": "B2",
-          "branch": "大阪",
-          "age": 23,
-          "weight": 57.1,
-          "f": 0,
-          "l": 0,
-          "avg_st": null,
-          "win_rate": 1.35,
-          "local_win_rate": 0.0,
-          "motor_no": 38,
-          "motor_quinella": 22.5,
-          "boat_no": 61,
-          "boat_quinella": 30.95,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 4,
-              "course": 6,
-              "st": 0.24,
-              "finish": 6
-            }
-          ],
-          "exhibition_time": 6.68,
-          "exhibition_st": 0.06,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 6,
-          "racer_id": 4708,
-          "name": "半田 尚也",
-          "grade": "B1",
-          "branch": "広島",
-          "age": 37,
-          "weight": 53.1,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.18,
-          "win_rate": 4.81,
-          "local_win_rate": 4.8,
-          "motor_no": 39,
-          "motor_quinella": 34.09,
-          "boat_no": 15,
-          "boat_quinella": 16.28,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 3,
-              "course": 4,
-              "st": 0.38,
-              "finish": 5
-            }
-          ],
-          "exhibition_time": 6.66,
-          "exhibition_st": 0.02,
-          "exhibition_f": true,
-          "tilt": -0.5
-        }
-      ],
-      "weather": {
-        "temp": 13,
-        "condition": "曇り",
-        "wind_speed": 1,
-        "wind_dir": "北西",
-        "water_temp": 15,
-        "wave": 1
-      },
-      "result": {
-        "finish": [
-          1,
-          4,
-          3,
-          6,
-          2,
-          5
-        ],
-        "payout": 1160,
-        "trifecta": "1-4-3",
-        "kimarite": "逃げ",
-        "weather": {
-          "temp": 13,
-          "condition": "曇り",
-          "wind_speed": 1,
-          "wind_dir": "北西",
-          "water_temp": 15,
-          "wave": 1,
-          "_asof": ""
-        }
-      },
-      "prev_inside_win": true,
-      "prev_big_payout": false,
-      "night_temp_drop": false,
-      "tide": "toward_high",
-      "odds": {
-        "trifecta": {
-          "1-2-3": 12.5,
-          "2-1-3": 26.8,
-          "3-1-2": 48.7,
-          "4-1-2": 38.0,
-          "5-1-2": 689.1,
-          "6-1-2": 360.0,
-          "1-2-4": 9.8,
-          "2-1-4": 21.0,
-          "3-1-4": 42.1,
-          "4-1-3": 52.1,
-          "5-1-3": 454.2,
-          "6-1-3": 434.4,
-          "1-2-5": 171.5,
-          "2-1-5": 228.3,
-          "3-1-5": 162.4,
-          "4-1-5": 309.8,
-          "5-1-4": 1211.0,
-          "6-1-4": 407.8,
-          "1-2-6": 45.5,
-          "2-1-6": 73.7,
-          "3-1-6": 97.4,
-          "4-1-6": 80.5,
-          "5-1-6": 1332.0,
-          "6-1-5": 1141.0,
-          "1-3-2": 15.5,
-          "2-3-1": 44.5,
-          "3-2-1": 54.9,
-          "4-2-1": 46.2,
-          "5-2-1": 783.7,
-          "6-2-1": 449.0,
-          "1-3-4": 12.4,
-          "2-3-4": 25.6,
-          "3-2-4": 34.6,
-          "4-2-3": 36.1,
-          "5-2-3": 666.1,
-          "6-2-3": 444.1,
-          "1-3-5": 106.5,
-          "2-3-5": 302.8,
-          "3-2-5": 231.0,
-          "4-2-5": 249.8,
-          "5-2-4": 634.4,
-          "6-2-4": 380.6,
-          "1-3-6": 44.5,
-          "2-3-6": 87.4,
-          "3-2-6": 119.6,
-          "4-2-6": 82.9,
-          "5-2-6": 1024.0,
-          "6-2-5": 1816.0,
-          "1-4-2": 17.0,
-          "2-4-1": 39.6,
-          "3-4-1": 59.2,
-          "4-3-1": 68.6,
-          "5-3-1": 283.4,
-          "6-3-1": 481.5,
-          "1-4-3": 18.1,
-          "2-4-3": 26.4,
-          "3-4-2": 36.1,
-          "4-3-2": 39.7,
-          "5-3-2": 832.7,
-          "6-3-2": 579.2,
-          "1-4-5": 240.7,
-          "2-4-5": 322.3,
-          "3-4-5": 341.6,
-          "4-3-5": 296.0,
-          "5-3-4": 740.1,
-          "6-3-4": 395.7,
-          "1-4-6": 45.5,
-          "2-4-6": 76.5,
-          "3-4-6": 113.2,
-          "4-3-6": 111.6,
-          "5-3-6": 1332.0,
-          "6-3-5": 1289.0,
-          "1-5-2": 373.5,
-          "2-5-1": 587.7,
-          "3-5-1": 194.9,
-          "4-5-1": 605.6,
-          "5-4-1": 815.7,
-          "6-4-1": 347.5,
-          "1-5-3": 224.5,
-          "2-5-3": 605.6,
-          "3-5-2": 395.7,
-          "4-5-2": 579.2,
-          "5-4-2": 754.1,
-          "6-4-2": 360.0,
-          "1-5-4": 555.1,
-          "2-5-4": 655.2,
-          "3-5-4": 388.0,
-          "4-5-3": 344.5,
-          "5-4-3": 783.7,
-          "6-4-3": 470.2,
-          "1-5-6": 726.7,
-          "2-5-6": 908.4,
-          "3-5-6": 701.2,
-          "4-5-6": 634.4,
-          "5-4-6": 974.8,
-          "6-4-5": 1427.0,
-          "1-6-2": 101.1,
-          "2-6-1": 193.0,
-          "3-6-1": 187.6,
-          "4-6-1": 127.2,
-          "5-6-1": 1211.0,
-          "6-5-1": 1598.0,
-          "1-6-3": 97.0,
-          "2-6-3": 171.5,
-          "3-6-2": 191.2,
-          "4-6-2": 124.1,
-          "5-6-2": 1665.0,
-          "6-5-2": 1598.0,
-          "1-6-4": 96.0,
-          "2-6-4": 140.7,
-          "3-6-4": 199.8,
-          "4-6-3": 77.3,
-          "5-6-3": 1427.0,
-          "6-5-3": 1903.0,
-          "1-6-5": 464.7,
-          "2-6-5": 634.4,
-          "3-6-5": 754.1,
-          "4-6-5": 555.1,
-          "5-6-4": 1480.0,
-          "6-5-4": 1378.0
-        },
-        "updated_at": "2026-12-17T13:56:00+09:00"
-      }
-    },
-    {
-      "rno": 10,
-      "deadline": "14:25",
-      "distance": 1800,
-      "grade": "予選",
-      "fixed_entry": false,
-      "entry": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "boats": [
-        {
-          "waku": 1,
-          "racer_id": 3566,
-          "name": "川添 英正",
-          "grade": "B1",
-          "branch": "福岡",
-          "age": 56,
-          "weight": 52.5,
-          "f": 0,
-          "l": 1,
-          "avg_st": 0.19,
-          "win_rate": 4.32,
-          "local_win_rate": 5.11,
-          "motor_no": 30,
-          "motor_quinella": 38.64,
-          "boat_no": 36,
-          "boat_quinella": 25.53,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 7,
-              "course": 4,
-              "st": 0.19,
-              "finish": 3
-            }
-          ],
-          "exhibition_time": 6.68,
-          "exhibition_st": 0.25,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 2,
-          "racer_id": 4295,
-          "name": "小坂 尚哉",
-          "grade": "A1",
-          "branch": "兵庫",
-          "age": 40,
-          "weight": 52.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.14,
-          "win_rate": 7.54,
-          "local_win_rate": 7.0,
-          "motor_no": 68,
-          "motor_quinella": 11.43,
-          "boat_no": 18,
-          "boat_quinella": 37.5,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 6,
-              "course": 4,
-              "st": 0.11,
-              "finish": 1
             },
             {
-              "day": 1,
-              "rno": 12,
-              "course": 1,
-              "st": 0.16,
-              "finish": 1
-            }
-          ],
-          "exhibition_time": 6.65,
-          "exhibition_st": 0.05,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 3,
-          "racer_id": 5102,
-          "name": "原田 雄次",
-          "grade": "B1",
-          "branch": "福岡",
-          "age": 28,
-          "weight": 52.0,
-          "f": 1,
-          "l": 0,
-          "avg_st": 0.2,
-          "win_rate": 5.2,
-          "local_win_rate": 0.0,
-          "motor_no": 25,
-          "motor_quinella": 46.0,
-          "boat_no": 68,
-          "boat_quinella": 19.57,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 3,
-              "course": 2,
-              "st": 0.36,
-              "finish": 4
+              "day": 2,
+              "rno": 2,
+              "course": 3,
+              "st": 0.14,
+              "finish": 2
             },
             {
-              "day": 1,
-              "rno": 11,
-              "course": 5,
-              "st": 0.16,
-              "finish": 6
+              "day": 2,
+              "rno": 9,
+              "course": 4,
+              "st": 0.18,
+              "finish": 2
             }
           ],
-          "exhibition_time": 6.73,
-          "exhibition_st": 0.42,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
           "tilt": null
         },
         {
           "waku": 4,
-          "racer_id": 3757,
-          "name": "畑 和宏",
-          "grade": "A2",
-          "branch": "広島",
-          "age": 55,
-          "weight": 52.7,
+          "racer_id": 4114,
+          "name": "深澤 達徳",
+          "grade": "B1",
+          "branch": "東京",
+          "age": 46,
+          "weight": 52.3,
           "f": 0,
           "l": 0,
-          "avg_st": 0.16,
-          "win_rate": 5.41,
-          "local_win_rate": 5.8,
-          "motor_no": 56,
-          "motor_quinella": 35.14,
-          "boat_no": 22,
+          "avg_st": 0.19,
+          "win_rate": 4.46,
+          "local_win_rate": 0.0,
+          "motor_no": 70,
+          "motor_quinella": 28.95,
+          "boat_no": 71,
           "boat_quinella": 39.02,
           "session_results": [
             {
               "day": 1,
-              "rno": 4,
+              "rno": 3,
               "course": 5,
-              "st": 0.23,
+              "st": 0.27,
               "finish": 3
-            },
-            {
-              "day": 1,
-              "rno": 11,
-              "course": 2,
-              "st": 0.11,
-              "finish": 2
-            }
-          ],
-          "exhibition_time": 6.7,
-          "exhibition_st": 0.04,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 5,
-          "racer_id": 4233,
-          "name": "亀山 雅幸",
-          "grade": "A2",
-          "branch": "群馬",
-          "age": 43,
-          "weight": 52.2,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.17,
-          "win_rate": 5.7,
-          "local_win_rate": 5.77,
-          "motor_no": 58,
-          "motor_quinella": 48.89,
-          "boat_no": 25,
-          "boat_quinella": 48.89,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 8,
-              "course": 3,
-              "st": 0.1,
-              "finish": 1
-            }
-          ],
-          "exhibition_time": 6.65,
-          "exhibition_st": 0.13,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 6,
-          "racer_id": 4781,
-          "name": "西舘 果里",
-          "grade": "B2",
-          "branch": "東京",
-          "age": 40,
-          "weight": 49.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.18,
-          "win_rate": 3.0,
-          "local_win_rate": 2.67,
-          "motor_no": 63,
-          "motor_quinella": 43.48,
-          "boat_no": 69,
-          "boat_quinella": 45.71,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 5,
-              "course": 4,
-              "st": 0.1,
-              "finish": 3
-            }
-          ],
-          "exhibition_time": 6.66,
-          "exhibition_st": 0.34,
-          "exhibition_f": false,
-          "tilt": null
-        }
-      ],
-      "weather": {
-        "temp": 13,
-        "condition": "曇り",
-        "wind_speed": 3,
-        "wind_dir": "西",
-        "water_temp": 15,
-        "wave": 3
-      },
-      "result": {
-        "finish": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "payout": 2830,
-        "trifecta": "1-2-3",
-        "kimarite": "抜き",
-        "weather": {
-          "temp": 13,
-          "condition": "曇り",
-          "wind_speed": 3,
-          "wind_dir": "西",
-          "water_temp": 15,
-          "wave": 3,
-          "_asof": ""
-        }
-      },
-      "prev_inside_win": true,
-      "prev_big_payout": false,
-      "night_temp_drop": false,
-      "tide": "toward_high",
-      "odds": {
-        "trifecta": {
-          "1-2-3": 31.7,
-          "2-1-3": 27.1,
-          "3-1-2": 167.0,
-          "4-1-2": 85.8,
-          "5-1-2": 119.1,
-          "6-1-2": 1343.0,
-          "1-2-4": 22.7,
-          "2-1-4": 11.4,
-          "3-1-4": 281.6,
-          "4-1-3": 264.5,
-          "5-1-3": 270.7,
-          "6-1-3": 1058.0,
-          "1-2-5": 31.4,
-          "2-1-5": 13.4,
-          "3-1-5": 234.3,
-          "4-1-5": 123.8,
-          "5-1-4": 177.2,
-          "6-1-4": 1663.0,
-          "1-2-6": 167.8,
-          "2-1-6": 83.7,
-          "3-1-6": 671.5,
-          "4-1-6": 291.0,
-          "5-1-6": 459.5,
-          "6-1-5": 1293.0,
-          "1-3-2": 52.6,
-          "2-3-1": 52.2,
-          "3-2-1": 133.2,
-          "4-2-1": 55.1,
-          "5-2-1": 84.3,
-          "6-2-1": 1293.0,
-          "1-3-4": 124.7,
-          "2-3-4": 46.3,
-          "3-2-4": 136.4,
-          "4-2-3": 123.4,
-          "5-2-3": 163.1,
-          "6-2-3": 793.7,
-          "1-3-5": 110.1,
-          "2-3-5": 40.3,
-          "3-2-5": 144.3,
-          "4-2-5": 28.0,
-          "5-2-4": 45.5,
-          "6-2-4": 743.0,
-          "1-3-6": 309.0,
-          "2-3-6": 143.1,
-          "3-2-6": 363.7,
-          "4-2-6": 121.6,
-          "5-2-6": 132.7,
-          "6-2-5": 602.1,
-          "1-4-2": 46.8,
-          "2-4-1": 14.7,
-          "3-4-1": 431.1,
-          "4-3-1": 298.4,
-          "5-3-1": 225.3,
-          "6-3-1": 1396.0,
-          "1-4-3": 158.0,
-          "2-4-3": 34.7,
-          "3-4-2": 251.2,
-          "4-3-2": 242.5,
-          "5-3-2": 352.7,
-          "6-3-2": 1204.0,
-          "1-4-5": 110.5,
-          "2-4-5": 7.8,
-          "3-4-5": 326.3,
-          "4-3-5": 256.7,
-          "5-3-4": 401.4,
-          "6-3-4": 1247.0,
-          "1-4-6": 211.6,
-          "2-4-6": 53.9,
-          "3-4-6": 743.0,
-          "4-3-6": 447.7,
-          "5-3-6": 851.7,
-          "6-3-5": 970.0,
-          "1-5-2": 83.1,
-          "2-5-1": 21.4,
-          "3-5-1": 219.6,
-          "4-5-1": 88.1,
-          "5-4-1": 144.9,
-          "6-4-1": 997.8,
-          "1-5-3": 153.1,
-          "2-5-3": 40.9,
-          "3-5-2": 258.6,
-          "4-5-2": 38.5,
-          "5-4-2": 58.5,
-          "6-4-2": 851.7,
-          "1-5-4": 149.8,
-          "2-5-4": 11.0,
-          "3-5-4": 314.6,
-          "4-5-3": 158.0,
-          "5-4-3": 335.7,
-          "6-4-3": 1940.0,
-          "1-5-6": 326.3,
-          "2-5-6": 56.6,
-          "3-5-6": 759.1,
-          "4-5-6": 145.5,
-          "5-4-6": 199.5,
-          "6-4-5": 997.8,
-          "1-6-2": 401.4,
-          "2-6-1": 363.7,
-          "3-6-1": 776.0,
-          "4-6-1": 383.7,
-          "5-6-1": 1027.0,
-          "6-5-1": 1518.0,
-          "1-6-3": 602.1,
-          "2-6-3": 375.5,
-          "3-6-2": 776.0,
-          "4-6-2": 342.3,
-          "5-6-2": 410.8,
-          "6-5-2": 684.7,
-          "1-6-4": 478.3,
-          "2-6-4": 180.9,
-          "3-6-4": 1164.0,
-          "4-6-3": 118.7,
-          "5-6-3": 997.8,
-          "6-5-3": 1247.0,
-          "1-6-5": 612.6,
-          "2-6-5": 157.3,
-          "3-6-5": 1164.0,
-          "4-6-5": 406.0,
-          "5-6-4": 529.1,
-          "6-5-4": 895.4
-        },
-        "updated_at": "2026-12-17T14:22:14+09:00"
-      }
-    },
-    {
-      "rno": 11,
-      "deadline": "14:55",
-      "distance": 1800,
-      "grade": "予選",
-      "fixed_entry": false,
-      "entry": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "boats": [
-        {
-          "waku": 1,
-          "racer_id": 4938,
-          "name": "小芦 るり華",
-          "grade": "A1",
-          "branch": "佐賀",
-          "age": 29,
-          "weight": 47.4,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.14,
-          "win_rate": 6.35,
-          "local_win_rate": 6.21,
-          "motor_no": 66,
-          "motor_quinella": 20.83,
-          "boat_no": 52,
-          "boat_quinella": 41.67,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 8,
-              "course": 4,
-              "st": 0.13,
-              "finish": 3
-            },
-            {
-              "day": 1,
-              "rno": 12,
-              "course": 5,
-              "st": 0.22,
-              "finish": 5
-            }
-          ],
-          "exhibition_time": 6.63,
-          "exhibition_st": 0.24,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 2,
-          "racer_id": 4373,
-          "name": "若狭 奈美子",
-          "grade": "A1",
-          "branch": "岡山",
-          "age": 38,
-          "weight": 47.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.17,
-          "win_rate": 6.14,
-          "local_win_rate": 5.88,
-          "motor_no": 27,
-          "motor_quinella": 40.82,
-          "boat_no": 13,
-          "boat_quinella": 18.42,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 10,
-              "course": 4,
-              "st": 0.24,
-              "finish": 2
-            }
-          ],
-          "exhibition_time": 6.63,
-          "exhibition_st": 0.32,
-          "exhibition_f": false,
-          "tilt": null
-        },
-        {
-          "waku": 3,
-          "racer_id": 4450,
-          "name": "平高 奈菜",
-          "grade": "A2",
-          "branch": "香川",
-          "age": 39,
-          "weight": 47.0,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.16,
-          "win_rate": 6.75,
-          "local_win_rate": 6.7,
-          "motor_no": 72,
-          "motor_quinella": 24.32,
-          "boat_no": 26,
-          "boat_quinella": 21.74,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 1,
-              "course": 6,
-              "st": 0.25,
-              "finish": 6
             },
             {
               "day": 1,
               "rno": 9,
-              "course": 2,
-              "st": 0.12,
-              "finish": 1
-            }
-          ],
-          "exhibition_time": 6.71,
-          "exhibition_st": 0.28,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 4,
-          "racer_id": 3334,
-          "name": "角 ひとみ",
-          "grade": "A2",
-          "branch": "広島",
-          "age": 58,
-          "weight": 45.5,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.2,
-          "win_rate": 5.37,
-          "local_win_rate": 5.93,
-          "motor_no": 34,
-          "motor_quinella": 31.91,
-          "boat_no": 60,
-          "boat_quinella": 22.22,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 7,
               "course": 1,
-              "st": 0.13,
-              "finish": 4
-            }
-          ],
-          "exhibition_time": 6.7,
-          "exhibition_st": 0.22,
-          "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 5,
-          "racer_id": 4123,
-          "name": "細川 裕子",
-          "grade": "A1",
-          "branch": "愛知",
-          "age": 45,
-          "weight": 46.5,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.19,
-          "win_rate": 6.0,
-          "local_win_rate": 6.16,
-          "motor_no": 65,
-          "motor_quinella": 25.0,
-          "boat_no": 80,
-          "boat_quinella": 35.42,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 2,
-              "course": 2,
-              "st": 0.15,
-              "finish": 4
+              "st": 0.14,
+              "finish": 2
             },
             {
-              "day": 1,
-              "rno": 12,
-              "course": 3,
-              "st": 0.2,
+              "day": 2,
+              "rno": 6,
+              "course": 2,
+              "st": 0.14,
               "finish": 2
             }
           ],
-          "exhibition_time": 6.64,
-          "exhibition_st": 0.18,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": -0.5
-        },
-        {
-          "waku": 6,
-          "racer_id": 4791,
-          "name": "黒澤 めぐみ",
-          "grade": "B1",
-          "branch": "東京",
-          "age": 37,
-          "weight": 47.2,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.2,
-          "win_rate": 6.13,
-          "local_win_rate": 6.24,
-          "motor_no": 52,
-          "motor_quinella": 47.62,
-          "boat_no": 28,
-          "boat_quinella": 35.14,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 4,
-              "course": 1,
-              "st": 0.15,
-              "finish": 1
-            }
-          ],
-          "exhibition_time": 6.65,
-          "exhibition_st": 0.18,
-          "exhibition_f": false,
-          "tilt": -0.5
-        }
-      ],
-      "weather": {
-        "temp": 13,
-        "condition": "曇り",
-        "wind_speed": 3,
-        "wind_dir": "西",
-        "water_temp": 15,
-        "wave": 3
-      },
-      "result": {
-        "finish": [
-          1,
-          2,
-          3,
-          6,
-          5,
-          4
-        ],
-        "payout": 580,
-        "trifecta": "1-2-3",
-        "kimarite": "逃げ",
-        "weather": {
-          "temp": 13,
-          "condition": "曇り",
-          "wind_speed": 3,
-          "wind_dir": "西",
-          "water_temp": 15,
-          "wave": 3,
-          "_asof": ""
-        }
-      },
-      "prev_inside_win": true,
-      "prev_big_payout": false,
-      "night_temp_drop": false,
-      "tide": "toward_high",
-      "odds": {
-        "trifecta": {
-          "1-2-3": 7.4,
-          "2-1-3": 32.2,
-          "3-1-2": 39.8,
-          "4-1-2": 249.7,
-          "5-1-2": 62.7,
-          "6-1-2": 389.8,
-          "1-2-4": 21.8,
-          "2-1-4": 90.0,
-          "3-1-4": 110.2,
-          "4-1-3": 347.2,
-          "5-1-3": 73.1,
-          "6-1-3": 546.4,
-          "1-2-5": 10.5,
-          "2-1-5": 42.2,
-          "3-1-5": 38.4,
-          "4-1-5": 301.6,
-          "5-1-4": 180.1,
-          "6-1-4": 952.4,
-          "1-2-6": 26.8,
-          "2-1-6": 89.1,
-          "3-1-6": 107.1,
-          "4-1-6": 401.6,
-          "5-1-6": 98.6,
-          "6-1-5": 520.8,
-          "1-3-2": 9.7,
-          "2-3-1": 61.9,
-          "3-2-1": 63.8,
-          "4-2-1": 419.3,
-          "5-2-1": 110.3,
-          "6-2-1": 569.8,
-          "1-3-4": 24.2,
-          "2-3-4": 202.6,
-          "3-2-4": 207.0,
-          "4-2-3": 634.9,
-          "5-2-3": 157.2,
-          "6-2-3": 1010.0,
-          "1-3-5": 11.7,
-          "2-3-5": 98.3,
-          "3-2-5": 92.4,
-          "4-2-5": 479.6,
-          "5-2-4": 341.9,
-          "6-2-4": 925.9,
-          "1-3-6": 31.8,
-          "2-3-6": 205.1,
-          "3-2-6": 191.5,
-          "4-2-6": 687.3,
-          "5-2-6": 192.6,
-          "6-2-5": 666.7,
-          "1-4-2": 56.6,
-          "2-4-1": 315.9,
-          "3-4-1": 247.8,
-          "4-3-1": 512.8,
-          "5-3-1": 122.3,
-          "6-3-1": 995.0,
-          "1-4-3": 57.8,
-          "2-4-3": 479.6,
-          "3-4-2": 343.6,
-          "4-3-2": 666.7,
-          "5-3-2": 181.1,
-          "6-3-2": 1149.0,
-          "1-4-5": 62.8,
-          "2-4-5": 424.6,
-          "3-4-5": 233.9,
-          "4-3-5": 590.0,
-          "5-3-4": 343.6,
-          "6-3-4": 1307.0,
-          "1-4-6": 82.8,
-          "2-4-6": 555.5,
-          "3-4-6": 404.0,
-          "4-3-6": 724.6,
-          "5-3-6": 266.6,
-          "6-3-5": 1190.0,
-          "1-5-2": 19.2,
-          "2-5-1": 108.5,
-          "3-5-1": 78.0,
-          "4-5-1": 378.8,
-          "5-4-1": 323.6,
-          "6-4-1": 1550.0,
-          "1-5-3": 21.0,
-          "2-5-3": 132.0,
-          "3-5-2": 115.5,
-          "4-5-2": 372.4,
-          "5-4-2": 383.1,
-          "6-4-2": 1092.0,
-          "1-5-4": 65.2,
-          "2-5-4": 310.0,
-          "3-5-4": 219.3,
-          "4-5-3": 462.9,
-          "5-4-3": 447.4,
-          "6-4-3": 1709.0,
-          "1-5-6": 33.6,
-          "2-5-6": 207.6,
-          "3-5-6": 191.5,
-          "4-5-6": 385.3,
-          "5-4-6": 362.3,
-          "6-4-5": 1149.0,
-          "1-6-2": 66.6,
-          "2-6-1": 297.6,
-          "3-6-1": 301.6,
-          "4-6-1": 687.3,
-          "5-6-1": 174.9,
-          "6-5-1": 569.8,
-          "1-6-3": 83.9,
-          "2-6-3": 479.6,
-          "3-6-2": 466.2,
-          "4-6-2": 784.3,
-          "5-6-2": 200.8,
-          "6-5-2": 546.4,
-          "1-6-4": 131.5,
-          "2-6-4": 628.9,
-          "3-6-4": 623.0,
-          "4-6-3": 244.2,
-          "5-6-3": 238.1,
-          "6-5-3": 980.4,
-          "1-6-5": 76.9,
-          "2-6-5": 380.9,
-          "3-6-5": 360.3,
-          "4-6-5": 680.3,
-          "5-6-4": 392.1,
-          "6-5-4": 913.3
-        },
-        "updated_at": "2026-12-17T14:53:41+09:00"
-      }
-    },
-    {
-      "rno": 12,
-      "deadline": "15:25",
-      "distance": 1800,
-      "grade": "予選・企画",
-      "fixed_entry": false,
-      "entry": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6
-      ],
-      "boats": [
-        {
-          "waku": 1,
-          "racer_id": 4518,
-          "name": "大須賀 友",
-          "grade": "A1",
-          "branch": "愛知",
-          "age": 39,
-          "weight": 52.7,
-          "f": 0,
-          "l": 0,
-          "avg_st": 0.16,
-          "win_rate": 6.61,
-          "local_win_rate": 6.03,
-          "motor_no": 54,
-          "motor_quinella": 27.78,
-          "boat_no": 56,
-          "boat_quinella": 15.56,
-          "session_results": [
-            {
-              "day": 1,
-              "rno": 5,
-              "course": 3,
-              "st": 0.23,
-              "finish": 5
-            },
-            {
-              "day": 1,
-              "rno": 12,
-              "course": 4,
-              "st": 0.19,
-              "finish": 6
-            }
-          ],
-          "exhibition_time": 6.55,
-          "exhibition_st": 0.01,
-          "exhibition_f": true,
           "tilt": null
         },
         {
-          "waku": 2,
+          "waku": 5,
+          "racer_id": 5124,
+          "name": "上瀧 絢也",
+          "grade": "B1",
+          "branch": "佐賀",
+          "age": 30,
+          "weight": 52.3,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.17,
+          "win_rate": 3.92,
+          "local_win_rate": 1.9,
+          "motor_no": 28,
+          "motor_quinella": 37.5,
+          "boat_no": 50,
+          "boat_quinella": 26.0,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 6,
+              "course": 2,
+              "st": 0.22,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 4,
+              "course": 4,
+              "st": 0.1,
+              "finish": 5
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 6,
           "racer_id": 4172,
           "name": "森定 晃史",
           "grade": "A2",
@@ -3437,15 +1158,239 @@
               "course": 1,
               "st": 0.06,
               "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 4,
+              "course": 5,
+              "st": 0.11,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 12,
+              "course": 2,
+              "st": 0.15,
+              "finish": 3
             }
           ],
-          "exhibition_time": 6.65,
-          "exhibition_st": 0.05,
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        }
+      ],
+      "weather": null,
+      "result": null,
+      "prev_inside_win": false,
+      "prev_big_payout": false,
+      "night_temp_drop": false,
+      "tide": null
+    },
+    {
+      "rno": 5,
+      "deadline": "12:09",
+      "distance": 1800,
+      "grade": "予選",
+      "fixed_entry": false,
+      "entry": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "boats": [
+        {
+          "waku": 1,
+          "racer_id": 4781,
+          "name": "西舘 果里",
+          "grade": "B2",
+          "branch": "東京",
+          "age": 40,
+          "weight": 48.7,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.18,
+          "win_rate": 3.0,
+          "local_win_rate": 2.67,
+          "motor_no": 63,
+          "motor_quinella": 43.48,
+          "boat_no": 69,
+          "boat_quinella": 45.71,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 5,
+              "course": 4,
+              "st": 0.1,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 1,
+              "course": 3,
+              "st": 0.13,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 10,
+              "course": 6,
+              "st": 0.4,
+              "finish": 6
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 2,
+          "racer_id": 4518,
+          "name": "大須賀 友",
+          "grade": "A1",
+          "branch": "愛知",
+          "age": 39,
+          "weight": 52.4,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.16,
+          "win_rate": 6.61,
+          "local_win_rate": 6.03,
+          "motor_no": 54,
+          "motor_quinella": 27.78,
+          "boat_no": 56,
+          "boat_quinella": 15.56,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 5,
+              "course": 3,
+              "st": 0.23,
+              "finish": 5
+            },
+            {
+              "day": 1,
+              "rno": 12,
+              "course": 4,
+              "st": 0.19,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 6,
+              "course": 5,
+              "st": 0.26,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 12,
+              "course": 1,
+              "st": 0.19,
+              "finish": 1
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
           "tilt": null
         },
         {
           "waku": 3,
+          "racer_id": 4373,
+          "name": "若狭 奈美子",
+          "grade": "A1",
+          "branch": "岡山",
+          "age": 38,
+          "weight": 46.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.17,
+          "win_rate": 6.14,
+          "local_win_rate": 5.88,
+          "motor_no": 27,
+          "motor_quinella": 40.82,
+          "boat_no": 13,
+          "boat_quinella": 18.42,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 10,
+              "course": 4,
+              "st": 0.24,
+              "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 1,
+              "course": 1,
+              "st": 0.16,
+              "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 11,
+              "course": 2,
+              "st": 0.26,
+              "finish": 2
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 4,
+          "racer_id": 4533,
+          "name": "峰重 侑治",
+          "grade": "B1",
+          "branch": "岡山",
+          "age": 38,
+          "weight": 50.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.18,
+          "win_rate": 4.43,
+          "local_win_rate": 6.14,
+          "motor_no": 51,
+          "motor_quinella": 36.96,
+          "boat_no": 58,
+          "boat_quinella": 18.37,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 5,
+              "course": 6,
+              "st": 0.12,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 3,
+              "course": 3,
+              "st": 0.14,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 9,
+              "course": 1,
+              "st": 0.18,
+              "finish": 1
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 5,
           "racer_id": 3629,
           "name": "浅見 昌克",
           "grade": "A2",
@@ -3468,12 +1413,222 @@
               "course": 1,
               "st": 0.19,
               "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 2,
+              "course": 6,
+              "st": 0.06,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 12,
+              "course": 3,
+              "st": 0.12,
+              "finish": 5
             }
           ],
-          "exhibition_time": 6.65,
-          "exhibition_st": 0.05,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": -0.5
+          "tilt": null
+        },
+        {
+          "waku": 6,
+          "racer_id": 4487,
+          "name": "三原 司",
+          "grade": "B1",
+          "branch": "福岡",
+          "age": 40,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.18,
+          "win_rate": 3.82,
+          "local_win_rate": 5.78,
+          "motor_no": 37,
+          "motor_quinella": 40.0,
+          "boat_no": 76,
+          "boat_quinella": 43.18,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 5,
+              "course": 1,
+              "st": 0.14,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 2,
+              "course": 5,
+              "st": 0.09,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 8,
+              "course": 2,
+              "st": 0.17,
+              "finish": 4
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        }
+      ],
+      "weather": null,
+      "result": null,
+      "prev_inside_win": false,
+      "prev_big_payout": false,
+      "night_temp_drop": false,
+      "tide": null
+    },
+    {
+      "rno": 6,
+      "deadline": "12:33",
+      "distance": 1800,
+      "grade": "予選",
+      "fixed_entry": false,
+      "entry": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "boats": [
+        {
+          "waku": 1,
+          "racer_id": 4508,
+          "name": "野間 大樹",
+          "grade": "A2",
+          "branch": "大阪",
+          "age": 38,
+          "weight": 51.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.18,
+          "win_rate": 5.08,
+          "local_win_rate": 0.0,
+          "motor_no": 31,
+          "motor_quinella": 36.17,
+          "boat_no": 67,
+          "boat_quinella": 26.83,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 5,
+              "course": 2,
+              "st": 0.2,
+              "finish": 2
+            },
+            {
+              "day": 1,
+              "rno": 10,
+              "course": 3,
+              "st": 0.26,
+              "finish": 4
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 2,
+          "racer_id": 3463,
+          "name": "乙津 康志",
+          "grade": "B1",
+          "branch": "東京",
+          "age": 59,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.19,
+          "win_rate": 4.66,
+          "local_win_rate": 4.9,
+          "motor_no": 29,
+          "motor_quinella": 31.25,
+          "boat_no": 66,
+          "boat_quinella": 21.74,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 1,
+              "course": 3,
+              "st": 0.16,
+              "finish": 1
+            },
+            {
+              "day": 1,
+              "rno": 10,
+              "course": 5,
+              "st": 0.27,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 5,
+              "course": 1,
+              "st": 0.25,
+              "finish": 3
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 3,
+          "racer_id": 4873,
+          "name": "蒲原 健太",
+          "grade": "B1",
+          "branch": "佐賀",
+          "age": 33,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.2,
+          "win_rate": 4.84,
+          "local_win_rate": 4.8,
+          "motor_no": 61,
+          "motor_quinella": 28.57,
+          "boat_no": 33,
+          "boat_quinella": 29.79,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 3,
+              "course": 3,
+              "st": 0.3,
+              "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 2,
+              "course": 2,
+              "st": 0.08,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 7,
+              "course": 2,
+              "st": 0.11,
+              "finish": 5
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
         },
         {
           "waku": 4,
@@ -3482,7 +1637,7 @@
           "grade": "A1",
           "branch": "埼玉",
           "age": 49,
-          "weight": 52.0,
+          "weight": 51.5,
           "f": 0,
           "l": 0,
           "avg_st": 0.15,
@@ -3506,21 +1661,200 @@
               "course": 2,
               "st": 0.19,
               "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 7,
+              "course": 4,
+              "st": 0.19,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 12,
+              "course": 4,
+              "st": 0.13,
+              "finish": 2
             }
           ],
-          "exhibition_time": 6.64,
-          "exhibition_st": 0.04,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": -0.5
+          "tilt": null
         },
         {
           "waku": 5,
+          "racer_id": 4450,
+          "name": "平高 奈菜",
+          "grade": "A2",
+          "branch": "香川",
+          "age": 39,
+          "weight": 46.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.16,
+          "win_rate": 6.75,
+          "local_win_rate": 6.7,
+          "motor_no": 72,
+          "motor_quinella": 24.32,
+          "boat_no": 26,
+          "boat_quinella": 21.74,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 1,
+              "course": 6,
+              "st": 0.25,
+              "finish": 6
+            },
+            {
+              "day": 1,
+              "rno": 9,
+              "course": 2,
+              "st": 0.12,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 6,
+              "course": 1,
+              "st": 0.09,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 11,
+              "course": 3,
+              "st": 0.18,
+              "finish": 3
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 6,
+          "racer_id": 4277,
+          "name": "金田 大輔",
+          "grade": "B1",
+          "branch": "岡山",
+          "age": 43,
+          "weight": 50.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.16,
+          "win_rate": 4.78,
+          "local_win_rate": 3.78,
+          "motor_no": 35,
+          "motor_quinella": 36.84,
+          "boat_no": 11,
+          "boat_quinella": 38.3,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 1,
+              "course": 5,
+              "st": 0.21,
+              "finish": 5
+            },
+            {
+              "day": 1,
+              "rno": 7,
+              "course": 2,
+              "st": 0.12,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 4,
+              "course": 1,
+              "st": 0.07,
+              "finish": 1
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        }
+      ],
+      "weather": null,
+      "result": null,
+      "prev_inside_win": false,
+      "prev_big_payout": false,
+      "night_temp_drop": false,
+      "tide": null
+    },
+    {
+      "rno": 7,
+      "deadline": "13:05",
+      "distance": 1800,
+      "grade": "予選",
+      "fixed_entry": false,
+      "entry": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "boats": [
+        {
+          "waku": 1,
+          "racer_id": 4666,
+          "name": "日笠 勝弘",
+          "grade": "B1",
+          "branch": "大阪",
+          "age": 43,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.16,
+          "win_rate": 4.87,
+          "local_win_rate": 4.29,
+          "motor_no": 59,
+          "motor_quinella": 33.33,
+          "boat_no": 79,
+          "boat_quinella": 32.35,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 2,
+              "course": 4,
+              "st": 0.21,
+              "finish": 6
+            },
+            {
+              "day": 1,
+              "rno": 7,
+              "course": 6,
+              "st": 0.18,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 6,
+              "course": 3,
+              "st": 0.23,
+              "finish": 6
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 2,
           "racer_id": 4630,
           "name": "岩永 雅人",
           "grade": "A2",
           "branch": "愛知",
           "age": 39,
-          "weight": 52.7,
+          "weight": 52.0,
           "f": 0,
           "l": 0,
           "avg_st": 0.19,
@@ -3544,21 +1878,1228 @@
               "course": 5,
               "st": 0.14,
               "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 3,
+              "course": 1,
+              "st": 0.11,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 12,
+              "course": 5,
+              "st": 0.14,
+              "finish": 4
             }
           ],
-          "exhibition_time": 6.66,
-          "exhibition_st": 0.02,
-          "exhibition_f": true,
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 3,
+          "racer_id": 4938,
+          "name": "小芦 るり華",
+          "grade": "A1",
+          "branch": "佐賀",
+          "age": 29,
+          "weight": 47.4,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.14,
+          "win_rate": 6.35,
+          "local_win_rate": 6.21,
+          "motor_no": 66,
+          "motor_quinella": 20.83,
+          "boat_no": 52,
+          "boat_quinella": 41.67,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 8,
+              "course": 4,
+              "st": 0.13,
+              "finish": 3
+            },
+            {
+              "day": 1,
+              "rno": 12,
+              "course": 5,
+              "st": 0.22,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 4,
+              "course": 2,
+              "st": 0.1,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 11,
+              "course": 1,
+              "st": 0.16,
+              "finish": 1
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 4,
+          "racer_id": 3546,
+          "name": "中里 昌志",
+          "grade": "B1",
+          "branch": "埼玉",
+          "age": 57,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.19,
+          "win_rate": 4.47,
+          "local_win_rate": 5.0,
+          "motor_no": 21,
+          "motor_quinella": 44.9,
+          "boat_no": 65,
+          "boat_quinella": 37.25,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 1,
+              "course": 4,
+              "st": 0.19,
+              "finish": 4
+            },
+            {
+              "day": 1,
+              "rno": 6,
+              "course": 6,
+              "st": 0.21,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 7,
+              "course": 3,
+              "st": 0.07,
+              "finish": 4
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 5,
+          "racer_id": 5481,
+          "name": "阿久根 芳仁",
+          "grade": "B2",
+          "branch": "大阪",
+          "age": 23,
+          "weight": 55.7,
+          "f": 0,
+          "l": 0,
+          "avg_st": null,
+          "win_rate": 1.35,
+          "local_win_rate": 0.0,
+          "motor_no": 38,
+          "motor_quinella": 22.5,
+          "boat_no": 61,
+          "boat_quinella": 30.95,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 4,
+              "course": 6,
+              "st": 0.24,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 4,
+              "course": 6,
+              "st": 0.18,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 9,
+              "course": 6,
+              "st": 0.26,
+              "finish": 6
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
           "tilt": null
         },
         {
           "waku": 6,
+          "racer_id": 5243,
+          "name": "三馬 崇史",
+          "grade": "B1",
+          "branch": "広島",
+          "age": 26,
+          "weight": 53.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.17,
+          "win_rate": 5.88,
+          "local_win_rate": 5.28,
+          "motor_no": 62,
+          "motor_quinella": 32.5,
+          "boat_no": 78,
+          "boat_quinella": 26.19,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 3,
+              "course": 1,
+              "st": 0.28,
+              "finish": 1
+            },
+            {
+              "day": 1,
+              "rno": 10,
+              "course": 6,
+              "st": 0.21,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 8,
+              "course": 3,
+              "st": 0.19,
+              "finish": 2
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        }
+      ],
+      "weather": null,
+      "result": null,
+      "prev_inside_win": false,
+      "prev_big_payout": false,
+      "night_temp_drop": false,
+      "tide": null
+    },
+    {
+      "rno": 8,
+      "deadline": "13:30",
+      "distance": 1800,
+      "grade": "予選",
+      "fixed_entry": false,
+      "entry": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "boats": [
+        {
+          "waku": 1,
+          "racer_id": 4708,
+          "name": "半田 尚也",
+          "grade": "B1",
+          "branch": "広島",
+          "age": 37,
+          "weight": 53.4,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.18,
+          "win_rate": 4.81,
+          "local_win_rate": 4.8,
+          "motor_no": 39,
+          "motor_quinella": 34.09,
+          "boat_no": 15,
+          "boat_quinella": 16.28,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 3,
+              "course": 4,
+              "st": 0.38,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 1,
+              "course": 2,
+              "st": 0.16,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 9,
+              "course": 5,
+              "st": 0.26,
+              "finish": 4
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 2,
+          "racer_id": 3448,
+          "name": "高山 秀雄",
+          "grade": "B1",
+          "branch": "群馬",
+          "age": 56,
+          "weight": 53.3,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.19,
+          "win_rate": 5.37,
+          "local_win_rate": 5.13,
+          "motor_no": 32,
+          "motor_quinella": 35.56,
+          "boat_no": 34,
+          "boat_quinella": 33.33,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 2,
+              "course": 1,
+              "st": 0.12,
+              "finish": 2
+            },
+            {
+              "day": 1,
+              "rno": 9,
+              "course": 3,
+              "st": 0.17,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 8,
+              "course": 5,
+              "st": 0.28,
+              "finish": 3
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 3,
+          "racer_id": 4872,
+          "name": "山下 流心",
+          "grade": "B1",
+          "branch": "広島",
+          "age": 33,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.18,
+          "win_rate": 4.86,
+          "local_win_rate": 5.2,
+          "motor_no": 64,
+          "motor_quinella": 38.64,
+          "boat_no": 19,
+          "boat_quinella": 28.57,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 1,
+              "course": 2,
+              "st": 0.16,
+              "finish": 2
+            },
+            {
+              "day": 1,
+              "rno": 8,
+              "course": 6,
+              "st": 0.21,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 3,
+              "course": 5,
+              "st": 0.11,
+              "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 8,
+              "course": 1,
+              "st": 0.12,
+              "finish": 1
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 4,
+          "racer_id": 5102,
+          "name": "原田 雄次",
+          "grade": "B1",
+          "branch": "福岡",
+          "age": 28,
+          "weight": 52.0,
+          "f": 1,
+          "l": 0,
+          "avg_st": 0.2,
+          "win_rate": 5.2,
+          "local_win_rate": 0.0,
+          "motor_no": 25,
+          "motor_quinella": 46.0,
+          "boat_no": 68,
+          "boat_quinella": 19.57,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 3,
+              "course": 2,
+              "st": 0.36,
+              "finish": 4
+            },
+            {
+              "day": 1,
+              "rno": 11,
+              "course": 5,
+              "st": 0.16,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 10,
+              "course": 3,
+              "st": 0.34,
+              "finish": 3
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 5,
+          "racer_id": 5437,
+          "name": "中澤 里桜",
+          "grade": "B2",
+          "branch": "香川",
+          "age": 21,
+          "weight": 50.3,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.23,
+          "win_rate": 1.55,
+          "local_win_rate": 1.0,
+          "motor_no": 73,
+          "motor_quinella": 10.53,
+          "boat_no": 29,
+          "boat_quinella": 40.43,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 3,
+              "course": 6,
+              "st": 0.21,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 5,
+              "course": 5,
+              "st": 0.25,
+              "finish": 2
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 6,
+          "racer_id": 3566,
+          "name": "川添 英正",
+          "grade": "B1",
+          "branch": "福岡",
+          "age": 56,
+          "weight": 52.5,
+          "f": 0,
+          "l": 1,
+          "avg_st": 0.19,
+          "win_rate": 4.32,
+          "local_win_rate": 5.11,
+          "motor_no": 30,
+          "motor_quinella": 38.64,
+          "boat_no": 36,
+          "boat_quinella": 25.53,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 7,
+              "course": 4,
+              "st": 0.19,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 3,
+              "course": 2,
+              "st": 0.22,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 10,
+              "course": 1,
+              "st": 0.21,
+              "finish": 1
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        }
+      ],
+      "weather": null,
+      "result": null,
+      "prev_inside_win": false,
+      "prev_big_payout": false,
+      "night_temp_drop": false,
+      "tide": null
+    },
+    {
+      "rno": 9,
+      "deadline": "13:59",
+      "distance": 1800,
+      "grade": "予選",
+      "fixed_entry": false,
+      "entry": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "boats": [
+        {
+          "waku": 1,
+          "racer_id": 3757,
+          "name": "畑 和宏",
+          "grade": "A2",
+          "branch": "広島",
+          "age": 55,
+          "weight": 52.4,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.16,
+          "win_rate": 5.41,
+          "local_win_rate": 5.8,
+          "motor_no": 56,
+          "motor_quinella": 35.14,
+          "boat_no": 22,
+          "boat_quinella": 39.02,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 4,
+              "course": 5,
+              "st": 0.23,
+              "finish": 3
+            },
+            {
+              "day": 1,
+              "rno": 11,
+              "course": 2,
+              "st": 0.11,
+              "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 4,
+              "course": 3,
+              "st": 0.11,
+              "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 10,
+              "course": 4,
+              "st": 0.35,
+              "finish": 4
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 2,
+          "racer_id": 4195,
+          "name": "前川 守嗣",
+          "grade": "B1",
+          "branch": "福岡",
+          "age": 44,
+          "weight": 57.4,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.16,
+          "win_rate": 5.06,
+          "local_win_rate": 5.56,
+          "motor_no": 26,
+          "motor_quinella": 27.66,
+          "boat_no": 72,
+          "boat_quinella": 52.27,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 4,
+              "course": 4,
+              "st": 0.25,
+              "finish": 4
+            },
+            {
+              "day": 1,
+              "rno": 10,
+              "course": 1,
+              "st": 0.2,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 7,
+              "course": 5,
+              "st": 0.11,
+              "finish": 2
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 3,
+          "racer_id": 5124,
+          "name": "上瀧 絢也",
+          "grade": "B1",
+          "branch": "佐賀",
+          "age": 30,
+          "weight": 52.3,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.17,
+          "win_rate": 3.92,
+          "local_win_rate": 1.9,
+          "motor_no": 28,
+          "motor_quinella": 37.5,
+          "boat_no": 50,
+          "boat_quinella": 26.0,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 6,
+              "course": 2,
+              "st": 0.22,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 4,
+              "course": 4,
+              "st": 0.1,
+              "finish": 5
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 4,
+          "racer_id": 4123,
+          "name": "細川 裕子",
+          "grade": "A1",
+          "branch": "愛知",
+          "age": 45,
+          "weight": 46.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.19,
+          "win_rate": 6.0,
+          "local_win_rate": 6.16,
+          "motor_no": 65,
+          "motor_quinella": 25.0,
+          "boat_no": 80,
+          "boat_quinella": 35.42,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 2,
+              "course": 2,
+              "st": 0.15,
+              "finish": 4
+            },
+            {
+              "day": 1,
+              "rno": 12,
+              "course": 3,
+              "st": 0.2,
+              "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 3,
+              "course": 4,
+              "st": 0.11,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 11,
+              "course": 5,
+              "st": 0.23,
+              "finish": 5
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 5,
+          "racer_id": 5393,
+          "name": "藤原 駿",
+          "grade": "B2",
+          "branch": "大阪",
+          "age": 25,
+          "weight": 54.9,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.23,
+          "win_rate": 1.56,
+          "local_win_rate": 1.11,
+          "motor_no": 67,
+          "motor_quinella": 30.43,
+          "boat_no": 31,
+          "boat_quinella": 41.67,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 9,
+              "course": 6,
+              "st": 0.15,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 8,
+              "course": 4,
+              "st": 0.35,
+              "finish": 6
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 6,
+          "racer_id": 4083,
+          "name": "福島 勇樹",
+          "grade": "A1",
+          "branch": "東京",
+          "age": 47,
+          "weight": 52.0,
+          "f": 3,
+          "l": 0,
+          "avg_st": 0.14,
+          "win_rate": 6.04,
+          "local_win_rate": 6.63,
+          "motor_no": 50,
+          "motor_quinella": 13.64,
+          "boat_no": 57,
+          "boat_quinella": 44.44,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 2,
+              "course": 6,
+              "st": 0.22,
+              "finish": 5
+            },
+            {
+              "day": 1,
+              "rno": 11,
+              "course": 6,
+              "st": 0.2,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 1,
+              "course": 6,
+              "st": 0.26,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 7,
+              "course": 6,
+              "st": 0.21,
+              "finish": 6
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        }
+      ],
+      "weather": null,
+      "result": null,
+      "prev_inside_win": false,
+      "prev_big_payout": false,
+      "night_temp_drop": false,
+      "tide": null
+    },
+    {
+      "rno": 10,
+      "deadline": "14:25",
+      "distance": 1800,
+      "grade": "予選",
+      "fixed_entry": false,
+      "entry": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "boats": [
+        {
+          "waku": 1,
+          "racer_id": 4521,
+          "name": "小池 公生",
+          "grade": "B1",
+          "branch": "福岡",
+          "age": 39,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.21,
+          "win_rate": 4.78,
+          "local_win_rate": 6.22,
+          "motor_no": 22,
+          "motor_quinella": 28.26,
+          "boat_no": 54,
+          "boat_quinella": 40.0,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 6,
+              "course": 3,
+              "st": 0.19,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 1,
+              "course": 4,
+              "st": 0.22,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 8,
+              "course": 6,
+              "st": 0.26,
+              "finish": 5
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 2,
+          "racer_id": 4925,
+          "name": "森 悠稀",
+          "grade": "A2",
+          "branch": "兵庫",
+          "age": 34,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.16,
+          "win_rate": 6.1,
+          "local_win_rate": 5.2,
+          "motor_no": 53,
+          "motor_quinella": 14.29,
+          "boat_no": 59,
+          "boat_quinella": 34.04,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 5,
+              "course": 5,
+              "st": 0.09,
+              "finish": 1
+            },
+            {
+              "day": 1,
+              "rno": 11,
+              "course": 3,
+              "st": 0.13,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 7,
+              "course": 1,
+              "st": 0.07,
+              "finish": 1
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 3,
+          "racer_id": 3334,
+          "name": "角 ひとみ",
+          "grade": "A2",
+          "branch": "広島",
+          "age": 58,
+          "weight": 45.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.2,
+          "win_rate": 5.37,
+          "local_win_rate": 5.93,
+          "motor_no": 34,
+          "motor_quinella": 31.91,
+          "boat_no": 60,
+          "boat_quinella": 22.22,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 7,
+              "course": 1,
+              "st": 0.13,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 5,
+              "course": 6,
+              "st": 0.28,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 11,
+              "course": 4,
+              "st": 0.29,
+              "finish": 6
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 4,
+          "racer_id": 4518,
+          "name": "大須賀 友",
+          "grade": "A1",
+          "branch": "愛知",
+          "age": 39,
+          "weight": 52.4,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.16,
+          "win_rate": 6.61,
+          "local_win_rate": 6.03,
+          "motor_no": 54,
+          "motor_quinella": 27.78,
+          "boat_no": 56,
+          "boat_quinella": 15.56,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 5,
+              "course": 3,
+              "st": 0.23,
+              "finish": 5
+            },
+            {
+              "day": 1,
+              "rno": 12,
+              "course": 4,
+              "st": 0.19,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 6,
+              "course": 5,
+              "st": 0.26,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 12,
+              "course": 1,
+              "st": 0.19,
+              "finish": 1
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 5,
+          "racer_id": 5109,
+          "name": "川崎 智稔",
+          "grade": "B1",
+          "branch": "岡山",
+          "age": 27,
+          "weight": 51.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.15,
+          "win_rate": 4.72,
+          "local_win_rate": 4.75,
+          "motor_no": 24,
+          "motor_quinella": 63.27,
+          "boat_no": 53,
+          "boat_quinella": 38.78,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 8,
+              "course": 2,
+              "st": 0.07,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 5,
+              "course": 4,
+              "st": 0.14,
+              "finish": 6
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 6,
+          "racer_id": 4114,
+          "name": "深澤 達徳",
+          "grade": "B1",
+          "branch": "東京",
+          "age": 46,
+          "weight": 52.3,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.19,
+          "win_rate": 4.46,
+          "local_win_rate": 0.0,
+          "motor_no": 70,
+          "motor_quinella": 28.95,
+          "boat_no": 71,
+          "boat_quinella": 39.02,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 3,
+              "course": 5,
+              "st": 0.27,
+              "finish": 3
+            },
+            {
+              "day": 1,
+              "rno": 9,
+              "course": 1,
+              "st": 0.14,
+              "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 6,
+              "course": 2,
+              "st": 0.14,
+              "finish": 2
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        }
+      ],
+      "weather": null,
+      "result": null,
+      "prev_inside_win": false,
+      "prev_big_payout": false,
+      "night_temp_drop": false,
+      "tide": null
+    },
+    {
+      "rno": 11,
+      "deadline": "14:55",
+      "distance": 1800,
+      "grade": "予選",
+      "fixed_entry": false,
+      "entry": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "boats": [
+        {
+          "waku": 1,
+          "racer_id": 3983,
+          "name": "須藤 博倫",
+          "grade": "A1",
+          "branch": "埼玉",
+          "age": 49,
+          "weight": 51.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.15,
+          "win_rate": 6.2,
+          "local_win_rate": 6.5,
+          "motor_no": 69,
+          "motor_quinella": 26.19,
+          "boat_no": 39,
+          "boat_quinella": 26.67,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 7,
+              "course": 5,
+              "st": 0.15,
+              "finish": 2
+            },
+            {
+              "day": 1,
+              "rno": 12,
+              "course": 2,
+              "st": 0.19,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 7,
+              "course": 4,
+              "st": 0.19,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 12,
+              "course": 4,
+              "st": 0.13,
+              "finish": 2
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 2,
+          "racer_id": 4233,
+          "name": "亀山 雅幸",
+          "grade": "A2",
+          "branch": "群馬",
+          "age": 43,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.17,
+          "win_rate": 5.7,
+          "local_win_rate": 5.77,
+          "motor_no": 58,
+          "motor_quinella": 48.89,
+          "boat_no": 25,
+          "boat_quinella": 48.89,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 8,
+              "course": 3,
+              "st": 0.1,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 2,
+              "course": 1,
+              "st": 0.04,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 10,
+              "course": 5,
+              "st": 0.31,
+              "finish": 5
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 3,
           "racer_id": 4384,
           "name": "鶴本 崇文",
           "grade": "A1",
           "branch": "大阪",
           "age": 41,
-          "weight": 53.1,
+          "weight": 53.0,
           "f": 0,
           "l": 0,
           "avg_st": 0.16,
@@ -3575,186 +3116,486 @@
               "course": 4,
               "st": 0.17,
               "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 5,
+              "course": 2,
+              "st": 0.21,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 12,
+              "course": 6,
+              "st": 0.24,
+              "finish": 6
             }
           ],
-          "exhibition_time": 6.61,
-          "exhibition_st": 0.11,
+          "exhibition_time": null,
+          "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": -0.5
+          "tilt": null
+        },
+        {
+          "waku": 4,
+          "racer_id": 4295,
+          "name": "小坂 尚哉",
+          "grade": "A1",
+          "branch": "兵庫",
+          "age": 40,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.14,
+          "win_rate": 7.54,
+          "local_win_rate": 7.0,
+          "motor_no": 68,
+          "motor_quinella": 11.43,
+          "boat_no": 18,
+          "boat_quinella": 37.5,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 6,
+              "course": 4,
+              "st": 0.11,
+              "finish": 1
+            },
+            {
+              "day": 1,
+              "rno": 12,
+              "course": 1,
+              "st": 0.16,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 5,
+              "course": 3,
+              "st": 0.11,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 10,
+              "course": 2,
+              "st": 0.22,
+              "finish": 2
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 5,
+          "racer_id": 3679,
+          "name": "飯島 昌弘",
+          "grade": "A2",
+          "branch": "埼玉",
+          "age": 53,
+          "weight": 52.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.17,
+          "win_rate": 6.5,
+          "local_win_rate": 7.0,
+          "motor_no": 60,
+          "motor_quinella": 29.27,
+          "boat_no": 37,
+          "boat_quinella": 32.61,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 2,
+              "course": 5,
+              "st": 0.19,
+              "finish": 1
+            },
+            {
+              "day": 1,
+              "rno": 10,
+              "course": 2,
+              "st": 0.2,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 9,
+              "course": 3,
+              "st": 0.21,
+              "finish": 3
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 6,
+          "racer_id": 4373,
+          "name": "若狭 奈美子",
+          "grade": "A1",
+          "branch": "岡山",
+          "age": 38,
+          "weight": 46.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.17,
+          "win_rate": 6.14,
+          "local_win_rate": 5.88,
+          "motor_no": 27,
+          "motor_quinella": 40.82,
+          "boat_no": 13,
+          "boat_quinella": 18.42,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 10,
+              "course": 4,
+              "st": 0.24,
+              "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 1,
+              "course": 1,
+              "st": 0.16,
+              "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 11,
+              "course": 2,
+              "st": 0.26,
+              "finish": 2
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
         }
       ],
-      "weather": {
-        "temp": 13,
-        "condition": "曇り",
-        "wind_speed": 2,
-        "wind_dir": "北西",
-        "water_temp": 15,
-        "wave": 2
-      },
-      "result": {
-        "finish": [
-          1,
-          4,
-          2,
-          5,
-          3,
-          6
-        ],
-        "payout": 1060,
-        "trifecta": "1-4-2",
-        "kimarite": "逃げ",
-        "weather": {
-          "temp": 13,
-          "condition": "曇り",
-          "wind_speed": 2,
-          "wind_dir": "北西",
-          "water_temp": 15,
-          "wave": 2,
-          "_asof": ""
-        }
-      },
-      "prev_inside_win": true,
+      "weather": null,
+      "result": null,
+      "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": "toward_low",
-      "odds": {
-        "trifecta": {
-          "1-2-3": 8.2,
-          "2-1-3": 66.9,
-          "3-1-2": 138.1,
-          "4-1-2": 83.4,
-          "5-1-2": 373.2,
-          "6-1-2": 1056.0,
-          "1-2-4": 6.1,
-          "2-1-4": 47.3,
-          "3-1-4": 105.2,
-          "4-1-3": 131.3,
-          "5-1-3": 328.5,
-          "6-1-3": 1334.0,
-          "1-2-5": 20.5,
-          "2-1-5": 110.3,
-          "3-1-5": 149.9,
-          "4-1-5": 96.1,
-          "5-1-4": 274.1,
-          "6-1-4": 1130.0,
-          "1-2-6": 30.7,
-          "2-1-6": 142.2,
-          "3-1-6": 281.4,
-          "4-1-6": 136.7,
-          "5-1-6": 394.6,
-          "6-1-5": 1903.0,
-          "1-3-2": 12.4,
-          "2-3-1": 148.6,
-          "3-2-1": 168.4,
-          "4-2-1": 129.3,
-          "5-2-1": 437.8,
-          "6-2-1": 608.2,
-          "1-3-4": 10.3,
-          "2-3-4": 169.0,
-          "3-2-4": 216.2,
-          "4-2-3": 258.3,
-          "5-2-3": 839.3,
-          "6-2-3": 1363.0,
-          "1-3-5": 17.4,
-          "2-3-5": 359.2,
-          "3-2-5": 283.9,
-          "4-2-5": 210.7,
-          "5-2-4": 696.3,
-          "6-2-4": 975.6,
-          "1-3-6": 41.5,
-          "2-3-6": 384.4,
-          "3-2-6": 479.3,
-          "4-2-6": 262.5,
-          "5-2-6": 869.6,
-          "6-2-5": 1628.0,
-          "1-4-2": 10.6,
-          "2-4-1": 103.0,
-          "3-4-1": 197.3,
-          "4-3-1": 230.4,
-          "5-3-1": 573.7,
-          "6-3-1": 1866.0,
-          "1-4-3": 15.2,
-          "2-4-3": 171.6,
-          "3-4-2": 265.1,
-          "4-3-2": 313.5,
-          "5-3-2": 1016.0,
-          "6-3-2": 2044.0,
-          "1-4-5": 16.9,
-          "2-4-5": 274.1,
-          "3-4-5": 290.3,
-          "4-3-5": 388.2,
-          "5-3-4": 753.7,
-          "6-3-4": 1240.0,
-          "1-4-6": 29.4,
-          "2-4-6": 224.7,
-          "3-4-6": 489.0,
-          "4-3-6": 515.2,
-          "5-3-6": 1150.0,
-          "6-3-5": 2826.0,
-          "1-5-2": 36.1,
-          "2-5-1": 362.6,
-          "3-5-1": 289.0,
-          "4-5-1": 148.9,
-          "5-4-1": 443.8,
-          "6-4-1": 951.5,
-          "1-5-3": 36.4,
-          "2-5-3": 620.0,
-          "3-5-2": 371.0,
-          "4-5-2": 221.1,
-          "5-4-2": 463.1,
-          "6-4-2": 877.6,
-          "1-5-4": 34.8,
-          "2-5-4": 511.1,
-          "3-5-4": 408.0,
-          "4-5-3": 352.6,
-          "5-4-3": 636.4,
-          "6-4-3": 1550.0,
-          "1-5-6": 70.9,
-          "2-5-6": 709.2,
-          "3-5-6": 797.5,
-          "4-5-6": 168.7,
-          "5-4-6": 363.3,
-          "6-4-5": 1085.0,
-          "1-6-2": 129.7,
-          "2-6-1": 553.8,
-          "3-6-1": 869.6,
-          "4-6-1": 297.9,
-          "5-6-1": 846.7,
-          "6-5-1": 1700.0,
-          "1-6-3": 153.7,
-          "2-6-3": 889.8,
-          "3-6-2": 893.9,
-          "4-6-2": 378.3,
-          "5-6-2": 1208.0,
-          "6-5-2": 1413.0,
-          "1-6-4": 121.3,
-          "2-6-4": 634.3,
-          "3-6-4": 1061.0,
-          "4-6-3": 335.4,
-          "5-6-3": 1240.0,
-          "6-5-3": 2159.0,
-          "1-6-5": 180.1,
-          "2-6-5": 965.8,
-          "3-6-5": 1179.0,
-          "4-6-5": 326.3,
-          "5-6-4": 824.9,
-          "6-5-4": 1240.0
+      "tide": null
+    },
+    {
+      "rno": 12,
+      "deadline": "15:25",
+      "distance": 1800,
+      "grade": "予選・企画",
+      "fixed_entry": false,
+      "entry": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "boats": [
+        {
+          "waku": 1,
+          "racer_id": 5058,
+          "name": "前原 大道",
+          "grade": "A1",
+          "branch": "岡山",
+          "age": 30,
+          "weight": 51.5,
+          "f": 1,
+          "l": 0,
+          "avg_st": 0.17,
+          "win_rate": 6.65,
+          "local_win_rate": 6.13,
+          "motor_no": 19,
+          "motor_quinella": 23.26,
+          "boat_no": 70,
+          "boat_quinella": 48.78,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 4,
+              "course": 2,
+              "st": 0.25,
+              "finish": 2
+            },
+            {
+              "day": 1,
+              "rno": 12,
+              "course": 6,
+              "st": 0.28,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 2,
+              "course": 3,
+              "st": 0.14,
+              "finish": 2
+            },
+            {
+              "day": 2,
+              "rno": 9,
+              "course": 4,
+              "st": 0.18,
+              "finish": 2
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
         },
-        "updated_at": "2026-12-17T15:24:37+09:00"
-      }
+        {
+          "waku": 2,
+          "racer_id": 3629,
+          "name": "浅見 昌克",
+          "grade": "A2",
+          "branch": "埼玉",
+          "age": 57,
+          "weight": 51.0,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.14,
+          "win_rate": 5.56,
+          "local_win_rate": 4.56,
+          "motor_no": 33,
+          "motor_quinella": 42.86,
+          "boat_no": 55,
+          "boat_quinella": 25.58,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 6,
+              "course": 1,
+              "st": 0.19,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 2,
+              "course": 6,
+              "st": 0.06,
+              "finish": 6
+            },
+            {
+              "day": 2,
+              "rno": 12,
+              "course": 3,
+              "st": 0.12,
+              "finish": 5
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 3,
+          "racer_id": 3874,
+          "name": "山本 寛久",
+          "grade": "A2",
+          "branch": "岡山",
+          "age": 50,
+          "weight": 51.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.17,
+          "win_rate": 6.29,
+          "local_win_rate": 6.44,
+          "motor_no": 71,
+          "motor_quinella": 33.33,
+          "boat_no": 21,
+          "boat_quinella": 38.46,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 6,
+              "course": 5,
+              "st": 0.1,
+              "finish": 2
+            },
+            {
+              "day": 1,
+              "rno": 11,
+              "course": 1,
+              "st": 0.05,
+              "finish": 1
+            },
+            {
+              "day": 2,
+              "rno": 6,
+              "course": 6,
+              "st": 0.25,
+              "finish": 5
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 4,
+          "racer_id": 4938,
+          "name": "小芦 るり華",
+          "grade": "A1",
+          "branch": "佐賀",
+          "age": 29,
+          "weight": 47.4,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.14,
+          "win_rate": 6.35,
+          "local_win_rate": 6.21,
+          "motor_no": 66,
+          "motor_quinella": 20.83,
+          "boat_no": 52,
+          "boat_quinella": 41.67,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 8,
+              "course": 4,
+              "st": 0.13,
+              "finish": 3
+            },
+            {
+              "day": 1,
+              "rno": 12,
+              "course": 5,
+              "st": 0.22,
+              "finish": 5
+            },
+            {
+              "day": 2,
+              "rno": 4,
+              "course": 2,
+              "st": 0.1,
+              "finish": 4
+            },
+            {
+              "day": 2,
+              "rno": 11,
+              "course": 1,
+              "st": 0.16,
+              "finish": 1
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 5,
+          "racer_id": 4508,
+          "name": "野間 大樹",
+          "grade": "A2",
+          "branch": "大阪",
+          "age": 38,
+          "weight": 51.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.18,
+          "win_rate": 5.08,
+          "local_win_rate": 0.0,
+          "motor_no": 31,
+          "motor_quinella": 36.17,
+          "boat_no": 67,
+          "boat_quinella": 26.83,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 5,
+              "course": 2,
+              "st": 0.2,
+              "finish": 2
+            },
+            {
+              "day": 1,
+              "rno": 10,
+              "course": 3,
+              "st": 0.26,
+              "finish": 4
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        },
+        {
+          "waku": 6,
+          "racer_id": 4436,
+          "name": "渋谷 明憲",
+          "grade": "A1",
+          "branch": "大阪",
+          "age": 40,
+          "weight": 51.5,
+          "f": 0,
+          "l": 0,
+          "avg_st": 0.15,
+          "win_rate": 6.25,
+          "local_win_rate": 6.23,
+          "motor_no": 57,
+          "motor_quinella": 32.5,
+          "boat_no": 74,
+          "boat_quinella": 16.33,
+          "session_results": [
+            {
+              "day": 1,
+              "rno": 1,
+              "course": 1,
+              "st": 0.11,
+              "finish": 3
+            },
+            {
+              "day": 1,
+              "rno": 11,
+              "course": 4,
+              "st": 0.11,
+              "finish": 3
+            },
+            {
+              "day": 2,
+              "rno": 9,
+              "course": 2,
+              "st": 0.21,
+              "finish": 5
+            }
+          ],
+          "exhibition_time": null,
+          "exhibition_st": null,
+          "exhibition_f": false,
+          "tilt": null
+        }
+      ],
+      "weather": null,
+      "result": null,
+      "prev_inside_win": false,
+      "prev_big_payout": false,
+      "night_temp_drop": false,
+      "tide": null
     }
   ],
   "source": "boatrace.jp 公式出走表・直前情報・結果（直前情報は race.boatcast.jp のTSVを主経路とし、取れない場合は公式HTMLにフォールバック）。カード類のデータは使っていない。",
   "venue": {
     "jcd": "17",
     "name": "宮島",
-    "title": "BOATBoyカップ・2日目",
-    "grade": "一般",
-    "day": "2日目",
-    "nighter": "D",
-    "tide_times": {
-      "low": "08:27",
-      "high": "15:02"
-    }
+    "title": "BOATBoyカップ・3日目",
+    "grade": "",
+    "day": "3日目",
+    "nighter": "",
+    "tide_times": null
   }
 }
