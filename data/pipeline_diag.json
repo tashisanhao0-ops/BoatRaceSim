@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T00:58:49+09:00",
+  "generated_at": "2026-12-19T01:02:04+09:00",
   "date": "2026-12-19",
   "mode": "beforeinfo",
   "venues": {
@@ -376,12 +376,17 @@
       "name": "尼崎",
       "status": "aborted_403",
       "races": {}
+    },
+    "14": {
+      "name": "鳴門",
+      "status": "aborted_403",
+      "races": {}
     }
   },
   "aborted_403": true,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-19T00:58:49+09:00",
-    "last_success_at": "2026-12-19T00:58:49+09:00",
+    "last_poll_at": "2026-12-19T01:02:04+09:00",
+    "last_success_at": "2026-12-19T01:02:04+09:00",
     "last_exhibition_at": "2026-12-18T20:02:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
