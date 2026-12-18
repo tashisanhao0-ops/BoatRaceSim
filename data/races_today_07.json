@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "last_updated": "2026-12-18T00:54:42+09:00",
+  "last_updated": "2026-12-18T08:54:17+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -229,7 +229,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 2,
@@ -459,7 +460,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 3,
@@ -682,7 +684,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 4,
@@ -912,7 +915,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 5,
@@ -1142,7 +1146,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 6,
@@ -1386,14 +1391,15 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 7,
       "deadline": "17:48",
       "distance": 1800,
-      "grade": "予選",
-      "fixed_entry": false,
+      "grade": "予選（進入固定）",
+      "fixed_entry": true,
       "entry": [
         1,
         2,
@@ -1623,7 +1629,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 8,
@@ -1853,7 +1860,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 9,
@@ -2076,7 +2084,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 10,
@@ -2313,7 +2322,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 11,
@@ -2536,7 +2546,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 12,
@@ -2766,7 +2777,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     }
   ],
   "source": "boatrace.jp 公式出走表・直前情報・結果（直前情報は race.boatcast.jp のTSVを主経路とし、取れない場合は公式HTMLにフォールバック）。カード類のデータは使っていない。",
@@ -2774,9 +2786,9 @@
     "jcd": "07",
     "name": "蒲郡",
     "title": "蒲郡市長杯 蒲郡巧者集結！・2日目",
-    "grade": "",
+    "grade": "一般",
     "day": "2日目",
-    "nighter": "",
+    "nighter": "N",
     "tide_times": null
   }
 }
