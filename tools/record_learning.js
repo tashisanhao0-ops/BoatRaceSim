@@ -85,7 +85,7 @@ function loadEngine(indexPath) {
   const m = html.match(/\/\*__SIM_ENGINE_START__\*\/([\s\S]*?)\/\*__SIM_ENGINE_END__\*\//);
   if (!m) throw new Error(`sim engine block not found in ${indexPath}`);
   const factory = new Function(m[1] +
-    '; return { simulateRace, generateBets, defaultSeed,' +
+    '; return { simulateRace, generateBets, defaultSeed, computeConfidence,' +
     ' setBase: function (v) { VENUE_ESCAPE_BASE = v; } };');
   return factory();
 }
@@ -136,6 +136,8 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
   const seed = engine.defaultSeed(dateStr, race.rno);
   const sim = engine.simulateRace(race, N_TRIALS, seed);
   const bets = engine.generateBets(race, sim);
+  // 本命信頼度（2026-12-18）：後日の分析でグレード別の的中率を検証できるよう記録する。
+  const conf = engine.computeConfidence(sim);
   const res = race.result;
   const hit = bets.bets.some(b => b.combo === res.trifecta);
   const winProb = {};
@@ -176,6 +178,10 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
       // 記録し、後日の分析で「どのモードの買い目か」が分かるようにする）。
       // record_learning.js は generateBets を mode なし（既定 'ev'）で呼ぶ。
       mode: bets.mode || 'ev',
+      // 本命信頼度（2026-12-18）：top3sum・1号艇1着率・グレード。後日の分析で
+      // グレード別の的中率を検証する。しきい値は333レースで較正（OPERATIONS.md §6）。
+      confidence: { top3sum: round4(conf.top3sum), boat1win: round4(conf.boat1win),
+        grade: conf.grade },
       win_prob: winProb,
       quinella_prob: quinProb,
       trio_prob: trioProb,

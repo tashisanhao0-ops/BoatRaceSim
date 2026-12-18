@@ -205,5 +205,24 @@ check('T6 結果なしは追記されず、結果ありだけ1件', () => {
   assert.strictEqual(learned6.records[0].rno, 2);
 });
 
+// ---- T7: 本命信頼度（2026-12-18） ----
+check('T7 本命信頼度が記録される（top3sum・boat1win・grade）', () => {
+  for (const rec of learned.records) {
+    const c = rec.prediction.confidence;
+    assert.ok(c, `${rec.rno}R に confidence が無い`);
+    assert.strictEqual(typeof c.top3sum, 'number', `${rec.rno}R top3sum`);
+    assert.ok(c.top3sum > 0 && c.top3sum <= 1, `${rec.rno}R top3sum=${c.top3sum}`);
+    assert.strictEqual(typeof c.boat1win, 'number', `${rec.rno}R boat1win`);
+    assert.ok(c.boat1win >= 0 && c.boat1win <= 1, `${rec.rno}R boat1win=${c.boat1win}`);
+    assert.ok(['A', 'B', 'C'].includes(c.grade), `${rec.rno}R grade=${c.grade}`);
+    // グレードとしきい値の整合性。
+    if (c.grade === 'A') {
+      assert.ok(c.top3sum >= 0.45 && c.boat1win >= 0.60, `${rec.rno}R Aだが top3sum=${c.top3sum} boat1win=${c.boat1win}`);
+    } else if (c.grade === 'B') {
+      assert.ok(c.top3sum >= 0.35 && c.boat1win >= 0.50, `${rec.rno}R Bだが top3sum=${c.top3sum} boat1win=${c.boat1win}`);
+    }
+  }
+});
+
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

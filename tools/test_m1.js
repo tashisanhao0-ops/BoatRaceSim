@@ -91,7 +91,7 @@ function loadEngine() {
   if (!m) throw new Error('sim engine block not found in index.html');
   const factory = new Function(m[1] +
     '; return { simulateRace, generateBets, defaultSeed, escapeProb, scoreRace, trial, makeRng,' +
-    ' kadoAttackOf, courseOf, wakuInCourse,' +
+    ' kadoAttackOf, courseOf, wakuInCourse, computeConfidence, confidenceGrade,' +
     ' setBase: function (v) { VENUE_ESCAPE_BASE = v; },' +
     ' getBase: function () { return VENUE_ESCAPE_BASE; } };');
   return { engine: factory(), html: html };
@@ -528,6 +528,56 @@ check('U8 probモード：1.0%以上が6点未満なら確率上位6点を候補
   assert.deepStrictEqual(bets.bets.map(b => b.combo),
     ['1-2-3', '1-2-4', '1-3-2', '2-1-3', '2-3-1', '3-1-2'],
     `prob fallback bets=[${bets.bets.map(b => b.combo).join(',')}]`);
+});
+
+// ---- U9 本命信頼度（2026-12-18） ----
+// 333レース（2026-12-15〜17）の学習データで較正したしきい値。
+//   A：top3sum >= 0.45 かつ boat1win >= 0.60 → 的中率 34.2%（n=155）
+//   B：top3sum >= 0.35 かつ boat1win >= 0.50（A以外）→ 的中率 18.8%（n=64）
+//   C：それ以外 → 的中率 11.4%（n=114）。全体 23.4%。
+function confSim(triProbs, boat1win) {
+  return { trifecta: triProbs,
+    probs: { '1': { win: boat1win, quinella: 0, trio: 0 } },
+    scores: {}, escapeRate: 0.5, scenario: {}, n: 10000 };
+}
+check('U9 本命信頼度：集中したレースはA', () => {
+  // 上位3つ 0.20+0.15+0.12=0.47、1号艇1着率 0.65 → A。
+  const sim = confSim({ '1-2-3': 0.20, '1-2-4': 0.15, '1-3-2': 0.12, '2-1-3': 0.05 }, 0.65);
+  const c = engine.computeConfidence(sim);
+  assert.ok(Math.abs(c.top3sum - 0.47) < 1e-9, `top3sum: ${c.top3sum}`);
+  assert.ok(Math.abs(c.boat1win - 0.65) < 1e-9, `boat1win: ${c.boat1win}`);
+  assert.strictEqual(c.grade, 'A', `grade: ${c.grade}`);
+});
+check('U9 本命信頼度：境界値（Aの下限ちょうど）', () => {
+  // confidenceGrade を直接呼んでしきい値の境界を確認する（0.2+0.15+0.1 は
+  // 浮動小数点で 0.45 ちょうどにならないため、合計経由では境界を踏めない）。
+  assert.strictEqual(engine.confidenceGrade(0.45, 0.60), 'A', 'top3sum=0.45, boat1win=0.60 は A');
+  assert.strictEqual(engine.confidenceGrade(0.4499, 0.60), 'B', 'top3sum=0.4499 は A にならない');
+  assert.strictEqual(engine.confidenceGrade(0.45, 0.5999), 'B', 'boat1win=0.5999 は A にならない');
+  // computeConfidence 経由でも、0.45 を超える合計なら A になる。
+  const sim = confSim({ '1-2-3': 0.20, '1-2-4': 0.15, '1-3-2': 0.11, '2-1-3': 0.05 }, 0.60);
+  const c = engine.computeConfidence(sim);
+  assert.ok(c.top3sum > 0.45, `top3sum: ${c.top3sum}`);
+  assert.strictEqual(c.grade, 'A', `grade: ${c.grade}`);
+});
+check('U9 本命信頼度：1号艇が弱いとAにならない（B）', () => {
+  // top3sum 0.47 だが boat1win 0.55 → B。
+  const sim = confSim({ '1-2-3': 0.20, '1-2-4': 0.15, '1-3-2': 0.12, '2-1-3': 0.05 }, 0.55);
+  const c = engine.computeConfidence(sim);
+  assert.strictEqual(c.grade, 'B', `grade: ${c.grade}`);
+});
+check('U9 本命信頼度：バラけたレースはC', () => {
+  // 上位3つ 0.10+0.08+0.07=0.25、1号艇1着率 0.40 → C。
+  const sim = confSim({ '1-2-3': 0.10, '1-2-4': 0.08, '1-3-2': 0.07, '2-1-3': 0.06 }, 0.40);
+  const c = engine.computeConfidence(sim);
+  assert.ok(Math.abs(c.top3sum - 0.25) < 1e-9, `top3sum: ${c.top3sum}`);
+  assert.strictEqual(c.grade, 'C', `grade: ${c.grade}`);
+});
+check('U9 本命信頼度：Bの下限ちょうど', () => {
+  const sim = confSim({ '1-2-3': 0.15, '1-2-4': 0.12, '1-3-2': 0.08, '2-1-3': 0.05 }, 0.50);
+  const c = engine.computeConfidence(sim);
+  assert.ok(Math.abs(c.top3sum - 0.35) < 1e-9, `top3sum: ${c.top3sum}`);
+  assert.strictEqual(c.grade, 'B', `grade: ${c.grade}`);
 });
 
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);

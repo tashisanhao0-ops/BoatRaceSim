@@ -62,6 +62,9 @@ function extractFunction(src, name) {
 const engineBlock = html.match(/\/\*__SIM_ENGINE_START__\*\/([\s\S]*?)\/\*__SIM_ENGINE_END__\*\//)[1];
 const gridChunk = sliceBetween(html, 'function toMinutes(', 'function renderVenueGrid(');
 const renderRaceFn = extractFunction(html, 'renderRace');
+// 本命信頼度（2026-12-18）：renderRace が computeConfidence を呼ぶため、
+// エンジンから切り出してテスト環境にも入れる。
+const confidenceFns = extractFunction(html, 'confidenceGrade') + '\n' + extractFunction(html, 'computeConfidence');
 const uiPreamble = `
 const WAKU_COLOR = { 1: 'w1', 2: 'w2', 3: 'w3', 4: 'w4', 5: 'w5', 6: 'w6' };
 const NIGHTER_JCDS = { '01': 1, '07': 1, '12': 1, '15': 1, '19': 1, '20': 1, '24': 1 };
@@ -76,7 +79,7 @@ function fmtTime(t) { return (t == null) ? '—' : t.toFixed(2); }
 function fmtSt(s, f) { if (s == null) return '—'; return (f ? 'F.' : '') + s.toFixed(2).replace(/^0\\./, '.'); }
 `;
 const factory = new Function('LEARNING', 'document',
-  uiPreamble + '\n' + gridChunk + '\n' + renderRaceFn + '\n' +
+  uiPreamble + '\n' + gridChunk + '\n' + confidenceFns + '\n' + renderRaceFn + '\n' +
   'return { venueCellHtml, venueStatsLine, venueStatsHtml, renderRace,' +
   ' setRace: function (d, sims, rno) { DATA = d; SIMS = sims; currentRno = rno; } };');
 
@@ -178,6 +181,15 @@ check('T6 M1 受け入れ維持：12/15 丸亀 9R で 1/9 的中（R2のみ）�
     }
   }
   assert.strictEqual(hits, 1, `hits=${hits}`);
+});
+
+// --- T7: 本命信頼度（2026-12-18） ---
+check('T7 レース詳細に本命信頼度バッジと注釈が出る', () => {
+  app.setRace(data2, sims, 2);
+  app.renderRace();
+  assert.ok(captured.raceDetail.includes('本命信頼度：'), '信頼度バッジ');
+  assert.ok(/本命信頼度：[ABC]/.test(captured.raceDetail), 'グレードは A/B/C');
+  assert.ok(captured.raceDetail.includes('本命信頼度が高いレースは配当が低い場合があります'), '配当の注釈');
 });
 
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
