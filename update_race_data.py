@@ -1807,6 +1807,94 @@ def recompute_prev_flags(races_sorted):
             and w.get("temp") is not None and w["temp"] < first_temp)
 
 
+def exhibition_complete(race):
+    """展示が全艇分そろっているか。sanitize 済みの実測値
+    （exhibition_time が全艇分ある）が揃っていれば True。
+    プレースホルダ／範囲外は sanitize_exhibition で None に
+    なっているため、None が1艇でもあれば未完了。"""
+    boats = race.get("boats") or []
+    if not boats:
+        return False
+    return all(b.get("exhibition_time") is not None for b in boats)
+
+
+def _deadline_dt(race, now_jst):
+    """レースの締切時刻（当日 JST の datetime）を返す。締切が無い／
+    読めない場合は None。"""
+    dl = race.get("deadline")
+    if not dl:
+        return None
+    try:
+        hh, mm = dl.split(":")
+        return now_jst.replace(hour=int(hh), minute=int(mm),
+                               second=0, microsecond=0)
+    except (ValueError, AttributeError):
+        return None
+
+
+def race_work_status(race, now_jst):
+    """1レースの beforeinfo 作業の要否と、次に作業が発生するまでの
+    秒数を返す。戻り値: (needs_exhibition, needs_odds, needs_results,
+    next_delay)。next_delay は次の作業までの秒数（0 = 今すぐ必要）。
+    今日中に作業がもう発生しない場合は None。
+
+    締切時刻ベースのスマート・ポーリング（2026-12-18）の判定に使う。
+    窓の定義（現行の beforeinfo ロジックと同じ）：
+    - 展示：締切20分前〜締切。展示は締切約9分前に公開され（2026年8月
+      実測 n=4,757・中央値9.3分前）、一度出れば変わらないため、
+      全艇分そろっていれば再取得しない。
+    - オッズ：締切60分前〜締切。無ければ入ったとき、あれば更新間隔
+      （締切10分より前は10分、10分以内は2分）で取り直す。
+    - 結果：締切+3分〜+120分。結果が無ければ取りに行く。
+    """
+    dl_dt = _deadline_dt(race, now_jst)
+    if dl_dt is None:
+        return False, False, False, None
+    delta_min = (dl_dt - now_jst).total_seconds() / 60.0  # +: 締切前, -: 締切後
+    needs_ex = needs_odds = needs_res = False
+    delays = []
+    # 展示
+    if not exhibition_complete(race):
+        if 0 <= delta_min <= 20:
+            needs_ex = True
+            delays.append(0.0)
+        elif delta_min > 20:
+            delays.append((delta_min - 20) * 60.0)
+    # オッズ（現行ループと同じく締切ちょうど delta=0 を含む）
+    if 0 <= delta_min <= ODDS_WINDOW_MIN:
+        odds_old = race.get("odds") or {}
+        updated_at = odds_old.get("updated_at")
+        age_min = None
+        if isinstance(updated_at, str) and updated_at:
+            try:
+                age_min = (now_jst - datetime.datetime.fromisoformat(
+                    updated_at)).total_seconds() / 60.0
+            except ValueError:
+                age_min = None
+        refresh = (ODDS_REFRESH_NEAR_MIN if delta_min <= 10
+                   else ODDS_REFRESH_MIN)
+        if odds_old.get("trifecta") and age_min is not None \
+                and age_min < refresh:
+            # まだ新しい：次は updated_at + refresh
+            delays.append(max(0.0, (refresh - age_min) * 60.0))
+        else:
+            needs_odds = True
+            delays.append(0.0)
+    elif delta_min > ODDS_WINDOW_MIN:
+        delays.append((delta_min - ODDS_WINDOW_MIN) * 60.0)
+    # 結果
+    if race.get("result") is None:
+        past_min = -delta_min
+        if 3 <= past_min <= 120:
+            needs_res = True
+            delays.append(0.0)
+        elif past_min < 3:
+            delays.append((3 - past_min) * 60.0)
+    if not delays:
+        return needs_ex, needs_odds, needs_res, None
+    return needs_ex, needs_odds, needs_res, min(delays)
+
+
 def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
     """1場1日分の取得〜レース一覧の構築。戻り値: (races, venue_info, diag_venue)。
 
@@ -1927,8 +2015,46 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
         venue_nighter = h.get("nighter", "")
     venue_title_full = f"{venue_title}・{day_label}" if day_label else venue_title
 
+    def _finish():
+        # 戻り値の組み立て（通常の末尾と同じ）。アイドル時の早期リターン用。
+        # tide_times はクロージャで遅延評価されるため、sui 取得で更新された
+        # 後の値も正しく拾う。
+        _races = [races_by_rno[r] for r in sorted(races_by_rno.keys())]
+        _venue = {"jcd": jcd, "name": venue_name, "title": venue_title_full,
+                  "grade": venue_grade, "day": day_label, "nighter": venue_nighter,
+                  "tide_times": tide_times}
+        return _races, _venue, {"name": venue_name, "title": venue_title_full,
+                                "status": "ok", "races": diag_races}
+
     # --- 直前情報（beforeinfo / all モード） ---
     if mode in ("beforeinfo", "all"):
+        if mode == "beforeinfo":
+            # スマート・ポーリング（2026-12-18）：この場に今 tick で必要な
+            # 作業が一つも無く、潮位が全レース分そろっていれば、sui TSV の
+            # 取得も含めてこの場の beforeinfo 処理をまるごとスキップする。
+            # sui TSV は場ごと・日ごとに1回取れば十分な潮位時刻と最新気象を
+            # 運ぶが、tick ごとに全場分を取ると1日約5,000リクエストになり、
+            # boatcast 側の負荷と 403 の恐れを増やす。作業が無い tick は
+            # 取得しない。潮位が未設定のレースがある場合は sui が必要なので
+            # スキップしない（自己修復のため）。気象は窓内のレースにしか
+            # 使わないため条件に入れない（窓外のレースの気象は None のまま
+            # でもよい）。diag には何も残さない（窓外のレースと同じ扱い）。
+            # ハートビートは main() が「試みたレース0件＝成功」として扱う。
+            if now_jst is None:
+                now_jst = datetime.datetime.now(JST)
+            _idle = True
+            for _r in races_by_rno.values():
+                if _r.get("tide") is None:
+                    _idle = False
+                    break
+                _ne, _no, _nr, _nd = race_work_status(_r, now_jst)
+                if _ne or _no or _nr:
+                    _idle = False
+                    break
+            if _idle:
+                print(f"  {jcd}: idle — no work due this tick; "
+                      "skipping sui+fetch")
+                return _finish()
         # 場単位の最新気象（sui TSV）を1回だけ取る。気象は beforeinfo 単独の
         # ライブ運用で使い、all モードでは結果ページのレース別気象が後で入る
         # ため使わない。潮位時刻（tide_times）は両モードで使う。
@@ -1966,6 +2092,15 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
                 diag(rno, "beforeinfo", "aborted", reason="403連続で打ち切り")
                 continue
             race = races_by_rno[rno]
+            if mode == "beforeinfo" and exhibition_complete(race):
+                # 展示が全艇分そろっていれば再取得しない（スマート・ポーリング）。
+                # 展示は締切約9分前に公開され、一度出れば変わらないため、
+                # 窓内の毎 tick（最大10回）で取り直すのは無駄。
+                # diag は ok とし、main() のハートビート集計では
+                # exhibition_fetched に入る（展示データが最新であることの証拠）。
+                diag(rno, "beforeinfo", "ok",
+                     reason="展示取得済みのためスキップ")
+                continue
             try:
                 parsed, source, status = fetch_beforeinfo(jcd, date, rno, state)
                 pb = parsed.get("boats", {})
@@ -2140,12 +2275,7 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
         # 前走フラグを結果から再計算する（M1の手作業フラグと同一の定義）
         recompute_prev_flags([races_by_rno[r] for r in sorted(races_by_rno.keys())])
 
-    races = [races_by_rno[r] for r in sorted(races_by_rno.keys())]
-    venue = {"jcd": jcd, "name": venue_name, "title": venue_title_full,
-             "grade": venue_grade, "day": day_label, "nighter": venue_nighter,
-             "tide_times": tide_times}
-    return races, venue, {"name": venue_name, "title": venue_title_full,
-                          "status": "ok", "races": diag_races}
+    return _finish()
 
 
 # ---------------------------------------------------------------------------
@@ -2277,7 +2407,7 @@ def parse_args(argv=None):
     p = argparse.ArgumentParser(description="BoatRaceSim データ自動取得（M2）")
     p.add_argument("--mode", required=True,
                    choices=["racelist", "beforeinfo", "results", "all",
-                            "ensure-racelist"],
+                            "ensure-racelist", "next-due"],
                    help="取得モード")
     p.add_argument("--date", default=None,
                    help="対象日 YYYY-MM-DD（省略時は当日 JST）")
@@ -2289,6 +2419,60 @@ def parse_args(argv=None):
     return p.parse_args(argv)
 
 
+def run_next_due(date, jcd_arg, out_dir, now_jst):
+    """--mode next-due：ローカルの出走表ファイルだけを読んで、次に
+    beforeinfo の作業が発生するまでの秒数を出す（通信なし）。
+    標準出力の1行目に NEXT_DUE_SECONDS=<秒|none> を出す。none は
+    今日分の出走表ファイルが無い／今日中に作業がもう発生しない場合。
+    2行目に人が読める要約を出す。戻り値は終了コード（常に 0）。
+    tools/poll_beforeinfo.sh が各 tick の終わりに呼んでログに出す
+    （スマート・ポーリングの観測用。sleep 間隔の変更には使わない）。"""
+    date_str = date.strftime("%Y-%m-%d")
+    want = None
+    if jcd_arg:
+        want = {c.strip() for c in jcd_arg.split(",") if c.strip()}
+    best = None  # (delay_seconds, jcd, rno)
+    found = False
+    try:
+        names = sorted(os.listdir(out_dir))
+    except OSError:
+        names = []
+    for name in names:
+        if not name.startswith("races_today_") or not name.endswith(".json"):
+            continue
+        jcd = name[len("races_today_"):-len(".json")]
+        if len(jcd) != 2 or not jcd.isdigit():
+            continue
+        if want is not None and jcd not in want:
+            continue
+        try:
+            with open(os.path.join(out_dir, name), encoding="utf-8") as f:
+                d = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if d.get("date") != date_str:
+            continue
+        found = True
+        for race in d.get("races") or []:
+            _ne, _no, _nr, delay = race_work_status(race, now_jst)
+            if delay is None:
+                continue
+            if best is None or delay < best[0]:
+                best = (delay, jcd, race.get("rno"))
+    if not found:
+        print("NEXT_DUE_SECONDS=none")
+        print("# no race files for today")
+        return 0
+    if best is None:
+        print("NEXT_DUE_SECONDS=none")
+        print("# no work left today")
+        return 0
+    delay, jcd, rno = best
+    print(f"NEXT_DUE_SECONDS={int(delay)}")
+    print(f"# next work: venue {jcd} R{rno} in {int(delay)}s")
+    return 0
+
+
 def main(argv=None):
     args = parse_args(argv)
     if args.date:
@@ -2298,6 +2482,11 @@ def main(argv=None):
     date_str = date.strftime("%Y-%m-%d")
     state = FetchState()
     now_jst = datetime.datetime.now(JST)
+
+    if args.mode == "next-due":
+        # 通信なし：ローカルの出走表ファイルだけから次作業までの秒数を出す。
+        # holding / スケジュールの取得（通信）はしない。
+        return run_next_due(date, args.jcd, args.out_dir, now_jst)
 
     holding = {}
     try:

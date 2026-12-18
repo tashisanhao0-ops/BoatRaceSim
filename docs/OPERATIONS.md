@@ -279,3 +279,102 @@ python3 update_race_data.py --mode results --date 2026-12-15 --jcd 15
 **完了（2026-12-17）**：切り替え後、全4レンジ（01-06 / 07-12 / 13-18 / 19-24）を並行で回し、約2分で残り154場日が完了。**1,464/1,464 場日**（ok 776・開催なし 688・失敗 0）。`tools/aggregate_venues.py` で集計し、`data/backfill_log.json` に記録した。なお、旧 HTML 版で「complete」とされていた日ファイルの中には、パース失敗で finish・entry が空のレースが混ざっているものがある（例：丸亀 2026-12-16 の R10・R11）。Open API 版はそれらも正しく取れるが、完了済みの日は再取得しない方針のため、そのまま残っている。
 
 **venues.json の扱い（2026-12-17 の判断）**：バックフィル集計（2か月・9,306レース）の場別1コース勝率は、現行の2年分テーブル（164,171レース）と最大で 6.8pt 食い違う（徳山 0.5556 vs 0.6237、江戸川 0.4234 vs 0.4804、蒲郡 0.625 vs 0.5722 など）。2か月では標本が小さくノイズが大きいため、`data/venues.json` は2年分のまま残し、バックフィル集計は `data/venues_backfill.json` に保存した（決まり手・風・グレード別の内訳もこちらに入っている）。`tools/.aggregated_done` を立ててあるため、ウォッチドッグが次回以降に `aggregate_venues.py` を再実行して `venues.json` を上書きすることはない。バックフィル集計を `venues.json` に反映させたい場合は、まず2年分との差を確認してから手動で判断すること。
+
+## 9. ポーリングの安定化（2026-12-18）
+
+GitHub Actions の定時起動が信頼できない。12/16 は8件全て手動、12/17 は07:00・08:00・09:00・10:00・16:00 が不発、12/18 も07:00・08:00・09:00・13:00 が不発で、12/18 は朝04:04〜10:00 と昼12:58〜13:49 の2回ポーリングが止まり、展示を10レース分取り逃した。ポーリングは180分の run で、終わると次の定時起動が発火せず手動再起動が必要、という繰り返し。Gemini監修（2026-12-18）の短期・中期・長期の提案に沿って直す。
+
+### 9.1 外部トリガー（repository_dispatch＋cron-job.org）【短期対策】
+
+GitHub の cron を使わず、無料の外部サービス cron-job.org から `repository_dispatch` を送る。ワークフロー（`.github/workflows/auto_update.yml`）は `on: repository_dispatch`（`types: [boatrace]`）を受け付ける。スケジュール起動はバックアップとして残す。
+
+**ワークフロー側の受け口**：`repository_dispatch` の `client_payload` で `mode`（racelist / beforeinfo / results / all / poll）、`date`、`jcd`、`poll_minutes`、`poll_until`（UTC HH:MM）を指定できる。`mode` が無ければ時刻（UTCの時）から決める（スケジュール起動と同じロジック：22:00 UTC→racelist、13:00 UTC→results、それ以外→poll・次の毎時起動＋5分まで）。そのため **cron-job.org のジョブは毎時1本だけ**で全モードを回せる。`mode` を指定した dispatch は単発の手動起動（例：`{"mode":"poll","poll_minutes":5}` のテスト起動）にも使える。
+
+**PAT（Personal Access Token）の作成手順（ユーザーの作業）**：
+1. GitHub → 右上のアイコン → Settings → 左下の Developer settings → Personal access tokens → Tokens (classic) → Generate new token → Generate new token (classic)。
+2. Note（名前）：`BoatRaceSim dispatch` など分かりやすい名前を付ける。
+3. Expiration（有効期限）：90 days か 1 year を選ぶ（失効すると dispatch が 401 で失敗し、cron-job.org が25回連続失敗で自動無効化するため、失効前に更新すること。カレンダーにメモしておく）。
+4. Select scopes：**`public_repo` だけにチェック**（リポジトリは公開リポジトリのため、これで dispatch が送れる。最小権限。もし 404/403 が出たら `repo` に広げる）。
+5. Generate token を押す。表示されたトークン（`ghp_...`）を**その場でコピーする**（一度しか表示されない）。**トークンの値はリポジトリ・チャット・ファイルに書かないこと。** cron-job.org のジョブ設定の Authorization ヘッダーにだけ貼る。
+
+**cron-job.org のジョブ設定（ユーザーの作業。無料・クレジットカード不要）**：
+1. https://cron-job.org でアカウントを作る（無料。ジョブ数に上限なし・フェアユース、1ジョブは最速1分間隔、1回のリクエストは30秒でタイムアウト、25回連続失敗で自動無効化、定刻保証なし＝遅れることがある）。
+2. Create cronjob：
+   - Title：`BoatRaceSim hourly dispatch`
+   - URL：`https://api.github.com/repos/tashisanhao0-ops/BoatRaceSim/dispatches`
+   - Execution schedule：毎時0分（cron式 `0 * * * *`）、タイムゾーンは UTC。
+   - Request method：POST。
+   - Headers（Advanced）：`Accept: application/vnd.github+json`、`Authorization: Bearer <上で作ったPAT>`、`X-GitHub-Api-Version: 2022-11-28`、`Content-Type: application/json`。
+   - Request body：`{"event_type":"boatrace","client_payload":{}}`（mode 未指定＝時刻から決める。毎時1本で全モードを回す）。
+3. Save する。次に来る毎時0分に dispatch が送られ、GitHub Actions に run が立つ。
+
+**手動テスト（curl。PAT をシェル変数に入れて使う）**：
+```bash
+curl -L -X POST \
+  -H "Accept: application/vnd.github+json" \
+  -H "Authorization: Bearer $GH_PAT" \
+  -H "X-GitHub-Api-Version: 2022-11-28" \
+  https://api.github.com/repos/tashisanhao0-ops/BoatRaceSim/dispatches \
+  -d '{"event_type":"boatrace","client_payload":{"mode":"poll","poll_minutes":5}}'
+```
+成功すれば HTTP 204 No Content が返り、Actions に run が立つ（5分だけポーリングするテスト run）。失敗時：401 は PAT の失効・権限不足、404 はリポジトリ名・トークンの権限不足（公開リポジトリでも `public_repo` が無いと 404 になることがある）、422 はペイロード不正（`event_type` が無い等）。
+
+**確認方法**：GitHub リポジトリ → Actions で dispatch 起動の run が毎時立っているか見る。cron-job.org のジョブ画面でも直近50回分の実行履歴（2日分）が見られる。dispatch が送られても run が立たない場合は、まずワークフローファイルがブラウザで適用済みか（§9.2）を確認する。
+
+**PAT の更新（失効時）**：新しい PAT を作り、cron-job.org のジョブの Authorization ヘッダーだけを書き換える。ワークフローファイルの変更は不要。
+
+### 9.2 ワークフローファイルのブラウザでの適用手順
+
+`.github/workflows/auto_update.yml` は GitHub App（MCP）では push できない（403 Resource not accessible by integration）。変更内容はローカルの同ファイルに準備済み（2026-12-18：`repository_dispatch` トリガー、`concurrency` グループ、モード決定ステップの3トリガー対応、`date`/`jcd` の outputs 統一）。ブラウザで適用する手順：
+1. GitHub リポジトリ → `.github/workflows/auto_update.yml` を開く → 右上の鉛筆アイコン（Edit this file）。
+2. ファイルの中身を全て消し、ローカルの同ファイルの内容を貼り付ける（全置き換えの方が差分適用より間違いが少ない）。
+3. Commit changes → Commit directly to the main branch。コミットメッセージ例：`外部トリガー（repository_dispatch）とconcurrencyグループを追加`。
+4. 適用後、§9.1 の curl でテスト dispatch を送り、Actions に run が立つことを確認する。YAML の構文はローカルで検証済み（`yaml.safe_load` と各 run ステップの `bash -n` が通る）。
+5. 適用するまでは、ローカルのワークフローファイルとリポジトリのものが食い違う。push-files（MCP）で他のファイルを push する際は、ツリーにワークフローファイルを含めないこと（403になる）。
+
+### 9.3 スマート・ポーリング（締切時刻ベース）【中期対策】
+
+ポーリング（`update_race_data.py --mode beforeinfo`）を、レースの締切時刻に基づいて「必要な作業だけ」をするようにした。2分おきの tick 自体は維持する（ハートビートの刻みを保つため。下の「やらなかったこと」を参照）。
+
+**実装（2026-12-18。`update_race_data.py`）**：
+- `exhibition_complete(race)`：展示が全艇分そろっているかの判定。
+- `race_work_status(race, now_jst)`：1レースの作業要否（展示・オッズ・結果）と次作業までの秒数を返す。窓は現行ロジックと同じ（展示：締切20分前〜締切、オッズ：締切60分前〜締切・更新間隔は締切10分より前は10分・10分以内は2分、結果：締切+3分〜+120分）。
+- 展示の再取得スキップ：窓内のレースでも、展示が全艇分そろっていれば `fetch_beforeinfo` を呼ばない（diag は `ok`「展示取得済みのためスキップ」とし、ハートビートの `exhibition_fetched` には入る）。展示は締切約9分前に公開され、一度出れば変わらないため、窓内の毎 tick（最大10回）で取り直すのは無駄だった。
+- 場のアイドル・スキップ：その場に今 tick で必要な作業が一つも無く、潮位が全レース分そろっていれば、sui TSV の取得も含めてその場の beforeinfo 処理をまるごとスキップする（`update_venue` の早期リターン）。潮位が未設定のレースがある場合は sui を取る（自己修復のため）。気象は窓内のレースにしか使わないため条件に入れない。diag には何も残さない（窓外のレースと同じ扱い）。ハートビートは「試みたレース0件＝成功」として扱う。
+- `--mode next-due`：ローカルの出走表ファイルだけを読んで、次に作業が発生するまでの秒数を出す（通信なし）。標準出力の1行目に `NEXT_DUE_SECONDS=<秒|none>`。`tools/poll_beforeinfo.sh` が各 tick の終わりに呼んでログに出す（観測用）。`all` モードの動作は変えていない（手動の全取得は従来通り）。
+
+**削減効果の実測（シミュレーション。12/17 の実ファイル・1場12レース）**：展示 fetch が 129回→81回（-37%）、sui fetch が 391回→212回（-45%）。13場換算で約2,950回の fetch/日を削減する見込み。オッズの fetch 数は変わらない（更新間隔の設計はそのまま）。前提：展示は締切9分前に公開されると仮定。オッズの作業は窓内なら毎 tick 必要としたため、sui の削減は保守的な見積もり（実際はオッズが fresh な tick もスキップされるため、もう少し減る）。
+
+**テスト**：`tools/test_smart_poll.py`（S1 展示完了スキップ・S2 未完了は取得・S3 アイドルな場は sui も取らない・S4 潮位未設定は sui を取る・S5/S6 next-due・S7 境界値。26件）。全11スイート ALL PASS（Python 6：test_poll_results・test_tide・test_openapi_result 43/43・test_odds_parser・test_kimarite_fetcher・test_smart_poll、JS 5：test_m1・test_app_learning・test_record_learning・test_tide_sim・test_formation）。`test_openapi_result.py` のフィクスチャ（`/tmp/openapi_20261216.json`）は VM 置き換えで消えるため、無ければ curl で復旧すること（同ファイルの冒頭に手順あり）。
+
+**やらなかったこと（判断の記録）**：
+- 展示窓を「締切20分前〜15分前」に狭めなかった：展示は締切約9分前に公開される実測（2026年8月・中央値9.3分前・n=4,757）があり、15分前までの窓では展示を全て取り逃す。窓は締切20分前〜締切のまま。
+- オッズ窓を「締切2分前〜」に狭めなかった：EV 表示のためには締切前からオッズが必要（ユーザーが締切前にアプリを見て買い目を決める）。更新間隔（10分／2分）は既に締切時刻ベースで設計済み（Gemini監修 2026-12-17）。
+- シェルの sleep 間隔の延長をしなかった：ハートビートの2分刻みはウォッチドッグ第1段（10分判定）の前提で、診断コミットの間引き（5分）＋raw CDN の遅れ（最大約5分）で既に余裕が少ない。sleep を延ばすと誤警報の恐れがある。タスクの「sleepするか、処理をスキップする」のうち「処理をスキップする」を実装した。
+- 作業が無くなった run の早期終了をしなかった：最終レースの結果窓（+120分）が閉じる頃には run の終了時刻も近いため削減効果が小さく、誤って「もう作業なし」と判定するとレースを取り逃す。`--mode next-due` は将来の拡張用に残してある。
+- 公開リポジトリの Actions 分数について：GitHub Actions は公開リポジトリでは分数制限を受けない（無料枠 2,000分/月はプライベートリポジトリの話）。そのため分数削減の効果は限定的で、スマート・ポーリングの実利は HTTP リクエスト削減（boatcast / boatrace.jp への負荷と 403 リスクの低減）とコミットノイズの削減。
+
+### 9.4 concurrency グループ（モード別）
+
+ワークフローに `concurrency` を付けた（`cancel-in-progress: false`）。グループはモードごとに分ける：
+```yaml
+concurrency:
+  group: boatrace-${{ github.event.client_payload.mode || github.event.inputs.mode || github.event.schedule || 'manual' }}
+  cancel-in-progress: false
+```
+- dispatch は `client_payload.mode` ごとに直列化（poll 同士だけが並ばない）。racelist・results は別グループのためブロックされない。
+- schedule 起動は cron 式ごとに別グループになるため実質ノーオプで、従来どおり `poll_beforeinfo.sh` の引き継ぎ待ち（リース）が重なりを制御する。
+- `cancel-in-progress: false`（実行中の run をキャンセルしない）。push の途中で run を殺すと未 push の展示データを失うため。
+- 全モード共通の1グループ（`group: boat-race-polling`）にしなかった理由：ジョブ単位の concurrency はモードを問わず全 run にかかるため、07:00 の出走表 run（60〜70分）が走っているところへ08:00のポーリングが来ると出走表 run をキャンセル／直列化してしまい、レースデータが欠ける。詳細は §4「並行実行の設計」を参照。concurrency はあくまで defense in depth（引き継ぎ待ちが壊れたときの安全網）で、主の重なり制御は引き継ぎ待ちのまま。
+
+### 9.5 長期の選択肢（未実装。将来の検討用）
+
+- **月500円程度の VPS に移行する**：小さな VPS でポーリングループを直接回す（systemd で常駐）。GitHub Actions の起動の不確実さも分数制限も無くなる。必要なもの：VPS 上での `poll_beforeinfo.sh` の常駐実行と git push、再起動時の自動復旧。今回は実装しない。
+- **Healthcheck.io で監視する**：無料枠で、ポーリングの各 tick の終わりに `curl https://hc-ping.com/<uuid>` を叩く。5分間 ping が無ければメール／Discord で通知する。リポジトリの診断ファイルを読むウォッチドッグ（別途 cron）とは独立した経路のため、ウォッチドッグ側の cron 自体が止まった場合も検出できる。実装の目安：`tools/poll_beforeinfo.sh` のコミット直後に ping を1行追加する。今回は実装しない。
+- **Render Free Plan は向かない**：無料枠は一定時間アクセスが無いとスリープするため、常駐ポーリングには使えない（Gemini監修 2026-12-18）。
+
+### 9.6 運用メモ
+
+- dispatch が主経路になった後も、GitHub のスケジュール起動は残す（cron-job.org が止まったときのバックアップ）。両方が同じ時刻に発火した場合は、後から来た run が引き継ぎ待ち（リース）で待つため、二重起動にはならない。
+- cron-job.org の定刻保証はない（遅れることがある）。遅れて起動した run は `mode_from_hour` でその時刻のモードを決めるため、例えば08:37に来た dispatch は08:00のポーリングとしてではなく、その時刻のポーリング（09:05まで）として動く。展示の取り逃しは出走表の自己修復と結果の backfill（+120分）で吸収する。
+- ポーリングが止まったときの確認順序：(1) Actions に dispatch 起動の run が立っているか、(2) cron-job.org の実行履歴で dispatch が送られているか（25回連続失敗で自動無効化されていないか）、(3) PAT が失効していないか、(4) `data/pipeline_diag.json` の `poll_heartbeat`（最終手段は手動で Run workflow → mode=poll）。

@@ -590,6 +590,15 @@ while [ "$(date +%s)" -lt "$END" ]; do
       fi
     fi
   fi
+  # スマート・ポーリングの観測（2026-12-18）：次に作業が発生するまでの
+  # 秒数をローカルファイルだけから計算してログに出す（通信なし）。
+  # sleep 間隔は変えない（ハートビートの2分刻みを保ち、ウォッチドッグ
+  # 第1段の10分判定を守るため）。作業が無い tick は python 側が
+  # sui・展示・オッズ・結果の取得をスキップする。
+  # next-due の取得に失敗してもポーリングは止めない。
+  # shellcheck disable=SC2086
+  NEXT_DUE_LINE=$(python3 update_race_data.py --mode next-due $DATE_ARG 2>/dev/null | head -1 || echo "NEXT_DUE_SECONDS=unknown")
+  echo "poll tick $TICK: $NEXT_DUE_LINE"
   # 次のINTERVAL境界まで待つ（取得がINTERVALを超えたら即次へ）
   NOW=$(date +%s)
   if [ "$NOW" -lt "$END" ]; then
