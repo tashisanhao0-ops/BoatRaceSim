@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-18T08:47:03+09:00",
+  "generated_at": "2026-12-18T09:59:02+09:00",
   "date": "2026-12-18",
-  "mode": "racelist",
+  "mode": "beforeinfo",
   "venues": {
     "03": {
       "name": "江戸川",
@@ -10,86 +10,91 @@
       "races": {
         "1": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "2": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "3": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "4": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "5": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
@@ -101,86 +106,96 @@
       "races": {
         "1": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "2": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "3": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "4": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "5": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
@@ -192,86 +207,86 @@
       "races": {
         "1": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "2": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "3": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "4": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "5": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
@@ -283,86 +298,101 @@
       "races": {
         "1": {
           "racelist": {
-            "status": "ok",
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "no_exhibition",
             "http_status": 200,
-            "reason": null
+            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "2": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "3": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "4": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "5": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
@@ -374,177 +404,207 @@
       "races": {
         "1": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "2": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "3": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "no_data",
+            "http_status": null,
+            "reason": "未確定（Open API に結果なし）"
           }
         },
         "4": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
             "status": "ok",
             "http_status": 200,
-            "reason": null
+            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "5": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
     },
     "13": {
       "name": "尼崎",
-      "title": "ニッカングローリー賞競走ニッカンコム杯〜まくって〜・3日目",
+      "title": "ニッカングローリー賞競走ニッカンコム杯～まくって～・3日目",
       "status": "ok",
       "races": {
         "1": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "2": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "3": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "4": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "5": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
@@ -556,86 +616,101 @@
       "races": {
         "1": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "2": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "3": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "via openapi"
           }
         },
         "4": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "5": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "6": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
@@ -647,86 +722,86 @@
       "races": {
         "1": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "2": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "3": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "4": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "5": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
@@ -738,86 +813,91 @@
       "races": {
         "1": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "2": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "3": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "4": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "5": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
@@ -829,86 +909,101 @@
       "races": {
         "1": {
           "racelist": {
-            "status": "ok",
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "no_exhibition",
             "http_status": 200,
-            "reason": null
+            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "2": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "3": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "4": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "5": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
@@ -920,86 +1015,106 @@
       "races": {
         "1": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "2": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "3": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "via openapi"
           }
         },
         "4": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
             "status": "ok",
             "http_status": 200,
-            "reason": null
+            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "5": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
@@ -1011,86 +1126,91 @@
       "races": {
         "1": {
           "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
             "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "2": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "3": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "4": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "5": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
@@ -1102,86 +1222,86 @@
       "races": {
         "1": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "2": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "3": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "4": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "5": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "6": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "7": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "8": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "10": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "11": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
           "racelist": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": null
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         }
       }
@@ -1189,15 +1309,47 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-18T04:04:00+09:00",
-    "last_success_at": "2026-12-18T04:04:00+09:00",
-    "last_exhibition_at": "2026-12-17T20:38:01+09:00",
+    "last_poll_at": "2026-12-18T09:59:02+09:00",
+    "last_success_at": "2026-12-18T09:59:02+09:00",
+    "last_exhibition_at": "2026-12-18T09:59:02+09:00",
     "consecutive_failures": 0,
     "last_error": null,
-    "fetched": [],
-    "exhibition_fetched": [],
-    "next_deadline_at": "2026-12-18T10:19:00+09:00",
-    "poll_expected_end_at": "2026-12-18T04:05:00+09:00"
+    "fetched": [
+      {
+        "jcd": "08",
+        "rno": 1,
+        "deadline": "10:19"
+      },
+      {
+        "jcd": "10",
+        "rno": 4,
+        "deadline": "10:09"
+      },
+      {
+        "jcd": "17",
+        "rno": 1,
+        "deadline": "10:17"
+      },
+      {
+        "jcd": "21",
+        "rno": 4,
+        "deadline": "10:01"
+      }
+    ],
+    "exhibition_fetched": [
+      {
+        "jcd": "10",
+        "rno": 4,
+        "deadline": "10:09"
+      },
+      {
+        "jcd": "21",
+        "rno": 4,
+        "deadline": "10:01"
+      }
+    ],
+    "next_deadline_at": "2026-12-18T10:01:00+09:00",
+    "poll_expected_end_at": "2026-12-18T12:59:02+09:00"
   },
   "updated_races": 156
 }
