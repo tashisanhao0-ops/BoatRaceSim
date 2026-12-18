@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T01:24:32+09:00",
+  "generated_at": "2026-12-19T01:27:42+09:00",
   "date": "2026-12-19",
   "mode": "beforeinfo",
   "venues": {
@@ -396,12 +396,17 @@
       "name": "下関",
       "status": "aborted_403",
       "races": {}
+    },
+    "21": {
+      "name": "芦屋",
+      "status": "aborted_403",
+      "races": {}
     }
   },
   "aborted_403": true,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-19T01:24:32+09:00",
-    "last_success_at": "2026-12-19T01:24:32+09:00",
+    "last_poll_at": "2026-12-19T01:27:42+09:00",
+    "last_success_at": "2026-12-19T01:27:42+09:00",
     "last_exhibition_at": "2026-12-18T20:02:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
