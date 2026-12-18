@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T00:46:29+09:00",
+  "generated_at": "2026-12-19T00:49:30+09:00",
   "date": "2026-12-19",
   "mode": "beforeinfo",
   "venues": {
@@ -184,12 +184,103 @@
           }
         }
       }
+    },
+    "07": {
+      "name": "蒲郡",
+      "title": "",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     }
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-19T00:46:29+09:00",
-    "last_success_at": "2026-12-19T00:46:29+09:00",
+    "last_poll_at": "2026-12-19T00:49:30+09:00",
+    "last_success_at": "2026-12-19T00:49:30+09:00",
     "last_exhibition_at": "2026-12-18T20:02:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
@@ -198,5 +289,5 @@
     "next_deadline_at": "2026-12-19T10:20:00+09:00",
     "poll_expected_end_at": "2026-12-19T01:05:00+09:00"
   },
-  "updated_races": 24
+  "updated_races": 36
 }
