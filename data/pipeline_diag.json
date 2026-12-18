@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T15:03:27+09:00",
+  "generated_at": "2026-12-18T15:05:57+09:00",
   "date": "2026-12-18",
   "mode": "beforeinfo",
   "venues": {
@@ -88,11 +88,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "12": {
@@ -194,6 +189,11 @@
             "status": "ok",
             "http_status": 200,
             "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "12": {
@@ -227,11 +227,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "3": {
@@ -379,11 +374,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "11": {
@@ -408,11 +398,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         }
       }
@@ -715,6 +700,11 @@
             "status": "no_exhibition",
             "http_status": 200,
             "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "2": {
@@ -862,11 +852,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "10": {
@@ -994,6 +979,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "no_exhibition",
+            "http_status": 200,
+            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
           }
         }
       }
@@ -1169,9 +1159,9 @@
             "reason": "既存JSONを土台にした（racelist未取得）"
           },
           "beforeinfo": {
-            "status": "no_exhibition",
+            "status": "ok",
             "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
+            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
           }
         },
         "11": {
@@ -1179,6 +1169,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "12": {
@@ -1289,9 +1284,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-18T15:03:27+09:00",
-    "last_success_at": "2026-12-18T15:03:27+09:00",
-    "last_exhibition_at": "2026-12-18T15:03:27+09:00",
+    "last_poll_at": "2026-12-18T15:05:57+09:00",
+    "last_success_at": "2026-12-18T15:05:57+09:00",
+    "last_exhibition_at": "2026-12-18T15:05:57+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
@@ -1326,6 +1321,11 @@
         "deadline": "15:13"
       },
       {
+        "jcd": "17",
+        "rno": 12,
+        "deadline": "15:25"
+      },
+      {
         "jcd": "22",
         "rno": 10,
         "deadline": "15:23"
@@ -1351,6 +1351,11 @@
         "jcd": "16",
         "rno": 10,
         "deadline": "15:13"
+      },
+      {
+        "jcd": "22",
+        "rno": 10,
+        "deadline": "15:23"
       }
     ],
     "next_deadline_at": "2026-12-18T15:07:00+09:00",
