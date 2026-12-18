@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "last_updated": "2026-12-18T19:41:09+09:00",
+  "last_updated": "2026-12-18T19:44:32+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -4563,15 +4563,35 @@
         }
       ],
       "weather": {
-        "temp": 11.0,
-        "condition": null,
+        "temp": 11,
+        "condition": "曇り",
         "wind_speed": 1,
-        "wind_dir": "南東",
-        "wind_class": "cross",
-        "water_temp": 16.0,
+        "wind_dir": "北西",
+        "water_temp": 16,
         "wave": 1
       },
-      "result": null,
+      "result": {
+        "finish": [
+          1,
+          2,
+          6,
+          4,
+          5,
+          3
+        ],
+        "payout": 4430,
+        "trifecta": "1-2-6",
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 11,
+          "condition": "曇り",
+          "wind_speed": 1,
+          "wind_dir": "北西",
+          "water_temp": 16,
+          "wave": 1,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": true,
@@ -4743,8 +4763,8 @@
               "finish": 5
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.75,
+          "exhibition_st": 0.03,
           "exhibition_f": false,
           "tilt": null
         },
@@ -4774,9 +4794,9 @@
               "finish": 1
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_time": 6.78,
+          "exhibition_st": 0.06,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -4805,10 +4825,10 @@
               "finish": 2
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
+          "exhibition_time": 6.77,
+          "exhibition_st": 0.02,
+          "exhibition_f": true,
+          "tilt": -0.5
         },
         {
           "waku": 4,
@@ -4850,8 +4870,8 @@
               "finish": 4
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.78,
+          "exhibition_st": 0.09,
           "exhibition_f": false,
           "tilt": null
         },
@@ -4895,8 +4915,8 @@
               "finish": 3
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.78,
+          "exhibition_st": 0.02,
           "exhibition_f": false,
           "tilt": null
         },
@@ -4940,17 +4960,25 @@
               "finish": 6
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.7,
+          "exhibition_st": 0.06,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": 2.0
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 11.0,
+        "condition": null,
+        "wind_speed": 1,
+        "wind_dir": "東",
+        "wind_class": "head",
+        "water_temp": 16.0,
+        "wave": 1
+      },
       "result": null,
-      "prev_inside_win": false,
+      "prev_inside_win": true,
       "prev_big_payout": false,
-      "night_temp_drop": false,
+      "night_temp_drop": true,
       "tide": "toward_low",
       "odds": {
         "trifecta": {
