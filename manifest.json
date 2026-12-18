@@ -1,0 +1,1 @@
+{"background_color":"#014987","description":"ボートレースAI予想アプリ。公式出走表・モーター・展示から勝率と買い目を出す。","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icon-512.png","type":"image/png"}],"name":"BoatRaceSim","short_name":"BoatRaceSim","start_url":"./","theme_color":"#014987"}
