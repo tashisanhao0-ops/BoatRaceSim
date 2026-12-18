@@ -4,8 +4,11 @@
  *
  * 22:00 JST の results ジョブの後に回す。その日の data/races_today_*.json
  * （出走表＋展示＋結果が入ったもの）を読み、各レースについてアプリの
- * シミュエンジンをそのまま使って 6点の買い目を再計算し、実際の 3連単と
+ * シミュエンジンをそのまま使って買い目を再計算し、実際の 3連単と
  * 照合して的中/ハズレ＋払戻を data/boat_learning.json に追記する。
+ * 通常は 6点（600円）。フォーメーション条件を満たすレースは 8点（800円）
+ * で、prediction.formation に formation: true と軸2艇を記録する。
+ * cost は買い目の合計（600 または 800）を使う。
  *
  * 使い方:
  *   node tools/record_learning.js [--date YYYY-MM-DD] [--data-dir data]
@@ -43,7 +46,8 @@ const fs = require('fs');
 const path = require('path');
 
 const N_TRIALS = 10000;
-const COST_PER_RACE = 600;
+// 1レースあたりのコストは買い目の合計（通常 600円・フォーメーション 800円）で、
+// buildRecord で bets.total を使う。summary は各レコードの cost を合計する。
 const MIN_VENUE_RACES = 100;
 const FALLBACK_ESCAPE_BASE = 0.56;
 
@@ -182,6 +186,13 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
       // グレード別の的中率を検証する。しきい値は333レースで較正（OPERATIONS.md §6）。
       confidence: { top3sum: round4(conf.top3sum), boat1win: round4(conf.boat1win),
         grade: conf.grade },
+      // フォーメーション（2026-12-18）：条件を満たしたレースは prediction に
+      // formation: true と軸2艇・確率合計・順序比を記録する。満たさない
+      // レースは formation: false。合計金額は total（600 または 800）。
+      formation: bets.formation
+        ? { formation: true, axis: bets.formation.axis,
+            pairSum: round4(bets.formation.pairSum), ratio: round4(bets.formation.ratio) }
+        : { formation: false },
       win_prob: winProb,
       quinella_prob: quinProb,
       trio_prob: trioProb,
@@ -203,7 +214,7 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
       source: 'boatrace.jp 公式結果ページ',
     },
     hit: hit,
-    cost: COST_PER_RACE,
+    cost: bets.total,
     payout_received: hit ? res.payout : 0,
     loss_type: classifyLoss(winProb, res.finish, hit),
   };
@@ -346,4 +357,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { classifyLoss, recomputeSummary, venueEscapeBase, isValidResult };
+module.exports = { classifyLoss, recomputeSummary, venueEscapeBase, isValidResult, buildRecord };

@@ -192,5 +192,46 @@ check('T7 レース詳細に本命信頼度バッジと注釈が出る', () => {
   assert.ok(captured.raceDetail.includes('本命信頼度が高いレースは配当が低い場合があります'), '配当の注釈');
 });
 
+// --- T8: フォーメーション表示＋トリガミ警告（2026-12-18） ---
+// 2R の実シムはそのままに、買い目だけフォーメーション（8点・800円）の
+// 偽物に差し替えて renderRace の表示を確認する。
+function formationBets(oddsMap) {
+  const combos = ['1-2-3', '1-2-4', '1-2-5', '1-2-6', '2-1-3', '2-1-4', '2-1-5', '2-1-6'];
+  return { bets: combos.map(c => ({ combo: c, prob: 0.05,
+      odds: (oddsMap && oddsMap[c] != null) ? oddsMap[c] : null,
+      ev: (oddsMap && oddsMap[c] != null) ? 0.05 * oddsMap[c] : null, adjusted: false })),
+    total: 800, evRanked: !!oddsMap, mode: 'ev',
+    formation: { axis: ['1', '2'], pairSum: 0.45, ratio: 0.5 } };
+}
+check('T8 フォーメーションのレースはバッジ・12-12-全・800円が表示される', () => {
+  const simsF = { 2: { sim: sim2, bets: formationBets(), seed: seed2 } };
+  app.setRace(data2, simsF, 2);
+  app.renderRace();
+  assert.ok(captured.raceDetail.includes('フォーメーション'), 'フォーメーションバッジ');
+  assert.ok(captured.raceDetail.includes('12-12-全'), '12-12-全の表記');
+  assert.ok(captured.raceDetail.includes('800円'), '800円の表示');
+  assert.ok(captured.raceDetail.includes('合計 800円（8点×100円）'), '合計800円');
+  assert.ok(!captured.raceDetail.includes('トリガミ'), 'オッズなしでは警告なし');
+});
+check('T8b オッズ8.0倍未満が3点あるとトリガミ警告が出る', () => {
+  const odds = { '1-2-3': 5.0, '1-2-4': 6.5, '1-2-5': 7.9, '1-2-6': 20.0,
+    '2-1-3': 20.0, '2-1-4': 20.0, '2-1-5': 20.0, '2-1-6': 20.0 };
+  const simsF = { 2: { sim: sim2, bets: formationBets(odds), seed: seed2 } };
+  app.setRace(data2, simsF, 2);
+  app.renderRace();
+  assert.ok(captured.raceDetail.includes('トリガミ注意'), 'トリガミ警告');
+  assert.ok(captured.raceDetail.includes('オッズ8.0倍未満が3点'), '3点と数える');
+});
+check('T8c オッズが全て8.0倍以上ならトリガミ警告は出ない', () => {
+  const odds = {};
+  ['1-2-3', '1-2-4', '1-2-5', '1-2-6', '2-1-3', '2-1-4', '2-1-5', '2-1-6']
+    .forEach(c => { odds[c] = 12.0; });
+  const simsF = { 2: { sim: sim2, bets: formationBets(odds), seed: seed2 } };
+  app.setRace(data2, simsF, 2);
+  app.renderRace();
+  assert.ok(captured.raceDetail.includes('フォーメーション'), 'フォーメーション表示は残る');
+  assert.ok(!captured.raceDetail.includes('トリガミ'), '警告は出ない');
+});
+
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

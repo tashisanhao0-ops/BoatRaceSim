@@ -311,6 +311,17 @@ function escapeProb(race, scores) {
   if (race.fixed_entry) p += 0.15; // 進入固定は堅い（丸亀8Rは1コース73〜78%）
   return clamp(p, 0.10, 0.90);
 }
+// 2・3着の展開調整は見送り（2026-12-18）。学習データ333レースの分析から
+// restAdjustments()（1号艇の2着残り＋8/+6、引き波ペナルティ、カド連動、
+// 2号艇の壁、展示±2、1マーク到達順ボーナス）を実装してバックテストしたが、
+// Dec 16-17（324レース）では的中率・回収率が改善する組み合わせがあったものの
+// （1号艇の2着残り＋展示：79的中・24.38%・回収率101.26%）、M1受け入れテスト
+// （Dec 15丸亀9レース）のR2（1-5-2）が外れて1/9→0/9になった。M1の1/9は
+// 受け入れ基準で、0/9になる変更は過去の前例（到達順で逃げ率を調整する版）でも
+// 外されている。R2の1-5-2は確率8番手で買い目6点の境界にあり、2・3着の
+// 並べ替えへのいかなる変更でも押し出されてしまう。2・3着の改善には、
+// 一律のボーナスではなく確率的なモデル（試行ごとに引き波で沈むか残るかを
+// 抽選する）や、M1とは別の較正方法が必要。将来課題としてOPERATIONS.mdに記録。
 function trial(race, scores, rng) {
   // 1. STをサンプリング（平均ST中心、σ=0.05。展示F・F2は分散を広げ、F2は平均+0.02）
   const stSample = {};
@@ -530,6 +541,36 @@ function generateBets(race, sim, mode) {
   mode = (mode === 'prob') ? 'prob' : 'ev';
   const oddsMap = (race.odds && race.odds.trifecta) || null;
   const hasOdds = !!oddsMap;
+  // フォーメーション（2026-12-18）：条件を満たすレースは通常の6点ではなく
+  // 8点（800円）を出す。1レース1買い目のみ（フォーメーションのレースは
+  // 通常6点を出さない。逆も同じ）。並べ替えの考え方は維持する（EVモードは
+  // 期待値順、確率順モードは確率順）。鉄則4（1頭への依存2/3以下）は軸2艇が
+  // 各4回ずつ1・2着に入るため上限ちょうどで満たす。鉄則3（展示1番時計）は
+  // 軸2艇＋3着候補4艇で全6艇が買い目に入るため満たす。
+  const formation = detectFormation(sim);
+  if (formation) {
+    const fcombos = [];
+    formation.others.forEach(x => {
+      [formation.axis[0] + '-' + formation.axis[1] + '-' + x,
+       formation.axis[1] + '-' + formation.axis[0] + '-' + x].forEach(k => {
+        const prob = sim.trifecta[k] || 0;
+        const o = hasOdds ? oddsMap[k] : null;
+        const od = (typeof o === 'number' && o > 0) ? o : null;
+        fcombos.push({ combo: k, prob: prob, odds: od, ev: (od != null ? prob * od : null) });
+      });
+    });
+    if (mode === 'ev' && hasOdds) {
+      fcombos.sort((a, b) => {
+        const ea = (a.ev == null ? -1 : a.ev), eb = (b.ev == null ? -1 : b.ev);
+        return eb - ea || b.prob - a.prob;
+      });
+    } else {
+      fcombos.sort((a, b) => b.prob - a.prob);
+    }
+    const fbets = fcombos.map(c => ({ combo: c.combo, prob: c.prob, odds: c.odds, ev: c.ev, adjusted: false }));
+    return { bets: fbets, total: 800, evRanked: hasOdds && mode === 'ev', mode: mode,
+      formation: { axis: formation.axis, pairSum: formation.pairSum, ratio: formation.ratio } };
+  }
   let combos = Object.keys(sim.trifecta).map(k => {
     const prob = sim.trifecta[k];
     const o = hasOdds ? oddsMap[k] : null;
@@ -597,7 +638,48 @@ function generateBets(race, sim, mode) {
     }
   }
   const total = bets.length * 100; // 鉄則6：合計は出す前に足し直す（100円×点数）
-  return { bets: bets, total: total, evRanked: hasOdds && mode === 'ev', mode: mode };
+  return { bets: bets, total: total, evRanked: hasOdds && mode === 'ev', mode: mode, formation: null };
+}
+// フォーメーション買い目（2026-12-18）：上位2艇の1・2着が拮抗しているレースでは
+// 通常の6点ではなく、軸2艇の順序両方×3着残り4艇＝8点（800円）を出す。
+// 条件（324レース Dec 16-17 でバックテスト。tools/backtest_formation.js、
+// OPERATIONS.md §7 参照）：
+//   pairSum = P(A-B-*) + P(B-A-*) >= 0.40（Geminiのアドバイス「40〜50%以上」の下限）
+//   ratio = min(P_AB, P_BA) / max(P_AB, P_BA) >= 0.20
+// 較正結果：対象26レース（8.0%）で的中9（うち通常6点でも的中4）、全体は
+// 的中率 23.77%→25.00%・回収率 94.59%→95.63%。M1の9レースは1つも対象に
+// ならず（M1の pairSum>=0.40 のレースの ratio は最大 0.07。ratio 最大の
+// R1 は pairSum 0.245 で条件外）、M1受け入れ 1/9 は維持される。
+// 注意：n=26 と小さいため回収率 +1.04pt はノイズの範囲内。フォーメーションの
+// 価値は主に的中率の改善と、ユーザーの「折り返し系なら800円まで使う」という
+// 使い方に合うこと。条件は学習がたまったら見直す。
+// 軸2艇＝2連対率（1・2着に入る確率）1・2位。順序ペアの確率合計と比を返す。
+// 条件を満たさないときは null を返す。
+const FORMATION_PAIR_SUM_MIN = 0.40;
+const FORMATION_RATIO_MIN = 0.20;
+function detectFormation(sim) {
+  // 2連対率が無い合成シム（test_m1.js の U7/U8 は sim.trifecta だけを持つ）
+  // では判定できないため対象外にする。generateBets は trifecta だけの
+  // シムでも動く、という従来の契約を保つ。
+  if (!sim.probs) return null;
+  const quin = w => (sim.probs[w] && typeof sim.probs[w].quinella === 'number')
+    ? sim.probs[w].quinella : null;
+  if (['1', '2', '3', '4', '5', '6'].some(w => quin(w) == null)) return null;
+  const ranked = ['1', '2', '3', '4', '5', '6']
+    .sort((a, b) => quin(b) - quin(a));
+  const a = ranked[0], b = ranked[1];
+  let pAB = 0, pBA = 0;
+  const others = [];
+  for (const x of ['1', '2', '3', '4', '5', '6']) {
+    if (x === a || x === b) continue;
+    others.push(x);
+    pAB += sim.trifecta[a + '-' + b + '-' + x] || 0;
+    pBA += sim.trifecta[b + '-' + a + '-' + x] || 0;
+  }
+  const pairSum = pAB + pBA;
+  const ratio = Math.max(pAB, pBA) > 0 ? Math.min(pAB, pBA) / Math.max(pAB, pBA) : 0;
+  if (pairSum < FORMATION_PAIR_SUM_MIN || ratio < FORMATION_RATIO_MIN) return null;
+  return { axis: [a, b], pairSum: pairSum, ratio: ratio, others: others };
 }
 // 本命信頼度（2026-12-18）：シム結果の集中度から、そのレースが本命で決まり
 // やすいか（荒れにくいか）を示す。ユーザーは1場に絞って厚く賭けるため、
@@ -794,6 +876,26 @@ function renderRace() {
     '<button id="modeProbBtn" class="px-2.5 py-1 ' + probBtnCls + '">確率順</button>' +
     '<button id="modeEvBtn" class="px-2.5 py-1 ' + evBtnCls + '">EV順</button></div>';
 
+  // フォーメーション（2026-12-18）：通常の6点とは見た目で区別する。
+  // 「フォーメーション」バッジ＋「12-12-全」形式の表記＋注釈を出す。
+  const isFormation = !!bets.formation;
+  const formationBadge = isFormation
+    ? '<span class="text-[11px] bg-violet-100 text-violet-800 px-2 py-0.5 rounded-full font-bold">フォーメーション</span>'
+    : '';
+  const formationTitle = isFormation
+    ? 'フォーメーション ' + bets.formation.axis[0] + bets.formation.axis[1] + '-' +
+      bets.formation.axis[0] + bets.formation.axis[1] + '-全・100円×8点'
+    : '100円×6点';
+  // トリガミ警告（Gemini監修 2026-12-18）：8点800円のため、オッズ8.0倍未満の
+  // 組み合わせは的中しても800円を下回る。オッズがある組み合わせだけ数える。
+  const trigamiCount = isFormation
+    ? bets.bets.filter(b => b.odds != null && b.odds < 8).length : 0;
+  const formationNote = isFormation
+    ? '<div class="text-[11px] text-violet-700 bg-violet-50 border border-violet-200 rounded-lg px-2.5 py-1.5 mb-1.5">このレースはフォーメーション（800円）です。上位2艇（' +
+      bets.formation.axis[0] + '・' + bets.formation.axis[1] + '号艇）の1・2着が拮抗しているため、1・2着の順序を両方買っています（3着は残り4艇）。' +
+      '1レース1買い目のため通常の6点は出しません。1・2着確率合計 ' + pct(bets.formation.pairSum) + '・順序比 ' + bets.formation.ratio.toFixed(2) +
+      (trigamiCount > 0 ? 'オッズ8.0倍未満が' + trigamiCount + '点あります。的中しても800円を下回る場合があります（トリガミ注意）。' : '') + '</div>'
+    : '';
   const res = race.result;
   const hit = res && bets.bets.some(b => b.combo === res.trifecta);
   const resHtml = res
@@ -802,7 +904,7 @@ function renderRace() {
       (hit ? ' <span class="text-emerald-600">🎯 的中！</span>' : ' <span class="text-slate-500">ハズレ</span>') + '</div>' +
       '<div class="text-xs text-slate-500 mt-1">着順：' + res.finish.join(' - ') +
       ' ／ 決まり手：' + (res.kimarite || '未取得') +
-      ' ／ 買い目6点（600円）' + (hit ? ' → 払戻 ¥' + res.payout.toLocaleString() + '（買っていた場合）' : ' → 払戻 0円（買っていた場合）') + '</div></div>'
+      ' ／ 買い目' + bets.bets.length + '点（' + bets.total.toLocaleString() + '円）' + (hit ? ' → 払戻 ¥' + res.payout.toLocaleString() + '（買っていた場合）' : ' → 払戻 0円（買っていた場合）') + '</div></div>'
     : '<div class="bg-white rounded-xl border p-3 mt-3 text-sm text-slate-500">結果はまだありません。</div>';
 
   document.getElementById('raceDetail').innerHTML =
@@ -826,8 +928,8 @@ function renderRace() {
     '</section>' +
     '<section><h3 class="font-bold text-sm mb-1.5">出走表＋スコア（90中心スケール）</h3>' + boatsHtml + '</section>' +
     '<section class="mt-3"><div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">' +
-      '<h3 class="font-bold text-sm">買い目（3連単・100円×6点）' + modeLabel + '</h3>' + modeToggle +
-      '</div>' + betsHtml +
+      '<h3 class="font-bold text-sm">買い目（3連単・' + formationTitle + ')' + modeLabel + ' ' + formationBadge + '</h3>' + modeToggle +
+      '</div>' + formationNote + betsHtml +
       '<div class="text-[11px] text-slate-400 mb-1">本命信頼度が高いレースは配当が低い場合があります。信頼度 ' + conf.grade + '（上位3つの3連単の確率合計 ' + pct(conf.top3sum) + '・1号艇1着率 ' + pct(conf.boat1win) + '）</div>' +
       '<div class="text-right font-bold text-sky-900">合計 ' + bets.total.toLocaleString() + '円（' + bets.bets.length + '点×100円）</div>' +
     '</section>' +
