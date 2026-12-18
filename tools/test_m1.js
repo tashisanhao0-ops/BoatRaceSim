@@ -499,5 +499,36 @@ check('U7 1.0%以上が6点未満なら確率上位6点を候補にする', () =
     `fallback bets=[${bets.bets.map(b => b.combo).join(',')}]`);
 });
 
+// ---- U8 確率順モードの1.0%フィルタ（2026-12-18、Gemini監修） ----
+// 'prob' モードでも EV モードと同じく確率 1.0% 以上のフィルタを適用する。
+// 確率 0.5% でオッズ 500倍の 6-1-2 のような無謀な買い目は確率順でも除外。
+// オッズ・EV値は表示用に残す（ガミ判断のため）。
+check('U8 probモード：1.0%未満は除外され確率順に並ぶ', () => {
+  const race = synthRace({ odds: { trifecta: EV_ODDS, updated_at: '2026-12-17T12:00:00+09:00' } });
+  const bets = engine.generateBets(race, synthSim(EV_PROBS), 'prob');
+  assert.strictEqual(bets.mode, 'prob', 'mode should be prob');
+  assert.strictEqual(bets.evRanked, false, 'evRanked should be false in prob mode');
+  assert.deepStrictEqual(bets.bets.map(b => b.combo),
+    ['1-2-3', '1-2-4', '1-3-2', '2-1-3', '2-3-1', '3-1-2'],
+    `prob bets=[${bets.bets.map(b => b.combo).join(',')}]`);
+  assert.ok(!bets.bets.some(b => b.combo === '6-1-2'), '6-1-2 must be excluded by the 1.0% floor in prob mode too');
+  // オッズ・EV値は表示用に残る。
+  const b0 = bets.bets[0];
+  assert.strictEqual(b0.odds, 10.0, `1-2-3 odds: ${b0.odds}`);
+  assert.ok(Math.abs(b0.ev - 1.00) < 1e-9, `1-2-3 ev: ${b0.ev}`);
+});
+check('U8 probモード：1.0%以上が6点未満なら確率上位6点を候補にする', () => {
+  const probs = { '1-2-3': 0.10, '1-2-4': 0.08, '1-3-2': 0.07,
+    '2-1-3': 0.005, '2-3-1': 0.004, '3-1-2': 0.003 };
+  const odds = { '1-2-3': 10.0, '1-2-4': 12.0, '1-3-2': 50.0,
+    '2-1-3': 100.0, '2-3-1': 100.0, '3-1-2': 100.0 };
+  const race = synthRace({ odds: { trifecta: odds, updated_at: '2026-12-17T12:00:00+09:00' } });
+  const bets = engine.generateBets(race, synthSim(probs), 'prob');
+  // 確率順（EV順ではない）。
+  assert.deepStrictEqual(bets.bets.map(b => b.combo),
+    ['1-2-3', '1-2-4', '1-3-2', '2-1-3', '2-3-1', '3-1-2'],
+    `prob fallback bets=[${bets.bets.map(b => b.combo).join(',')}]`);
+});
+
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

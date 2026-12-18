@@ -11,14 +11,21 @@
 
 検証すること（通信は全てモック。VM からは boatrace.jp が 403 のため）:
   T1 17:10 の丸亀（1R 15:21・2R 15:45・3R 16:08・4R 16:35・5R 17:00・
-     6R 17:25）で、締切+10分の 5R だけ結果が入り、決まり手も入る。
-     1R（結果あり）は取り直さない。2〜4R（+30分超）は 22:00 ジョブ任せで
-     取りに行かない。6R（締切前）は取りに行かない。
+     6R 17:25）で、締切+3分以降の結果が無いレース（2〜5R）すべてに
+     結果が入り、決まり手も入る。1R（結果あり）は取り直さない。
+     6R（締切前）は取りに行かない。
+     （2026-12-18：+30分の上限を撤廃し、後にGemini監修の指摘で
+     +120分（2時間）の上限に変更。ポーリング停止時の取りこぼしを
+     次回 tick で埋めつつ、中止・順延レースの無限リトライを防ぐ。
+     120分を超えた分は 22:00 ジョブ任せ）
   T2 境界：締切+3分ちょうど（17:03）は取りに行く。
-  T3 境界：締切+31分（17:31）は取りに行かない。
+  T3 境界：締切+31分（17:31）も120分以内なので取りに行く
+     （旧+30分上限では窓の外だった）。
   T4 結果が入ったレースの次レースの前走フラグが再計算される
      （5R の勝ち馬 3・払戻 17,010円 → 6R は prev_inside_win=False、
      prev_big_payout=True）。
+  T5 境界：締切+120分を超えたレース（18:00の2Rは+135分）は
+     取りに行かない（22:00ジョブ任せ）。
 
 結果の取得は Open API 経路をモックする（2026-12-16 commit 0a2b7c1 で
 boatrace.jp HTML から Open API に切り替わったため、旧版の
@@ -160,11 +167,11 @@ check("T1 5R 払戻", races[5]["result"]["payout"], 17010)
 check("T1 5R 決まり手", races[5]["result"]["kimarite"], "まくり差し")
 check("T1 1R は取り直さない（結果が変わらない）",
       races[1]["result"]["trifecta"], "1-2-3")
-check("T1 2R は結果なし（+85分・22:00任せ）", races[2]["result"], None)
-check("T1 3R は結果なし（+62分）", races[3]["result"], None)
-check("T1 4R は結果なし（+35分）", races[4]["result"], None)
+check("T1 2R も結果が入る（+85分・120分以内）", races[2]["result"] is not None, True)
+check("T1 3R も結果が入る（+62分）", races[3]["result"] is not None, True)
+check("T1 4R も結果が入る（+35分）", races[4]["result"] is not None, True)
 check("T1 6R は結果なし（締切前）", races[6]["result"], None)
-check("T1 結果の取得は 5R の1回だけ", calls, [5])
+check("T1 結果の取得は 2〜5R の4回", calls, [2, 3, 4, 5])
 check("T1 5R の diag は ok", diag["races"][5]["result"]["status"], "ok")
 
 # --- T4: 前走フラグの再計算 ---
@@ -175,17 +182,33 @@ check("T4 6R prev_big_payout=True（5R 17,010円 ≥ 10,000円）",
 
 # --- T2: 境界 +3分 ---
 # 17:03 では 5R（+3分）だけでなく 4R（+28分）も窓の中に入る。
+# 120分以内なので 2R（+78分）・3R（+55分）も取りに行く。
 races2, calls2, _ = run_poll("17:03")
 check("T2 +3分ちょうどは取りに行く", races2[5]["result"] is not None, True)
 check("T2 4R も窓の中（+28分）で取りに行く", races2[4]["result"] is not None, True)
-check("T2 取得は 4R・5R の2回", calls2, [4, 5])
+check("T2 2R・3R も120分以内で取りに行く",
+      races2[2]["result"] is not None and races2[3]["result"] is not None, True)
+check("T2 取得は 2〜5R の4回", calls2, [2, 3, 4, 5])
 
 # --- T3: 境界 +31分 ---
-# 17:31 では 5R（+31分）は窓の外だが、6R（+6分）は窓の中に入る。
+# 17:31 では 5R（+31分）も120分以内なので取りに行く。6R（+6分）も窓の中。
+# 2〜4R も同様に取りに行く。
 races3, calls3, _ = run_poll("17:31")
-check("T3 +31分は取りに行かない", races3[5]["result"], None)
+check("T3 +31分も取りに行く（120分以内）", races3[5]["result"] is not None, True)
 check("T3 6R は窓の中（+6分）で取りに行く", races3[6]["result"] is not None, True)
-check("T3 取得は 6R の1回", calls3, [6])
+check("T3 取得は 2〜6R の5回", calls3, [2, 3, 4, 5, 6])
+
+# --- T5: 境界 +120分 ---
+# 18:00 では 2R（15:45 → +135分）は120分を超えているため取りに行かない
+# （22:00ジョブ任せ）。3R（+112分）・4R（+85分）・5R（+60分）・
+# 6R（+35分）は120分以内なので取りに行く。
+races5, calls5, _ = run_poll("18:00")
+check("T5 2R は+135分で取りに行かない", races5[2]["result"], None)
+check("T5 3R は+112分で取りに行く", races5[3]["result"] is not None, True)
+check("T5 4R・5R・6R も取りに行く",
+      races5[4]["result"] is not None and races5[5]["result"] is not None
+      and races5[6]["result"] is not None, True)
+check("T5 取得は 3〜6R の4回", calls5, [3, 4, 5, 6])
 
 print("ALL PASS" if failures == 0 else f"{failures} FAILURES")
 sys.exit(0 if failures == 0 else 1)

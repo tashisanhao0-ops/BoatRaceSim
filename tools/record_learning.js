@@ -172,6 +172,10 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
         `逃げ率基準 ${venue.name}${baseTxt}%${baseInfo.fromVenues ? '' : '（n<100 のため丸亀基準）'}）`,
       seed: seed,
       trials: N_TRIALS,
+      // 買い目の並べ替えモード（Gemini監修 2026-12-18：学習記録にモードを
+      // 記録し、後日の分析で「どのモードの買い目か」が分かるようにする）。
+      // record_learning.js は generateBets を mode なし（既定 'ev'）で呼ぶ。
+      mode: bets.mode || 'ev',
       win_prob: winProb,
       quinella_prob: quinProb,
       trio_prob: trioProb,

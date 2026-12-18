@@ -2082,10 +2082,16 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
         # --- 結果の拾い（beforeinfo モードのみ。2026-12-16 17:10 の指摘の修正） ---
         # 22:00 の results ジョブだけでは日中は結果がアプリに出ないため、
         # ポーリングの各 tick で「締切を過ぎて結果がまだ無いレース」も取りに行く。
-        # 対象は締切+3分〜+30分（レースは締切から約2分、結果はその数分後に出る）。
-        # +30分を超えた分は 22:00 の results ジョブが拾う。
-        # 既に result があるレースは取り直さない（手動の results run との
-        # 上書き合戦にならないように）。締切前のレースの結果は取りに行かない。
+        # 対象は締切+3分以降（レースは締切から約2分、結果はその数分後に出る）。
+        # 上限は締切+120分（2時間）。2026-12-18に+30分の上限を撤廃したが、
+        # Gemini監修 2026-12-18 の指摘で上限を復活させた：中止・順延のレースや
+        # データが来ないレースがあると、その日の終わりまで毎回リトライし続ける
+        # ため。120分を超えた分は 22:00 の results ジョブが拾う。既に result
+        # があるレースは取り直さない（手動の results run との上書き合戦に
+        # ならないように）。締切前のレースの結果は取りに行かない。結果がまだ
+        # 無いレースは次 tick でリトライされる（Open API の日次ファイルは
+        # プロセス内でキャッシュされるため、1 tick あたりの取得は最大1回。
+        # 負荷は小さい）。
         if mode == "beforeinfo":
             if now_jst is None:
                 now_jst = datetime.datetime.now(JST)
@@ -2106,7 +2112,7 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
                 except (ValueError, AttributeError):
                     continue
                 delta_min = (now_jst - dl_dt).total_seconds() / 60.0
-                if delta_min < 3 or delta_min > 30:
+                if delta_min < 3 or delta_min > 120:
                     continue
                 try:
                     if fetch_result_for_race(race, jcd, hd, state, diag):

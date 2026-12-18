@@ -509,13 +509,21 @@ function enforceCaps(bets, combos) {
   }
   return bets;
 }
-function generateBets(race, sim) {
+function generateBets(race, sim, mode) {
+  // mode: 'ev'（既定）= オッズがあれば期待値で並べ替える。'prob' = オッズが
+  // あっても確率順で上位6点を選ぶ（EV・オッズは表示用に残す）。
+  // 1つの場に絞って厚く賭ける使い方では的中率が大事なため、確率順も選べる
+  // ようにした（2026-12-18）。学習記録（record_learning.js）は mode を
+  // 渡さないため既定 'ev' で呼ばれ、従来の記録と互換性がある。
   // オッズ（修正6件目）：race.odds.trifecta があれば期待値で並べ替える。
   // 期待値 = 確率 × オッズ。低確率の高オッズ（宝くじ的な買い目）が上位に
   // 来ないよう、候補は確率 1.0% 以上に絞る（1万回試行で100回以上＝統計的に
   // 意味のある水準。Gemini監修 2026-12-17：固定の順位切りではなく確率の
   // 下限値で絞る）。1.0% 以上が6点に満たないレースでは確率上位6点を候補に
   // する。オッズが無ければ従来通り確率順。シムの確率計算は変えない。
+  // 確率順（'prob'）でも同じ1.0%フィルタを適用する（Gemini監修
+  // 2026-12-18：確率順でも無謀な低確率の買い目を推奨しない）。
+  mode = (mode === 'prob') ? 'prob' : 'ev';
   const oddsMap = (race.odds && race.odds.trifecta) || null;
   const hasOdds = !!oddsMap;
   let combos = Object.keys(sim.trifecta).map(k => {
@@ -525,7 +533,7 @@ function generateBets(race, sim) {
     return { combo: k, prob: prob, odds: od, ev: (od != null ? prob * od : null) };
   });
   let ranked;
-  if (hasOdds) {
+  if (mode === 'ev' && hasOdds) {
     const pool = combos.filter(c => c.prob >= 0.01);
     const base = pool.length >= 6 ? pool
       : combos.slice().sort((a, b) => b.prob - a.prob).slice(0, 6);
@@ -540,8 +548,19 @@ function generateBets(race, sim) {
     const rest = combos.filter(c => !inPool[c.combo]).sort((a, b) => b.prob - a.prob);
     combos = ranked.concat(rest);
   } else {
-    combos = combos.sort((a, b) => b.prob - a.prob);
-    ranked = combos;
+    // 'prob' モード（またはオッズなし）：確率順。EVモードと同じく確率1.0%
+    // 以上のフィルタを適用する（Gemini監修 2026-12-18：確率順でも無謀な
+    // 低確率の買い目を推奨しない）。1.0%以上が6点に満たないレースでは
+    // 確率上位6点を候補にする。
+    const pool = combos.filter(c => c.prob >= 0.01);
+    const base = pool.length >= 6 ? pool
+      : combos.slice().sort((a, b) => b.prob - a.prob).slice(0, 6);
+    ranked = base.slice().sort((a, b) => b.prob - a.prob);
+    // enforceCaps の補充用に、候補外の組み合わせを確率順で後ろに並べる。
+    const inPool = {};
+    base.forEach(c => { inPool[c.combo] = true; });
+    const rest = combos.filter(c => !inPool[c.combo]).sort((a, b) => b.prob - a.prob);
+    combos = ranked.concat(rest);
   }
   let bets = ranked.slice(0, 6).map(c => ({ combo: c.combo, prob: c.prob, odds: c.odds, ev: c.ev, adjusted: false }));
   // 鉄則4：1頭への依存は全体の2/3以下（軸＝1着、対抗＝2着の出現回数で判定。準優勝戦・優勝戦・進入固定は例外）
@@ -574,7 +593,7 @@ function generateBets(race, sim) {
     }
   }
   const total = bets.length * 100; // 鉄則6：合計は出す前に足し直す（100円×点数）
-  return { bets: bets, total: total, evRanked: hasOdds };
+  return { bets: bets, total: total, evRanked: hasOdds && mode === 'ev', mode: mode };
 }
 /*__SIM_ENGINE_END__*/
 </script>
@@ -588,6 +607,34 @@ let SIMS = {}; // rno -> {sim, bets}
 let currentRno = 1;
 let currentSeed = null;
 
+// 買い目の並べ替えモード（2026-12-18：確率順／EV順の切り替え）。
+// 'ev'（既定）= オッズがあれば期待値順。'prob' = オッズがあっても確率順。
+// 1つの場に絞って厚く賭ける使い方では的中率が大事なため、確率順も選べる
+// ようにした。選択は localStorage に保存し、再読込後も維持する。
+const BETS_MODE_KEY = 'boatrace-bets-mode';
+function loadBetsMode() {
+  try {
+    const m = localStorage.getItem(BETS_MODE_KEY);
+    if (m === 'prob' || m === 'ev') return m;
+  } catch (e) { /* プライベートモード等では読めないことがある */ }
+  return 'ev';
+}
+let BETS_MODE = loadBetsMode();
+function setBetsMode(mode) {
+  if (mode !== 'prob' && mode !== 'ev') return;
+  BETS_MODE = mode;
+  try { localStorage.setItem(BETS_MODE_KEY, mode); } catch (e) {}
+  // キャッシュ済みのSIMSから買い目だけ再生成（シムの再実行はしない）。
+  if (DATA) {
+    DATA.races.forEach(race => {
+      const s = SIMS[race.rno];
+      if (s) s.bets = generateBets(race, s.sim, BETS_MODE);
+    });
+    renderTabs();
+    renderRace();
+  }
+}
+
 function pct(x) { return (x * 100).toFixed(1) + '%'; }
 function fmtTime(t) { return (t == null) ? '—' : t.toFixed(2); }
 function fmtSt(s, f) { if (s == null) return '—'; return (f ? 'F.' : '') + s.toFixed(2).replace(/^0\./, '.'); }
@@ -597,7 +644,7 @@ function runAll(dateStr) {
   DATA.races.forEach(race => {
     const seed = defaultSeed(dateStr, race.rno);
     const sim = simulateRace(race, N_TRIALS, seed);
-    const bets = generateBets(race, sim);
+    const bets = generateBets(race, sim, BETS_MODE);
     SIMS[race.rno] = { sim: sim, bets: bets, seed: seed };
   });
 }
@@ -696,6 +743,20 @@ function renderRace() {
       '<span class="text-sm">100円</span></div>';
   }).join('');
 
+  // 買い目の並べ替えモードの表示（bets.mode から読む。テストで切り出して
+  // 実行されるため、新しいグローバルは参照しない）。
+  const modeLabel = bets.mode === 'prob'
+    ? '<span class="text-[11px] font-normal text-slate-400 ml-1">確率順</span>'
+    : (bets.evRanked
+      ? '<span class="text-[11px] font-normal text-emerald-600 ml-1">期待値順（オッズあり）</span>'
+      : '<span class="text-[11px] font-normal text-slate-400 ml-1">確率順（オッズ未取得）</span>');
+  const probBtnCls = bets.mode === 'prob' ? 'bg-sky-600 text-white font-bold' : 'bg-white text-slate-600';
+  const evBtnCls = bets.mode === 'ev' ? 'bg-sky-600 text-white font-bold' : 'bg-white text-slate-600';
+  const modeToggle =
+    '<div class="flex rounded-full border border-sky-300 overflow-hidden text-xs shrink-0" role="group" aria-label="買い目の並べ替え">' +
+    '<button id="modeProbBtn" class="px-2.5 py-1 ' + probBtnCls + '">確率順</button>' +
+    '<button id="modeEvBtn" class="px-2.5 py-1 ' + evBtnCls + '">EV順</button></div>';
+
   const res = race.result;
   const hit = res && bets.bets.some(b => b.combo === res.trifecta);
   const resHtml = res
@@ -727,16 +788,20 @@ function renderRace() {
       '<span class="text-[11px] text-slate-400 ml-2">試行回数 ' + sim.n.toLocaleString() + '回・シード ' + s.seed + '</span>' +
     '</section>' +
     '<section><h3 class="font-bold text-sm mb-1.5">出走表＋スコア（90中心スケール）</h3>' + boatsHtml + '</section>' +
-    '<section class="mt-3"><h3 class="font-bold text-sm mb-1.5">買い目（3連単・100円×6点）' +
-      (bets.evRanked ? '<span class="text-[11px] font-normal text-emerald-600 ml-1">期待値順（オッズあり）</span>' : '<span class="text-[11px] font-normal text-slate-400 ml-1">確率順（オッズ未取得）</span>') + '</h3>' + betsHtml +
+    '<section class="mt-3"><div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">' +
+      '<h3 class="font-bold text-sm">買い目（3連単・100円×6点）' + modeLabel + '</h3>' + modeToggle +
+      '</div>' + betsHtml +
       '<div class="text-right font-bold text-sky-900">合計 ' + bets.total.toLocaleString() + '円（' + bets.bets.length + '点×100円）</div>' +
     '</section>' +
     resHtml;
 
+  document.getElementById('modeProbBtn').addEventListener('click', () => setBetsMode('prob'));
+  document.getElementById('modeEvBtn').addEventListener('click', () => setBetsMode('ev'));
+
   document.getElementById('rerollBtn').addEventListener('click', () => {
     const seed = Math.floor(Math.random() * 1e9);
     const sim2 = simulateRace(race, N_TRIALS, seed);
-    const bets2 = generateBets(race, sim2);
+    const bets2 = generateBets(race, sim2, BETS_MODE);
     SIMS[race.rno] = { sim: sim2, bets: bets2, seed: seed };
     renderTabs(); renderRace();
   });
