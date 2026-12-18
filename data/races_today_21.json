@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "last_updated": "2026-12-18T14:04:17+09:00",
+  "last_updated": "2026-12-18T14:05:52+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -2894,8 +2894,36 @@
           "tilt": null
         }
       ],
-      "weather": null,
-      "result": null,
+      "weather": {
+        "temp": 12.3,
+        "condition": "曇り",
+        "wind_speed": 3,
+        "wind_dir": "南東",
+        "water_temp": 12.6,
+        "wave": 3
+      },
+      "result": {
+        "finish": [
+          1,
+          4,
+          2,
+          3,
+          5,
+          6
+        ],
+        "payout": 1170,
+        "trifecta": "1-4-2",
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 12.3,
+          "condition": "曇り",
+          "wind_speed": 3,
+          "wind_dir": "南東",
+          "water_temp": 12.6,
+          "wave": 3,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -3059,10 +3087,10 @@
           "boat_no": 140,
           "boat_quinella": 22.73,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
+          "exhibition_time": 6.7,
+          "exhibition_st": 0.05,
+          "exhibition_f": true,
+          "tilt": -0.5
         },
         {
           "waku": 2,
@@ -3082,10 +3110,10 @@
           "boat_no": 157,
           "boat_quinella": 35.26,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
+          "exhibition_time": 6.7,
+          "exhibition_st": 0.01,
+          "exhibition_f": true,
+          "tilt": -0.5
         },
         {
           "waku": 3,
@@ -3105,10 +3133,10 @@
           "boat_no": 167,
           "boat_quinella": 33.1,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.63,
+          "exhibition_st": 0.01,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 4,
@@ -3128,10 +3156,10 @@
           "boat_no": 120,
           "boat_quinella": 34.01,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.72,
+          "exhibition_st": 0.12,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 5,
@@ -3151,8 +3179,8 @@
           "boat_no": 127,
           "boat_quinella": 30.32,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.69,
+          "exhibition_st": 0.19,
           "exhibition_f": false,
           "tilt": null
         },
@@ -3174,15 +3202,23 @@
           "boat_no": 163,
           "boat_quinella": 31.76,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.83,
+          "exhibition_st": 0.05,
           "exhibition_f": false,
           "tilt": null
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 12.3,
+        "condition": null,
+        "wind_speed": 3,
+        "wind_dir": "北西",
+        "wind_class": "tail",
+        "water_temp": 12.6,
+        "wave": 3
+      },
       "result": null,
-      "prev_inside_win": false,
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": null,
