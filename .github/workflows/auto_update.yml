@@ -1,5 +1,20 @@
 # BoatRaceSim データ自動取得
 #
+# 起動の主経路は repository_dispatch（外部トリガー cron-job.org）。
+# GitHub のスケジュール起動は best-effort で確約されず、2026-12-16〜18 に
+# 多数不発だったため（12/16 は8件全て手動、12/17 は07:00・08:00・09:00・
+# 10:00・16:00 が不発、12/18 も07:00・08:00・09:00・13:00 が不発）。
+# cron-job.org から POST /repos/tashisanhao0-ops/BoatRaceSim/dispatches
+# で event_type "boatrace" を送る。スケジュール起動はバックアップとして残す。
+# 設定手順は docs/OPERATIONS.md §9 を参照（PAT の作成・cron-job.org の
+# ジョブ設定）。PAT の値はリポジトリに書かないこと。
+#
+# 重なりの制御は2層：(1) concurrency グループ（モードごと。dispatch の
+# 同じモード同士だけ直列化。cancel-in-progress: false）。(2) 従来どおり
+# tools/poll_beforeinfo.sh の引き継ぎ待ち（リース）。concurrency を
+# 全モード共通の1グループにすると出走表・結果まで直列化／キャンセルして
+# しまうため使わない（詳細は docs/OPERATIONS.md §4）。
+#
 # 3種類のジョブで update_race_data.py を回す。
 # - racelist: 毎日 07:00 JST に当日開催場の出走表を取得する
 # - poll: 毎日 08:00〜21:00 JST のあいだ、直前情報を2分おきに取得する
@@ -13,10 +28,12 @@
 #   （リース poll_expected_end_at）まで待ってから引き継ぐため、
 #   引き継ぎギャップができない。ジョブが死んでも次の毎時起動が最大で
 #   約1時間後には引き継ぐ（旧：3シフト制では最大約4時間20分止まった）。
-#   並行実行は concurrency グループでは制御しない（ジョブ単位のグループは
-#   出走表・結果の run まで直列化／キャンセルしてしまうため。詳細は
-#   docs/OPERATIONS.md §4）。ポーリング同士の重なりは
-#   tools/poll_beforeinfo.sh の引き継ぎ待ちが防ぐ。
+#   並行実行の主の制御は concurrency グループでは行わない（ジョブ単位の
+#   グループは出走表・結果の run まで直列化／キャンセルしてしまうため。
+#   詳細は docs/OPERATIONS.md §4）。ポーリング同士の重なりは
+#   tools/poll_beforeinfo.sh の引き継ぎ待ちが防ぐ。2026-12-18 から
+#   モード別の concurrency グループを defense in depth として追加した
+#   （同じモードの dispatch 同士だけ直列化。詳細は §9.4）。
 #   （旧：15分おきの beforeinfo 定期実行はポーリングと二重になるため廃止）
 # - results: 毎日 22:00 JST に当日の結果照合を行い、学習の自動追記
 #   （tools/record_learning.js）と較正レポート（tools/calibrate.py）も回す。
@@ -76,8 +93,9 @@
 #     待つあいだも1分おきに読み直し、ハートビートが古くなれば即座に引き継ぐ。
 #     リースが無い場合は5分だけ待つ（遅れて開始した run だと
 #     短時間の二重起動になる）。ハートビートが読めない場合は進むことを優先する
-#     （fail open）。concurrency グループは使わない（詳細は
-#     docs/OPERATIONS.md §4）。
+#     （fail open）。主の重なり制御は引き継ぎ待ちで、concurrency グループは
+#     モード別の defense in depth として追加した（詳細は
+#     docs/OPERATIONS.md §4・§9.4）。
 #
 # 注意：1場あたり12レース分のページ取得で、VM実測では1場あたり約4〜5分。
 # 14場の出走表取得は約60〜70分かかるため、mode=all の手動実行は
@@ -114,6 +132,14 @@ on:
     - cron: "0 10 * * *"
     - cron: "0 11 * * *"
     - cron: "0 12 * * *"
+  repository_dispatch:
+    # 外部トリガー（cron-job.org）用。GitHub のスケジュール起動は
+    # best-effort で確約されないため（2026-12-16〜18 に多数不発）、
+    # 外部から POST /repos/.../dispatches で起動するのが主経路。
+    # スケジュール起動はバックアップとして残す。
+    # event_type は "boatrace"。client_payload: mode / date / jcd /
+    # poll_minutes / poll_until（10項目まで）。
+    types: [boatrace]
   workflow_dispatch:
     inputs:
       mode:
@@ -146,6 +172,18 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  # ポーリング同士の重なり防止（defense in depth）。同じモードの
+  # dispatch は直列化し、前の run が終わるまで次は待つ
+  # （cancel-in-progress: false なのでキャンセルはしない）。
+  # モードごとにグループを分けるため、出走表・結果の run をブロックしない。
+  # スケジュール起動は cron 式ごとに別グループになるため実質ノーオプで、
+  # 従来どおり poll_beforeinfo.sh の引き継ぎ待ちが重なりを制御する
+  # （concurrency グループを全モード共通にすると出走表・結果まで直列化／
+  # キャンセルしてしまう。詳細は docs/OPERATIONS.md §4）。
+  group: boatrace-${{ github.event.client_payload.mode || github.event.inputs.mode || github.event.schedule || 'manual' }}
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
@@ -170,29 +208,59 @@ jobs:
       - name: 実行モードの決定
         id: mode
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          # 時刻（UTCの時）からモードを決める。スケジュール起動と dispatch
+          # （mode 未指定時）で共通。22:00 UTC → racelist（07:00 JST）、
+          # 13:00 UTC → results（22:00 JST）、それ以外は毎時ポーリング
+          # （次の毎時起動＋5分まで。開始が遅れても終了時刻は変わらない）。
+          mode_from_hour() {
             H=$((10#$(date -u +%H)))
-            # 22:00 UTC → racelist（07:00 JST）、13:00 UTC → results（22:00 JST）。
-            # それ以外（23:00〜12:00 UTC = 08:00〜21:00 JST）は毎時ポーリング。
-            # 終了時刻は次の毎時起動＋5分（UTC）。開始が遅れても終了時刻は変わらない。
             if [ "$H" = 22 ]; then
-              echo "mode=racelist" >> "$GITHUB_OUTPUT"
+              echo "mode=racelist"
             elif [ "$H" = 13 ]; then
-              echo "mode=results" >> "$GITHUB_OUTPUT"
+              echo "mode=results"
             else
-              echo "mode=poll" >> "$GITHUB_OUTPUT"
+              echo "mode=poll"
               if [ "$H" = 12 ]; then
                 # 21:00 JST の run：22:00 JST の結果ジョブと重ならないよう
                 # 13:00 UTC（22:00 JST）で終える（＋5分は付けない）。
-                echo "poll_until=13:00" >> "$GITHUB_OUTPUT"
+                echo "poll_until=13:00"
               else
                 NEXT=$(( (H + 1) % 24 ))
-                printf "poll_until=%02d:05\n" "$NEXT" >> "$GITHUB_OUTPUT"
+                printf "poll_until=%02d:05\n" "$NEXT"
               fi
+            fi
+            echo "date="
+            echo "jcd="
+          }
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            # GitHub スケジュール起動（バックアップ経路。主経路は dispatch）。
+            mode_from_hour >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            # 外部トリガー（cron-job.org。主経路）。client_payload.mode が
+            # あればそれを使い、無ければ時刻から決める（毎時1本のジョブで
+            # 全モードを回せる）。poll は poll_until（UTC HH:MM）か
+            # poll_minutes のどちらかを payload で指定でき、どちらも無ければ
+            # 65分（毎時起動の1 run 分）。
+            MODE="${{ github.event.client_payload.mode }}"
+            if [ -n "$MODE" ]; then
+              echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+              echo "date=${{ github.event.client_payload.date }}" >> "$GITHUB_OUTPUT"
+              echo "jcd=${{ github.event.client_payload.jcd }}" >> "$GITHUB_OUTPUT"
+              if [ -n "${{ github.event.client_payload.poll_until }}" ]; then
+                echo "poll_until=${{ github.event.client_payload.poll_until }}" >> "$GITHUB_OUTPUT"
+              elif [ -n "${{ github.event.client_payload.poll_minutes }}" ]; then
+                echo "poll_minutes=${{ github.event.client_payload.poll_minutes }}" >> "$GITHUB_OUTPUT"
+              else
+                echo "poll_minutes=65" >> "$GITHUB_OUTPUT"
+              fi
+            else
+              mode_from_hour >> "$GITHUB_OUTPUT"
             fi
           else
             echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
             echo "poll_minutes=${{ inputs.poll_minutes }}" >> "$GITHUB_OUTPUT"
+            echo "date=${{ inputs.date }}" >> "$GITHUB_OUTPUT"
+            echo "jcd=${{ inputs.jcd }}" >> "$GITHUB_OUTPUT"
           fi
 
       - name: データ取得（単独モード）
@@ -200,11 +268,11 @@ jobs:
         if: steps.mode.outputs.mode != 'poll'
         run: |
           ARGS="--mode ${{ steps.mode.outputs.mode }}"
-          if [ -n "${{ inputs.date }}" ]; then
-            ARGS="$ARGS --date ${{ inputs.date }}"
+          if [ -n "${{ steps.mode.outputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ steps.mode.outputs.date }}"
           fi
-          if [ -n "${{ inputs.jcd }}" ]; then
-            ARGS="$ARGS --jcd ${{ inputs.jcd }}"
+          if [ -n "${{ steps.mode.outputs.jcd }}" ]; then
+            ARGS="$ARGS --jcd ${{ steps.mode.outputs.jcd }}"
           fi
           # 取得が失敗したらジョブを失敗させる。2026-12-16 run #4 の教訓：
           # 失敗を握りつぶすと「成功なのにデータが無い」になる。
@@ -228,8 +296,8 @@ jobs:
           # 取得ステップが失敗しても、ポーリングが日中に拾った結果分は記録できる
           # ため、if: always() で回す。
           ARGS=""
-          if [ -n "${{ inputs.date }}" ]; then
-            ARGS="--date ${{ inputs.date }}"
+          if [ -n "${{ steps.mode.outputs.date }}" ]; then
+            ARGS="--date ${{ steps.mode.outputs.date }}"
           fi
           node tools/record_learning.js $ARGS
           python3 tools/calibrate.py
