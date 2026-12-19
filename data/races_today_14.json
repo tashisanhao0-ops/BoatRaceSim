@@ -1,6 +1,6 @@
 {
   "date": "2026-12-20",
-  "last_updated": "2026-12-20T00:44:02+09:00",
+  "last_updated": "2026-12-20T07:24:56+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -467,7 +467,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 2,
@@ -935,7 +936,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 3,
@@ -1410,7 +1412,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 4,
@@ -1892,7 +1895,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 5,
@@ -1916,7 +1920,7 @@
           "grade": "B1",
           "branch": "愛知",
           "age": 46,
-          "weight": 55.1,
+          "weight": 54.8,
           "f": 0,
           "l": 0,
           "avg_st": 0.18,
@@ -1996,7 +2000,7 @@
           "grade": "B1",
           "branch": "東京",
           "age": 39,
-          "weight": 53.3,
+          "weight": 53.2,
           "f": 0,
           "l": 0,
           "avg_st": 0.18,
@@ -2076,7 +2080,7 @@
           "grade": "B1",
           "branch": "岡山",
           "age": 23,
-          "weight": 50.5,
+          "weight": 51.0,
           "f": 0,
           "l": 0,
           "avg_st": 0.16,
@@ -2208,7 +2212,7 @@
           "grade": "B2",
           "branch": "兵庫",
           "age": 25,
-          "weight": 52.0,
+          "weight": 52.4,
           "f": 0,
           "l": 0,
           "avg_st": 0.24,
@@ -2339,7 +2343,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 6,
@@ -2363,7 +2368,7 @@
           "grade": "B1",
           "branch": "山口",
           "age": 38,
-          "weight": 47.4,
+          "weight": 47.1,
           "f": 0,
           "l": 0,
           "avg_st": 0.19,
@@ -2523,7 +2528,7 @@
           "grade": "B1",
           "branch": "三重",
           "age": 38,
-          "weight": 48.5,
+          "weight": 48.4,
           "f": 0,
           "l": 0,
           "avg_st": 0.24,
@@ -2669,7 +2674,7 @@
           "grade": "B1",
           "branch": "静岡",
           "age": 58,
-          "weight": 48.4,
+          "weight": 48.7,
           "f": 0,
           "l": 0,
           "avg_st": 0.19,
@@ -2821,7 +2826,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 7,
@@ -2845,7 +2851,7 @@
           "grade": "A2",
           "branch": "岡山",
           "age": 59,
-          "weight": 53.9,
+          "weight": 54.3,
           "f": 0,
           "l": 0,
           "avg_st": 0.16,
@@ -2918,7 +2924,7 @@
           "grade": "B2",
           "branch": "兵庫",
           "age": 22,
-          "weight": 50.5,
+          "weight": 51.0,
           "f": 0,
           "l": 0,
           "avg_st": 0.2,
@@ -2991,7 +2997,7 @@
           "grade": "B1",
           "branch": "徳島",
           "age": 44,
-          "weight": 54.6,
+          "weight": 55.1,
           "f": 0,
           "l": 0,
           "avg_st": 0.16,
@@ -3064,7 +3070,7 @@
           "grade": "B1",
           "branch": "三重",
           "age": 22,
-          "weight": 52.2,
+          "weight": 52.5,
           "f": 0,
           "l": 0,
           "avg_st": 0.17,
@@ -3137,7 +3143,7 @@
           "grade": "B1",
           "branch": "広島",
           "age": 27,
-          "weight": 52.0,
+          "weight": 52.1,
           "f": 0,
           "l": 0,
           "avg_st": 0.17,
@@ -3210,7 +3216,7 @@
           "grade": "B2",
           "branch": "兵庫",
           "age": 18,
-          "weight": 53.0,
+          "weight": 52.9,
           "f": 0,
           "l": 0,
           "avg_st": null,
@@ -3282,7 +3288,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 8,
@@ -3525,7 +3532,7 @@
           "grade": "B2",
           "branch": "福岡",
           "age": 27,
-          "weight": 48.0,
+          "weight": 47.8,
           "f": 0,
           "l": 0,
           "avg_st": 0.23,
@@ -3598,7 +3605,7 @@
           "grade": "B1",
           "branch": "徳島",
           "age": 32,
-          "weight": 46.0,
+          "weight": 47.0,
           "f": 0,
           "l": 0,
           "avg_st": 0.17,
@@ -3664,7 +3671,7 @@
           "grade": "B1",
           "branch": "長崎",
           "age": 40,
-          "weight": 47.7,
+          "weight": 47.8,
           "f": 0,
           "l": 0,
           "avg_st": 0.19,
@@ -3736,7 +3743,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 9,
@@ -3760,7 +3768,7 @@
           "grade": "B1",
           "branch": "滋賀",
           "age": 45,
-          "weight": 52.1,
+          "weight": 52.0,
           "f": 0,
           "l": 0,
           "avg_st": 0.16,
@@ -3840,7 +3848,7 @@
           "grade": "A1",
           "branch": "福井",
           "age": 40,
-          "weight": 53.7,
+          "weight": 53.8,
           "f": 0,
           "l": 0,
           "avg_st": 0.14,
@@ -4014,7 +4022,7 @@
           "grade": "A2",
           "branch": "大阪",
           "age": 40,
-          "weight": 52.3,
+          "weight": 52.4,
           "f": 0,
           "l": 0,
           "avg_st": 0.19,
@@ -4094,7 +4102,7 @@
           "grade": "B1",
           "branch": "愛知",
           "age": 46,
-          "weight": 55.1,
+          "weight": 54.8,
           "f": 0,
           "l": 0,
           "avg_st": 0.18,
@@ -4174,7 +4182,7 @@
           "grade": "B1",
           "branch": "東京",
           "age": 39,
-          "weight": 53.3,
+          "weight": 53.2,
           "f": 0,
           "l": 0,
           "avg_st": 0.18,
@@ -4253,7 +4261,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 10,
@@ -4277,7 +4286,7 @@
           "grade": "B1",
           "branch": "福井",
           "age": 38,
-          "weight": 51.0,
+          "weight": 50.5,
           "f": 0,
           "l": 0,
           "avg_st": 0.18,
@@ -4357,7 +4366,7 @@
           "grade": "B1",
           "branch": "静岡",
           "age": 58,
-          "weight": 48.4,
+          "weight": 48.7,
           "f": 0,
           "l": 0,
           "avg_st": 0.19,
@@ -4517,7 +4526,7 @@
           "grade": "A2",
           "branch": "山口",
           "age": 23,
-          "weight": 50.3,
+          "weight": 50.7,
           "f": 0,
           "l": 0,
           "avg_st": 0.16,
@@ -4770,7 +4779,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 11,
@@ -4881,7 +4891,7 @@
           "grade": "A2",
           "branch": "福岡",
           "age": 40,
-          "weight": 52.5,
+          "weight": 52.6,
           "f": 0,
           "l": 0,
           "avg_st": 0.15,
@@ -4961,7 +4971,7 @@
           "grade": "A1",
           "branch": "大阪",
           "age": 54,
-          "weight": 54.0,
+          "weight": 54.2,
           "f": 0,
           "l": 0,
           "avg_st": 0.14,
@@ -5208,7 +5218,7 @@
           "grade": "A2",
           "branch": "福岡",
           "age": 37,
-          "weight": 52.1,
+          "weight": 52.2,
           "f": 1,
           "l": 0,
           "avg_st": 0.18,
@@ -5287,7 +5297,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     },
     {
       "rno": 12,
@@ -5398,7 +5409,7 @@
           "grade": "A1",
           "branch": "群馬",
           "age": 38,
-          "weight": 49.1,
+          "weight": 49.0,
           "f": 0,
           "l": 0,
           "avg_st": 0.16,
@@ -5572,7 +5583,7 @@
           "grade": "A2",
           "branch": "香川",
           "age": 42,
-          "weight": 48.8,
+          "weight": 48.9,
           "f": 0,
           "l": 0,
           "avg_st": 0.15,
@@ -5652,7 +5663,7 @@
           "grade": "A2",
           "branch": "香川",
           "age": 33,
-          "weight": 44.5,
+          "weight": 45.0,
           "f": 0,
           "l": 0,
           "avg_st": 0.13,
@@ -5732,7 +5743,7 @@
           "grade": "B1",
           "branch": "大阪",
           "age": 37,
-          "weight": 45.5,
+          "weight": 45.0,
           "f": 0,
           "l": 0,
           "avg_st": 0.21,
@@ -5811,7 +5822,8 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": null,
+      "odds": null
     }
   ],
   "source": "boatrace.jp 公式出走表・直前情報・結果（直前情報は race.boatcast.jp のTSVを主経路とし、取れない場合は公式HTMLにフォールバック）。カード類のデータは使っていない。",
