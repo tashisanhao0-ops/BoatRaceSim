@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T18:34:00+09:00",
+  "generated_at": "2026-12-19T18:36:00+09:00",
   "date": "2026-12-19",
   "mode": "beforeinfo",
   "venues": {
@@ -244,6 +244,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "no_data",
+            "http_status": null,
+            "reason": "未確定（Open API に結果なし）"
           }
         },
         "9": {
@@ -258,11 +263,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "11": {
@@ -1090,6 +1090,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
           }
         },
         "10": {
@@ -1118,9 +1123,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-19T18:34:00+09:00",
-    "last_success_at": "2026-12-19T18:34:00+09:00",
-    "last_exhibition_at": "2026-12-19T18:34:00+09:00",
+    "last_poll_at": "2026-12-19T18:36:00+09:00",
+    "last_success_at": "2026-12-19T18:36:00+09:00",
+    "last_exhibition_at": "2026-12-19T18:36:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
@@ -1128,6 +1133,11 @@
         "jcd": "19",
         "rno": 8,
         "deadline": "18:43"
+      },
+      {
+        "jcd": "24",
+        "rno": 9,
+        "deadline": "18:55"
       }
     ],
     "exhibition_fetched": [
@@ -1135,6 +1145,11 @@
         "jcd": "19",
         "rno": 8,
         "deadline": "18:43"
+      },
+      {
+        "jcd": "24",
+        "rno": 9,
+        "deadline": "18:55"
       }
     ],
     "next_deadline_at": "2026-12-19T18:43:00+09:00",
