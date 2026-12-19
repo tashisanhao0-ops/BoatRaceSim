@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T01:02:39+09:00",
+  "generated_at": "2026-12-20T01:04:49+09:00",
   "date": "2026-12-20",
   "mode": "beforeinfo",
   "venues": {
@@ -411,12 +411,17 @@
       "name": "唐津",
       "status": "aborted_403",
       "races": {}
+    },
+    "24": {
+      "name": "大村",
+      "status": "aborted_403",
+      "races": {}
     }
   },
   "aborted_403": true,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-20T01:02:39+09:00",
-    "last_success_at": "2026-12-20T01:02:39+09:00",
+    "last_poll_at": "2026-12-20T01:04:49+09:00",
+    "last_success_at": "2026-12-20T01:04:49+09:00",
     "last_exhibition_at": "2026-12-19T20:38:01+09:00",
     "consecutive_failures": 0,
     "last_error": null,
