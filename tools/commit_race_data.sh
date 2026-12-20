@@ -92,6 +92,12 @@ fi
 #   （競合ファイルはポーリングが書く共有ファイルで、origin の版の方が
 #   新しい展示データ入り。うちの出走表の版は展示が古いため捨ててよい。
 #   出走表自体が日中に変わることはほぼ無い。）
+#   ただし data/pipeline_diag.json だけは例外で、常にうちの版を再適用する。
+#   diag はハートビート／状態ファイルで実データを含まない。うちの版は
+#   この tick で今書いたばかりで一番新しい。相手 run が死んでいると
+#   origin の版は古いハートビートのままで、残すと「止まって見える」
+#   誤報になる（2026-12-20 13:03 の誤報）。相手 run が生きていれば
+#   次の tick で自分の新しい diag を上書きする。
 echo "commit_race_data: rebase conflict; re-applying non-conflicting files" >&2
 CONFLICTED=$(git diff --name-only --diff-filter=U || true)
 if [ -z "$CONFLICTED" ]; then
@@ -114,6 +120,12 @@ fi
 CHANGED=$(git diff-tree --no-commit-id --name-only -r "$OURS")
 git reset --hard origin/main
 for f in $CHANGED; do
+  if [ "$f" = "data/pipeline_diag.json" ]; then
+    # 診断ファイルだけは競合していてもうちの版を再適用する（上記コメント参照）。
+    echo "commit_race_data: re-applying our version of $f (diag is always ours)" >&2
+    git checkout "$OURS" -- "$f"
+    continue
+  fi
   if printf '%s\n' "$CONFLICTED" | grep -Fxq "$f"; then
     echo "commit_race_data: keeping origin version of $f (conflicted)" >&2
     continue
