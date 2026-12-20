@@ -1,6 +1,6 @@
 {
   "date": "2026-12-20",
-  "last_updated": "2026-12-20T09:54:51+09:00",
+  "last_updated": "2026-12-20T10:03:49+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -2329,8 +2329,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.06,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -2409,7 +2409,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.18,
           "exhibition_f": false,
           "tilt": null
         },
@@ -2475,8 +2475,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.09,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -2541,8 +2541,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.03,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -2614,7 +2614,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.06,
           "exhibition_f": false,
           "tilt": null
         },
@@ -2673,12 +2673,20 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.08,
           "exhibition_f": false,
           "tilt": null
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 10.0,
+        "condition": null,
+        "wind_speed": 1,
+        "wind_dir": "北",
+        "wind_class": "cross",
+        "water_temp": 15.0,
+        "wave": 1
+      },
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -3414,7 +3422,7 @@
           "5-6-4": 1323.0,
           "6-5-4": 992.2
         },
-        "updated_at": "2026-12-20T09:52:01+09:00"
+        "updated_at": "2026-12-20T10:02:24+09:00"
       }
     },
     {
