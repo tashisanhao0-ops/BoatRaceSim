@@ -1,6 +1,6 @@
 {
   "date": "2026-12-20",
-  "last_updated": "2026-12-20T11:40:37+09:00",
+  "last_updated": "2026-12-20T11:42:50+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -963,7 +963,7 @@
           "boat_no": 26,
           "boat_quinella": 32.26,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.88,
           "exhibition_st": 0.01,
           "exhibition_f": false,
           "tilt": -0.5
@@ -986,7 +986,7 @@
           "boat_no": 39,
           "boat_quinella": 41.94,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.81,
           "exhibition_st": 0.04,
           "exhibition_f": true,
           "tilt": -0.5
@@ -1009,7 +1009,7 @@
           "boat_no": 24,
           "boat_quinella": 38.71,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.76,
           "exhibition_st": 0.05,
           "exhibition_f": true,
           "tilt": null
@@ -1032,7 +1032,7 @@
           "boat_no": 37,
           "boat_quinella": 59.38,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.83,
           "exhibition_st": 0.16,
           "exhibition_f": false,
           "tilt": null
@@ -1055,7 +1055,7 @@
           "boat_no": 73,
           "boat_quinella": 46.67,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.81,
           "exhibition_st": 0.27,
           "exhibition_f": false,
           "tilt": null
@@ -1078,7 +1078,7 @@
           "boat_no": 60,
           "boat_quinella": 21.88,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.84,
           "exhibition_st": 0.01,
           "exhibition_f": false,
           "tilt": null
@@ -1507,7 +1507,7 @@
           "5-6-4": 555.6,
           "6-5-4": 694.5
         },
-        "updated_at": "2026-12-20T11:30:37+09:00"
+        "updated_at": "2026-12-20T11:42:32+09:00"
       }
     },
     {
