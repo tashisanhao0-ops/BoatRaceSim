@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T00:46:45+09:00",
+  "generated_at": "2026-12-21T00:49:48+09:00",
   "date": "2026-12-21",
   "mode": "beforeinfo",
   "venues": {
@@ -391,12 +391,17 @@
       "name": "下関",
       "status": "aborted_403",
       "races": {}
+    },
+    "20": {
+      "name": "若松",
+      "status": "aborted_403",
+      "races": {}
     }
   },
   "aborted_403": true,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-21T00:46:45+09:00",
-    "last_success_at": "2026-12-21T00:46:45+09:00",
+    "last_poll_at": "2026-12-21T00:49:48+09:00",
+    "last_success_at": "2026-12-21T00:49:48+09:00",
     "last_exhibition_at": "2026-12-20T20:38:01+09:00",
     "consecutive_failures": 0,
     "last_error": null,
