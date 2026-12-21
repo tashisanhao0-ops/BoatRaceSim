@@ -48,6 +48,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
           }
         },
         "7": {
@@ -1128,11 +1133,15 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-21T17:56:00+09:00",
+    "last_poll_at": "2026-12-21T17:56:39+09:00",
     "last_success_at": "2026-12-21T17:56:00+09:00",
     "last_exhibition_at": "2026-12-21T17:56:00+09:00",
-    "consecutive_failures": 0,
-    "last_error": null,
+    "consecutive_failures": 1,
+    "last_error": {
+      "at": "2026-12-21T17:56:39+09:00",
+      "reason": "commit/push failed (commit_race_data.sh exit 1)",
+      "http_status": null
+    },
     "fetched": [
       {
         "jcd": "01",
@@ -1145,20 +1154,8 @@
         "deadline": "18:08"
       }
     ],
-    "exhibition_fetched": [
-      {
-        "jcd": "01",
-        "rno": 7,
-        "deadline": "18:02"
-      },
-      {
-        "jcd": "20",
-        "rno": 2,
-        "deadline": "18:08"
-      }
-    ],
-    "next_deadline_at": "2026-12-21T18:02:00+09:00",
-    "poll_expected_end_at": "2026-12-21T18:05:00+09:00"
+    "exhibition_fetched": [],
+    "next_deadline_at": "2026-12-21T18:02:00+09:00"
   },
   "updated_races": 144
 }
