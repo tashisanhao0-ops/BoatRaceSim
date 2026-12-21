@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T20:42:00+09:00",
+  "generated_at": "2026-12-21T20:44:01+09:00",
   "date": "2026-12-21",
   "mode": "beforeinfo",
   "venues": {
@@ -909,13 +909,8 @@
           },
           "beforeinfo": {
             "status": "ok",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
-          },
-          "odds": {
-            "status": "ok",
             "http_status": null,
-            "reason": "120通り"
+            "reason": "展示取得済みのためスキップ"
           }
         },
         "9": {
@@ -1133,9 +1128,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-21T20:42:00+09:00",
-    "last_success_at": "2026-12-21T20:42:00+09:00",
-    "last_exhibition_at": "2026-12-21T20:42:00+09:00",
+    "last_poll_at": "2026-12-21T20:44:01+09:00",
+    "last_success_at": "2026-12-21T20:44:01+09:00",
+    "last_exhibition_at": "2026-12-21T20:44:01+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
