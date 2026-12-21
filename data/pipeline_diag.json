@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T00:53:34+09:00",
+  "generated_at": "2026-12-22T00:56:54+09:00",
   "date": "2026-12-22",
   "mode": "beforeinfo",
   "venues": {
@@ -401,12 +401,17 @@
       "name": "芦屋",
       "status": "aborted_403",
       "races": {}
+    },
+    "23": {
+      "name": "唐津",
+      "status": "aborted_403",
+      "races": {}
     }
   },
   "aborted_403": true,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-22T00:53:34+09:00",
-    "last_success_at": "2026-12-22T00:53:34+09:00",
+    "last_poll_at": "2026-12-22T00:56:54+09:00",
+    "last_success_at": "2026-12-22T00:56:54+09:00",
     "last_exhibition_at": "2026-12-21T21:52:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
