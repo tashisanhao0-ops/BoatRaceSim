@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T17:50:00+09:00",
+  "generated_at": "2026-12-21T17:52:00+09:00",
   "date": "2026-12-21",
   "mode": "beforeinfo",
   "venues": {
@@ -65,6 +65,11 @@
             "status": "ok",
             "http_status": null,
             "reason": "展示取得済みのためスキップ"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "8": {
@@ -72,6 +77,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "9": {
@@ -796,6 +806,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "no_data",
+            "http_status": null,
+            "reason": "未確定（Open API に結果なし）"
           }
         },
         "7": {
@@ -803,6 +818,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "8": {
@@ -869,6 +889,11 @@
             "status": "no_exhibition",
             "http_status": 200,
             "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "3": {
@@ -1128,9 +1153,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-21T17:50:00+09:00",
-    "last_success_at": "2026-12-21T17:50:00+09:00",
-    "last_exhibition_at": "2026-12-21T17:50:00+09:00",
+    "last_poll_at": "2026-12-21T17:52:00+09:00",
+    "last_success_at": "2026-12-21T17:52:00+09:00",
+    "last_exhibition_at": "2026-12-21T17:52:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
