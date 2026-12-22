@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T20:48:00+09:00",
+  "generated_at": "2026-12-22T20:50:00+09:00",
   "date": "2026-12-22",
   "mode": "beforeinfo",
   "venues": {
@@ -896,6 +896,11 @@
             "status": "ok",
             "http_status": null,
             "reason": "展示取得済みのためスキップ"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "9": {
@@ -903,11 +908,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "10": {
@@ -1118,9 +1118,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-22T20:48:00+09:00",
-    "last_success_at": "2026-12-22T20:48:00+09:00",
-    "last_exhibition_at": "2026-12-22T20:48:00+09:00",
+    "last_poll_at": "2026-12-22T20:50:00+09:00",
+    "last_success_at": "2026-12-22T20:50:00+09:00",
+    "last_exhibition_at": "2026-12-22T20:50:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
