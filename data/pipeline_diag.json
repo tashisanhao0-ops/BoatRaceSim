@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T00:40:40+09:00",
+  "generated_at": "2026-12-23T00:43:53+09:00",
   "date": "2026-12-23",
   "mode": "beforeinfo",
   "venues": {
@@ -377,6 +377,11 @@
       "status": "aborted_403",
       "races": {}
     },
+    "13": {
+      "name": "尼崎",
+      "status": "aborted_403",
+      "races": {}
+    },
     "15": {
       "name": "丸亀",
       "status": "aborted_403",
@@ -385,8 +390,8 @@
   },
   "aborted_403": true,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-23T00:40:40+09:00",
-    "last_success_at": "2026-12-23T00:40:40+09:00",
+    "last_poll_at": "2026-12-23T00:43:53+09:00",
+    "last_success_at": "2026-12-23T00:43:53+09:00",
     "last_exhibition_at": "2026-12-22T22:20:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
