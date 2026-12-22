@@ -145613,18 +145613,290 @@
       "cost": 600,
       "payout_received": 0,
       "loss_type": "軸1着・ヒモ外れ"
+    },
+    {
+      "date": "2026-12-22",
+      "jcd": "20",
+      "venue": "若松",
+      "title": "MNBR若松6th「わかまちゅーぶ」カップ・2日目",
+      "rno": 10,
+      "grade": "予選",
+      "deadline": "21:53",
+      "data_source": "auto",
+      "prediction": {
+        "engine": "sim v0（tools/record_learning.js。index.html のエンジンをそのまま使用。逃げ率基準 若松58%）",
+        "seed": 2026122210,
+        "trials": 10000,
+        "mode": "ev",
+        "confidence": {
+          "top3sum": 0.5055,
+          "boat1win": 0.5689,
+          "grade": "B"
+        },
+        "formation": {
+          "formation": false
+        },
+        "win_prob": {
+          "1": 0.5689,
+          "2": 0.1099,
+          "3": 0.1378,
+          "4": 0.1027,
+          "5": 0.0603,
+          "6": 0.0204
+        },
+        "quinella_prob": {
+          "1": 0.5758,
+          "2": 0.1111,
+          "3": 0.1692,
+          "4": 0.1191,
+          "5": 0.0661,
+          "6": 0.9587
+        },
+        "trio_prob": {
+          "1": 0.6928,
+          "2": 0.1601,
+          "3": 0.5669,
+          "4": 0.3818,
+          "5": 0.2048,
+          "6": 0.9936
+        },
+        "escape_rate": 0.5701,
+        "scenario": {
+          "escape": 0.5701,
+          "course2": 0.1104,
+          "course3": 0.1382,
+          "course4": 0.103,
+          "course5": 0.0608,
+          "course6": 0.0175
+        },
+        "bets": [
+          {
+            "combo": "2-6-3",
+            "prob": 0.043,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-6-3",
+            "prob": 0.2678,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-4-6",
+            "prob": 0.0053,
+            "expected": null,
+            "adjusted": true
+          },
+          {
+            "combo": "2-6-4",
+            "prob": 0.0281,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-3-6",
+            "prob": 0.0145,
+            "expected": null,
+            "adjusted": true
+          },
+          {
+            "combo": "1-6-5",
+            "prob": 0.0793,
+            "expected": null,
+            "adjusted": false
+          }
+        ],
+        "total": 600,
+        "weather_input": {
+          "condition": "曇り",
+          "temp": 8,
+          "water_temp": 12,
+          "wave": 2,
+          "wind_dir": "北北西",
+          "wind_speed": 2
+        },
+        "boat1": {
+          "motor_quinella": 21.43,
+          "win_rate": 5.76,
+          "score": 80.94
+        }
+      },
+      "result": {
+        "finish": [
+          1,
+          3,
+          5,
+          6,
+          4,
+          2
+        ],
+        "trifecta": "1-3-5",
+        "payout": 2110,
+        "kimarite": "逃げ",
+        "start_times": null,
+        "weather": {
+          "condition": "曇り",
+          "temp": 8,
+          "water_temp": 12,
+          "wave": 2,
+          "wind_dir": "北北西",
+          "wind_speed": 2
+        },
+        "source": "boatrace.jp 公式結果ページ"
+      },
+      "hit": false,
+      "cost": 600,
+      "payout_received": 0,
+      "loss_type": "軸1着・ヒモ外れ"
+    },
+    {
+      "date": "2026-12-22",
+      "jcd": "20",
+      "venue": "若松",
+      "title": "MNBR若松6th「わかまちゅーぶ」カップ・2日目",
+      "rno": 11,
+      "grade": "予選",
+      "deadline": "22:22",
+      "data_source": "auto",
+      "prediction": {
+        "engine": "sim v0（tools/record_learning.js。index.html のエンジンをそのまま使用。逃げ率基準 若松58%）",
+        "seed": 2026122211,
+        "trials": 10000,
+        "mode": "ev",
+        "confidence": {
+          "top3sum": 0.5873,
+          "boat1win": 0.8751,
+          "grade": "A"
+        },
+        "formation": {
+          "formation": false
+        },
+        "win_prob": {
+          "1": 0.8751,
+          "2": 0.0368,
+          "3": 0.0389,
+          "4": 0.0275,
+          "5": 0.0165,
+          "6": 0.0052
+        },
+        "quinella_prob": {
+          "1": 0.9958,
+          "2": 0.4146,
+          "3": 0.2096,
+          "4": 0.0276,
+          "5": 0.0165,
+          "6": 0.3359
+        },
+        "trio_prob": {
+          "1": 0.9974,
+          "2": 0.7444,
+          "3": 0.4974,
+          "4": 0.0289,
+          "5": 0.0165,
+          "6": 0.7154
+        },
+        "escape_rate": 0.8771,
+        "scenario": {
+          "escape": 0.8771,
+          "course2": 0.0358,
+          "course3": 0.0388,
+          "course4": 0.0275,
+          "course5": 0.0165,
+          "course6": 0.0043
+        },
+        "bets": [
+          {
+            "combo": "1-6-2",
+            "prob": 0.2111,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "4-1-6",
+            "prob": 0.0126,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-6-3",
+            "prob": 0.1165,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "1-2-6",
+            "prob": 0.2334,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "2-1-6",
+            "prob": 0.022,
+            "expected": null,
+            "adjusted": false
+          },
+          {
+            "combo": "3-1-6",
+            "prob": 0.0239,
+            "expected": null,
+            "adjusted": false
+          }
+        ],
+        "total": 600,
+        "weather_input": {
+          "condition": "曇り",
+          "temp": 8,
+          "water_temp": 12,
+          "wave": 1,
+          "wind_dir": "北北東",
+          "wind_speed": 1
+        },
+        "boat1": {
+          "motor_quinella": 50,
+          "win_rate": 6.99,
+          "score": 117.92
+        }
+      },
+      "result": {
+        "finish": [
+          1,
+          2,
+          3,
+          6,
+          5,
+          4
+        ],
+        "trifecta": "1-2-3",
+        "payout": 470,
+        "kimarite": "逃げ",
+        "start_times": null,
+        "weather": {
+          "condition": "曇り",
+          "temp": 8,
+          "water_temp": 12,
+          "wave": 1,
+          "wind_dir": "北北東",
+          "wind_speed": 1
+        },
+        "source": "boatrace.jp 公式結果ページ"
+      },
+      "hit": false,
+      "cost": 600,
+      "payout_received": 0,
+      "loss_type": "軸1着・ヒモ外れ"
     }
   ],
   "summary": {
-    "races": 1082,
+    "races": 1084,
     "hits": 194,
-    "hit_rate": 0.1793,
-    "total_cost": 665400,
+    "hit_rate": 0.179,
+    "total_cost": 666600,
     "total_payout": 398330,
-    "recovery_rate": 0.5986,
-    "course1_win_actual": 624,
-    "course1_win_rate_actual": 0.5767,
-    "course1_win_prob_pred_mean": 0.5937,
+    "recovery_rate": 0.5976,
+    "course1_win_actual": 626,
+    "course1_win_rate_actual": 0.5775,
+    "course1_win_prob_pred_mean": 0.594,
     "by_venue": {
       "10": {
         "venue": "三国",
@@ -145787,19 +146059,19 @@
       },
       "20": {
         "venue": "若松",
-        "races": 18,
+        "races": 20,
         "hits": 3,
-        "total_cost": 11000,
+        "total_cost": 12200,
         "total_payout": 4400,
         "loss_types": {
           "軸は絡んだが勝てず": 4,
-          "軸1着・ヒモ外れ": 9,
+          "軸1着・ヒモ外れ": 11,
           "的中": 3,
           "軸が飛んだ": 1,
           "勝ち馬が予想外": 1
         },
-        "hit_rate": 0.1667,
-        "recovery_rate": 0.4
+        "hit_rate": 0.15,
+        "recovery_rate": 0.3607
       },
       "21": {
         "venue": "芦屋",
@@ -146000,9 +146272,9 @@
         "hit_rate": 0.1228
       },
       "逃げ": {
-        "races": 605,
+        "races": 607,
         "hits": 145,
-        "hit_rate": 0.2397
+        "hit_rate": 0.2389
       },
       "差し": {
         "races": 123,
@@ -146030,8 +146302,8 @@
       "的中": 194,
       "軸が飛んだ": 110,
       "勝ち馬が予想外": 126,
-      "軸1着・ヒモ外れ": 477
+      "軸1着・ヒモ外れ": 479
     },
-    "note": "n=1082。較正レビューの対象（丸亀300レース・全場1,000レースのどちらか早い方に到達）。"
+    "note": "n=1084。較正レビューの対象（丸亀300レース・全場1,000レースのどちらか早い方に到達）。"
   }
 }
