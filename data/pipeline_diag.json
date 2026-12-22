@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T12:59:53+09:00",
+  "generated_at": "2026-12-22T13:00:07+09:00",
   "date": "2026-12-22",
   "mode": "beforeinfo",
   "venues": {
@@ -139,16 +139,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "beforeinfo": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "展示取得済みのためスキップ"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "7": {
@@ -562,6 +552,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "9": {
@@ -1198,17 +1193,12 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-22T12:59:53+09:00",
-    "last_success_at": "2026-12-22T12:59:53+09:00",
-    "last_exhibition_at": "2026-12-22T12:59:53+09:00",
+    "last_poll_at": "2026-12-22T13:00:07+09:00",
+    "last_success_at": "2026-12-22T13:00:07+09:00",
+    "last_exhibition_at": "2026-12-22T13:00:07+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
-      {
-        "jcd": "02",
-        "rno": 6,
-        "deadline": "13:00"
-      },
       {
         "jcd": "06",
         "rno": 6,
@@ -1232,11 +1222,6 @@
     ],
     "exhibition_fetched": [
       {
-        "jcd": "02",
-        "rno": 6,
-        "deadline": "13:00"
-      },
-      {
         "jcd": "06",
         "rno": 6,
         "deadline": "13:08"
@@ -1247,7 +1232,7 @@
         "deadline": "13:02"
       }
     ],
-    "next_deadline_at": "2026-12-22T13:00:00+09:00",
+    "next_deadline_at": "2026-12-22T13:02:00+09:00",
     "poll_expected_end_at": "2026-12-22T13:05:00+09:00"
   },
   "updated_races": 144
