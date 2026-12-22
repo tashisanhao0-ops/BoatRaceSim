@@ -1,6 +1,6 @@
 {
   "date": "2026-12-22",
-  "last_updated": "2026-12-22T14:20:43+09:00",
+  "last_updated": "2026-12-22T14:23:45+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -3403,15 +3403,35 @@
         }
       ],
       "weather": {
-        "temp": 12.0,
+        "temp": 12,
         "condition": "晴",
         "wind_speed": 0,
         "wind_dir": "無風",
-        "wind_class": null,
-        "water_temp": 15.0,
+        "water_temp": 15,
         "wave": 0
       },
-      "result": null,
+      "result": {
+        "finish": [
+          3,
+          1,
+          4,
+          5,
+          6,
+          2
+        ],
+        "payout": 5250,
+        "trifecta": "3-1-4",
+        "kimarite": "まくり差し",
+        "weather": {
+          "temp": 12,
+          "condition": "晴",
+          "wind_speed": 0,
+          "wind_dir": "無風",
+          "water_temp": 15,
+          "wave": 0,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -3597,7 +3617,7 @@
               "finish": 6
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.63,
           "exhibition_st": 0.02,
           "exhibition_f": false,
           "tilt": null
@@ -3642,7 +3662,7 @@
               "finish": 4
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.68,
           "exhibition_st": 0.14,
           "exhibition_f": false,
           "tilt": -0.5
@@ -3687,7 +3707,7 @@
               "finish": 1
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.61,
           "exhibition_st": 0.07,
           "exhibition_f": false,
           "tilt": null
@@ -3732,7 +3752,7 @@
               "finish": 5
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.67,
           "exhibition_st": 0.26,
           "exhibition_f": false,
           "tilt": null
@@ -3777,7 +3797,7 @@
               "finish": 3
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.65,
           "exhibition_st": 0.14,
           "exhibition_f": false,
           "tilt": -0.5
@@ -3822,7 +3842,7 @@
               "finish": 1
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.68,
           "exhibition_st": 0.14,
           "exhibition_f": false,
           "tilt": null
