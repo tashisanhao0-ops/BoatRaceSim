@@ -444,9 +444,10 @@ check('U6 逃げ率：カドの強さは escapeProb を変えない（到達順�
 });
 
 // ---- U7 期待値ランキング（2026-12-17、修正6件目：オッズ導入） ----
-// オッズがある場合、確率 1.0% 以上の候補を期待値（確率×オッズ）順に並べ替える。
-// 1.0% 未満の高オッズ（宝くじ）は除外される。オッズが無ければ確率順のまま。
-// 合成シム（generateBets は sim.trifecta だけを見る）。
+// EVモードでオッズがある場合、確率 1.0% 以上の候補を期待値（確率×オッズ）順に
+// 並べ替える。1.0% 未満の高オッズ（宝くじ）は除外される。オッズが無ければ確率順のまま。
+// 2026-12-22の較正レビューで既定が 'prob' になったため、EVパスのテストは
+// mode 'ev' を明示的に渡す。合成シム（generateBets は sim.trifecta だけを見る）。
 function synthSim(triProbs) {
   return { trifecta: triProbs, probs: {}, scores: {}, escapeRate: 0.5,
     scenario: {}, n: 10000 };
@@ -466,7 +467,7 @@ const EV_ODDS = {
 // 6-1-2 は EV 2.50 で最大だが確率 0.5% で 1.0% の下限に届かず除外される。
 check('U7 オッズあり：期待値順に並ぶ（6-1-2 は確率下限で除外）', () => {
   const race = synthRace({ odds: { trifecta: EV_ODDS, updated_at: '2026-12-17T12:00:00+09:00' } });
-  const bets = engine.generateBets(race, synthSim(EV_PROBS));
+  const bets = engine.generateBets(race, synthSim(EV_PROBS), 'ev');
   assert.strictEqual(bets.evRanked, true, 'evRanked should be true');
   assert.deepStrictEqual(bets.bets.map(b => b.combo),
     ['2-3-1', '5-1-2', '1-3-2', '3-2-1', '1-2-3', '3-1-2'],
@@ -492,7 +493,7 @@ check('U7 1.0%以上が6点未満なら確率上位6点を候補にする', () =
   const odds = { '1-2-3': 10.0, '1-2-4': 12.0, '1-3-2': 50.0,
     '2-1-3': 100.0, '2-3-1': 100.0, '3-1-2': 100.0 };
   const race = synthRace({ odds: { trifecta: odds, updated_at: '2026-12-17T12:00:00+09:00' } });
-  const bets = engine.generateBets(race, synthSim(probs));
+  const bets = engine.generateBets(race, synthSim(probs), 'ev');
   // 期待値：1-3-2=3.50、1-2-3=1.00、1-2-4=0.96、2-1-3=0.50、2-3-1=0.40、3-1-2=0.30
   assert.deepStrictEqual(bets.bets.map(b => b.combo),
     ['1-3-2', '1-2-3', '1-2-4', '2-1-3', '2-3-1', '3-1-2'],
@@ -528,6 +529,27 @@ check('U8 probモード：1.0%以上が6点未満なら確率上位6点を候補
   assert.deepStrictEqual(bets.bets.map(b => b.combo),
     ['1-2-3', '1-2-4', '1-3-2', '2-1-3', '2-3-1', '3-1-2'],
     `prob fallback bets=[${bets.bets.map(b => b.combo).join(',')}]`);
+});
+
+// ---- U10 既定モードは確率順（2026-12-22・較正レビュー） ----
+// 12/19-22の600レースで確率順は的中率28.0%・回収率62.9%、EV順は15.3%・
+// 43.9%だったため、既定を 'prob' に切り替えた。mode を渡さない呼び出しは
+// 確率順になり、EV順は mode 'ev' を明示的に渡したときだけになる。
+check('U10 mode なしの呼び出しは確率順（prob）が既定', () => {
+  const race = synthRace({ odds: { trifecta: EV_ODDS, updated_at: '2026-12-17T12:00:00+09:00' } });
+  const bets = engine.generateBets(race, synthSim(EV_PROBS));
+  assert.strictEqual(bets.mode, 'prob', 'mode should default to prob');
+  assert.strictEqual(bets.evRanked, false, 'evRanked should be false in default prob mode');
+  assert.deepStrictEqual(bets.bets.map(b => b.combo),
+    ['1-2-3', '1-2-4', '1-3-2', '2-1-3', '2-3-1', '3-1-2'],
+    `default prob bets=[${bets.bets.map(b => b.combo).join(',')}]`);
+});
+check('U10 mode なしでもオッズ・EV値は表示用に残る', () => {
+  const race = synthRace({ odds: { trifecta: EV_ODDS, updated_at: '2026-12-17T12:00:00+09:00' } });
+  const bets = engine.generateBets(race, synthSim(EV_PROBS));
+  const b0 = bets.bets[0];
+  assert.strictEqual(b0.odds, 10.0, `1-2-3 odds: ${b0.odds}`);
+  assert.ok(Math.abs(b0.ev - 1.00) < 1e-9, `1-2-3 ev: ${b0.ev}`);
 });
 
 // ---- U9 本命信頼度（2026-12-18） ----
@@ -579,6 +601,12 @@ check('U9 本命信頼度：Bの下限ちょうど', () => {
   assert.ok(Math.abs(c.top3sum - 0.35) < 1e-9, `top3sum: ${c.top3sum}`);
   assert.strictEqual(c.grade, 'B', `grade: ${c.grade}`);
 });
+
+// ---- U10 2・3着の展開調整は見送り（2026-12-18） ----
+// restAdjustments() を実装してバックテストしたが、M1受け入れテストのR2が
+// 外れて1/9→0/9になったため、関数ごと削除した（前例：到達順で逃げ率を調整する版も
+// 同じ理由で外されている）。U10のテストも削除。詳細は index.html の注釈と
+// docs/OPERATIONS.md を参照。
 
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

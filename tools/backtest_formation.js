@@ -116,8 +116,8 @@ function main() {
     `median=${q(0.5).toFixed(3)} p75=${q(0.75).toFixed(3)} p90=${q(0.9).toFixed(3)} max=${sums[sums.length - 1].toFixed(3)}`);
   // フォーメーション対象レースでの「3着が軸2艇以外」＝フォーメーションで拾える条件の実績。
   // （formHit はそのまま 8点に実際の3連単が含まれるか）
-  const formCand = rows.filter(r => r.fm.pairSum >= 0.40);
-  console.log(`pairSum>=0.40: n=${formCand.length} formHit=${formCand.filter(r => r.formHit).length} ` +
+  const formCand = rows.filter(r => r.fm.pairSum >= 0.45 && r.fm.pairSum <= 0.60);
+  console.log(`pairSum 0.45-0.60: n=${formCand.length} formHit=${formCand.filter(r => r.formHit).length} ` +
     `baseHit=${formCand.filter(r => r.baseHit).length}`);
 
   // しきい値スイープ。
@@ -161,9 +161,12 @@ function main() {
   }
   console.log(`M1 baseline hits=${m1BaseHits}/9`);
 
-  // 実装どおりのエンジン（しきい値 pairSum>=0.40・ratio>=0.20）での全体成績。
-  // スイープの予測（sum>=0.40 ratio>=0.20：nForm=26・hits=81・recovery=95.63%）
-  // と一致することを確認する。
+  // 実装どおりのエンジン（しきい値 pairSum 0.45〜0.60・ratio>=0.20。
+  // 2026-12-22の較正レビューで 0.40〜 → 0.45〜0.60 に絞った）での全体成績。
+  // 旧しきい値（sum>=0.40 ratio>=0.20）のスイープ予測は nForm=26・hits=81・
+  // recovery=95.63% だったが、新条件では対象レース数が変わるため、下の
+  // INTEGRATED の実測値で確認すること。/tmp/backtest のデータが無い環境では
+  // このスクリプトは走らない（Dec 16-17 のレースファイルが必要）。
   const intHits = rows.filter(r => r.newHit).length;
   const intPayout = rows.filter(r => r.newHit).reduce((s, r) => s + r.payout, 0);
   const intCost = rows.reduce((s, r) => s + (r.newIsFormation ? 800 : 600), 0);

@@ -6,8 +6,9 @@
  *   repo ルート（~/workspace/boat-sim）から実行すること。
  *
  * 検証すること:
- *  F1 detectFormation の境界値: pairSum 0.40 / ratio 0.20 の境界で
- *     判定が切り替わること（しきい値は OPERATIONS.md §7）。
+ *  F1 detectFormation の境界値: pairSum 0.45〜0.60 / ratio 0.20 の境界で
+ *     判定が切り替わること（しきい値は OPERATIONS.md §6。2026-12-22の
+ *     較正レビューで pairSum 0.40〜 → 0.45〜0.60 に絞った。試験導入）。
  *  F2 generateBets がフォーメーション条件のレースで 8点・合計800円・
  *     formation 軸を返すこと。買い目は軸2艇の順序両方×3着残り4艇の
  *     ちょうど8点で、重複がないこと。
@@ -46,6 +47,7 @@ function loadEngine(indexPath) {
   if (!m) throw new Error('sim engine block not found in ' + indexPath);
   const factory = new Function(m[1] +
     '; return { simulateRace, generateBets, defaultSeed, computeConfidence, detectFormation,' +
+    ' formationMetrics,' +
     ' setBase: function (v) { VENUE_ESCAPE_BASE = v; } };');
   return factory();
 }
@@ -96,38 +98,47 @@ function synthRace(odds) {
 }
 
 // ---- F1: detectFormation の境界値 ----
-check('F1-1 pairSum 0.41・ratio 0.64 → フォーメーション対象', () => {
-  const f = engine.detectFormation(synthSim('1', '2', 0.25, 0.16));
+check('F1-1 pairSum 0.46・ratio 0.64 → フォーメーション対象', () => {
+  const f = engine.detectFormation(synthSim('1', '2', 0.28, 0.18));
   assert.ok(f, '対象になるはず');
   assert.deepStrictEqual(f.axis, ['1', '2']);
-  assert.ok(Math.abs(f.pairSum - 0.41) < 1e-9, `pairSum=${f.pairSum}`);
-  assert.ok(Math.abs(f.ratio - 0.64) < 1e-9, `ratio=${f.ratio}`);
+  assert.ok(Math.abs(f.pairSum - 0.46) < 1e-9, `pairSum=${f.pairSum}`);
+  assert.ok(Math.abs(f.ratio - 0.18 / 0.28) < 1e-9, `ratio=${f.ratio}`);
   assert.deepStrictEqual(f.others, ['3', '4', '5', '6']);
 });
-check('F1-2 pairSum 0.39（しきい値未満）→ 対象外', () => {
+check('F1-2 pairSum 0.39（下限未満）→ 対象外', () => {
   assert.strictEqual(engine.detectFormation(synthSim('1', '2', 0.30, 0.09)), null);
 });
-check('F1-3 ratio 0.17（しきい値未満）→ 対象外', () => {
-  assert.strictEqual(engine.detectFormation(synthSim('1', '2', 0.35, 0.06)), null);
+check('F1-2b pairSum 0.44（下限 0.45 未満）→ 対象外', () => {
+  assert.strictEqual(engine.detectFormation(synthSim('1', '2', 0.30, 0.14)), null);
 });
-check('F1-4 境界ちょうど pairSum 0.40・ratio 0.20 → 対象', () => {
-  // 境界は含む（>=）。浮動小数点の丸めで 1/3+1/15 が 0.40 未満になるため、
-  // pairSum 境界（0.32+0.08）と ratio 境界（0.5・0.1＝0.20）を分けて確認する。
-  const fSum = engine.detectFormation(synthSim('1', '2', 0.32, 0.08));
-  assert.ok(fSum, 'pairSum ちょうど 0.40 は対象のはず');
+check('F1-3 ratio 0.04（しきい値未満）→ 対象外', () => {
+  // pairSum 0.47 は範囲内だが ratio が低いため対象外（ratio だけが理由）。
+  assert.strictEqual(engine.detectFormation(synthSim('1', '2', 0.45, 0.02)), null);
+});
+check('F1-4 境界ちょうど pairSum 0.45・ratio 0.20 → 対象', () => {
+  // 境界は含む（>=）。浮動小数点の丸めで 0.36+0.09 が 0.45 未満になるため、
+  // pairSum 境界は 0.33+0.12（ちょうど 0.45 になる組み合わせ）で確認する。
+  // ratio 境界は 0.5・0.1＝0.20（pairSum 0.60 で上限境界も同時）で確認する。
+  const fSum = engine.detectFormation(synthSim('1', '2', 0.33, 0.12));
+  assert.ok(fSum, 'pairSum ちょうど 0.45 は対象のはず');
   const fRatio = engine.detectFormation(synthSim('1', '2', 0.5, 0.1));
   assert.ok(fRatio, 'ratio ちょうど 0.20 は対象のはず');
 });
 check('F1-5 軸は2連対率1・2位の艇（1・3号艇の例）', () => {
-  const f = engine.detectFormation(synthSim('1', '3', 0.25, 0.16));
+  const f = engine.detectFormation(synthSim('1', '3', 0.30, 0.20));
   assert.ok(f);
   assert.deepStrictEqual(f.axis, ['1', '3']);
   assert.deepStrictEqual(f.others, ['2', '4', '5', '6']);
 });
+check('F1-6 pairSum 0.59 → 対象、pairSum 0.61（上限 0.60 超）→ 対象外', () => {
+  assert.ok(engine.detectFormation(synthSim('1', '2', 0.40, 0.19)), 'pairSum 0.59 は対象のはず');
+  assert.strictEqual(engine.detectFormation(synthSim('1', '2', 0.42, 0.19)), null);
+});
 
 // ---- F2: generateBets がフォーメーションで 8点・800円 ----
 check('F2-1 フォーメーション条件のレースは 8点・合計800円', () => {
-  const sim = synthSim('1', '2', 0.25, 0.16);
+  const sim = synthSim('1', '2', 0.30, 0.20);
   const bets = engine.generateBets(synthRace(), sim);
   assert.strictEqual(bets.bets.length, 8);
   assert.strictEqual(bets.total, 800);
@@ -139,7 +150,7 @@ check('F2-1 フォーメーション条件のレースは 8点・合計800円', 
   assert.deepStrictEqual(combos, expected);
 });
 check('F2-2 フォーメーションの買い目に重複がない', () => {
-  const bets = engine.generateBets(synthRace(), synthSim('1', '2', 0.25, 0.16));
+  const bets = engine.generateBets(synthRace(), synthSim('1', '2', 0.30, 0.20));
   const combos = bets.bets.map(b => b.combo);
   assert.strictEqual(new Set(combos).size, 8);
 });
@@ -152,8 +163,8 @@ check('F3-1 条件を満たさないレースは 6点・合計600円・formation
   assert.strictEqual(bets.total, 600);
   assert.strictEqual(bets.formation, null);
 });
-check('F3-2 pairSum は高いが ratio が低いレースも通常6点', () => {
-  const sim = synthSim('1', '2', 0.70, 0.02); // pairSum 0.72・ratio 0.03
+check('F3-2 pairSum は範囲内だが ratio が低いレースも通常6点', () => {
+  const sim = synthSim('1', '2', 0.45, 0.02); // pairSum 0.47・ratio 0.04
   const bets = engine.generateBets(synthRace(), sim);
   assert.strictEqual(bets.bets.length, 6);
   assert.strictEqual(bets.total, 600);
@@ -164,12 +175,12 @@ check('F3-2 pairSum は高いが ratio が低いレースも通常6点', () => {
 // 合成オッズ：1-2-3 を高オッズ・低確率、2-1-6 を低オッズ・高確率にする。
 // prob モードでは確率順、ev モードでは期待値順に並ぶことを確認する。
 function oddsForFormation() {
-  // 確率は synthSim('1','2',0.25,0.16) のもの：1-2-x が 0.0625 ずつ、2-1-x が 0.04 ずつ。
+  // 確率は synthSim('1','2',0.30,0.20) のもの：1-2-x が 0.075 ずつ、2-1-x が 0.05 ずつ。
   return { '1-2-3': 100.0, '1-2-4': 10.0, '1-2-5': 10.0, '1-2-6': 10.0,
     '2-1-3': 10.0, '2-1-4': 10.0, '2-1-5': 10.0, '2-1-6': 5.0 };
 }
 check('F4-1 prob モードでもフォーメーションは 8点・確率順', () => {
-  const bets = engine.generateBets(synthRace(), synthSim('1', '2', 0.25, 0.16), 'prob');
+  const bets = engine.generateBets(synthRace(), synthSim('1', '2', 0.30, 0.20), 'prob');
   assert.strictEqual(bets.bets.length, 8);
   assert.strictEqual(bets.total, 800);
   assert.strictEqual(bets.mode, 'prob');
@@ -179,12 +190,12 @@ check('F4-1 prob モードでもフォーメーションは 8点・確率順', (
   assert.deepStrictEqual(probs, sorted, '確率順に並ぶはず');
 });
 check('F4-2 ev モード＋オッズありでは期待値順', () => {
-  const bets = engine.generateBets(synthRace(oddsForFormation()), synthSim('1', '2', 0.25, 0.16), 'ev');
+  const bets = engine.generateBets(synthRace(oddsForFormation()), synthSim('1', '2', 0.30, 0.20), 'ev');
   assert.strictEqual(bets.bets.length, 8);
   assert.strictEqual(bets.evRanked, true);
-  // 1-2-3 は確率 0.0625 × オッズ 100 = EV 6.25 で最上位のはず。
+  // 1-2-3 は確率 0.075 × オッズ 100 = EV 7.5 で最上位のはず。
   assert.strictEqual(bets.bets[0].combo, '1-2-3');
-  assert.ok(Math.abs(bets.bets[0].ev - 6.25) < 1e-9, `ev=${bets.bets[0].ev}`);
+  assert.ok(Math.abs(bets.bets[0].ev - 7.5) < 1e-9, `ev=${bets.bets[0].ev}`);
 });
 
 // ---- F5: 学習記録 ----
@@ -194,6 +205,7 @@ function fakeEngine(sim) {
     simulateRace: () => sim,
     generateBets: (race, s, mode) => engine.generateBets(race, s, mode),
     computeConfidence: () => ({ top3sum: 0.5, boat1win: 0.6, grade: 'A' }),
+    formationMetrics: (s) => engine.formationMetrics(s),
   };
 }
 function recRace(resultTrifecta, payout) {
@@ -206,7 +218,7 @@ function recRace(resultTrifecta, payout) {
   };
 }
 check('F5-1 フォーメーションのレースは formation: true・軸・cost 800 が記録される', () => {
-  const sim = synthSim('1', '2', 0.25, 0.16);
+  const sim = synthSim('1', '2', 0.30, 0.20);
   const rec = RECORDER.buildRecord(fakeEngine(sim), recRace('1-2-3', 1500),
     { jcd: '15', name: '丸亀', title: '' }, '2026-12-18', { base: 0.563, fromVenues: true });
   assert.strictEqual(rec.prediction.formation.formation, true);
@@ -225,6 +237,30 @@ check('F5-2 通常レースは formation: false・cost 600 のまま', () => {
   assert.strictEqual(rec.prediction.total, 600);
   assert.strictEqual(rec.cost, 600);
   assert.strictEqual(rec.prediction.bets.length, 6);
+});
+check('F5-3 通常レースでも pairSum・wind_class・展示ST・ST差が記録される', () => {
+  // 合成シム：pairSum 0.12（0.10+0.02）でフォーメーション対象外。
+  const sim = synthSim('1', '2', 0.10, 0.02);
+  const race = recRace('1-2-3', 1500);
+  race.weather = { condition: '晴', wind_class: 'head' };
+  race.boats.forEach((b, i) => { b.exhibition_st = [0.12, 0.05, 0.10, 0.20, 0.15, 0.08][i]; });
+  const rec = RECORDER.buildRecord(fakeEngine(sim), race,
+    { jcd: '15', name: '丸亀', title: '' }, '2026-12-18', { base: 0.563, fromVenues: true });
+  assert.strictEqual(rec.prediction.formation.formation, false);
+  assert.ok(Math.abs(rec.prediction.pairSum - 0.12) < 1e-9, `pairSum=${rec.prediction.pairSum}`);
+  assert.strictEqual(rec.prediction.wind_class, 'head');
+  assert.deepStrictEqual(rec.prediction.exhibition_st,
+    { '1': 0.12, '2': 0.05, '3': 0.10, '4': 0.20, '5': 0.15, '6': 0.08 });
+  assert.ok(Math.abs(rec.prediction.st_diff_12 - 0.07) < 1e-9, `st_diff_12=${rec.prediction.st_diff_12}`);
+});
+check('F5-4 フォーメーションのレースは pairSum が formation と一致する', () => {
+  const sim = synthSim('1', '2', 0.30, 0.20);
+  const rec = RECORDER.buildRecord(fakeEngine(sim), recRace('1-2-3', 1500),
+    { jcd: '15', name: '丸亀', title: '' }, '2026-12-18', { base: 0.563, fromVenues: true });
+  assert.strictEqual(rec.prediction.formation.formation, true);
+  assert.ok(Math.abs(rec.prediction.pairSum - 0.5) < 1e-9, `pairSum=${rec.prediction.pairSum}`);
+  assert.ok(Math.abs(rec.prediction.pairSum - rec.prediction.formation.pairSum) < 1e-9,
+    'pairSum が formation.pairSum と一致');
 });
 
 // ---- F6: M1 安全 ----

@@ -190,6 +190,9 @@ check('T7 レース詳細に本命信頼度バッジと注釈が出る', () => {
   assert.ok(captured.raceDetail.includes('本命信頼度：'), '信頼度バッジ');
   assert.ok(/本命信頼度：[ABC]/.test(captured.raceDetail), 'グレードは A/B/C');
   assert.ok(captured.raceDetail.includes('本命信頼度が高いレースは配当が低い場合があります'), '配当の注釈');
+  // 2026-12-22：事後の実績（A 17.0%・B 18.0%・C 11.6%）と「参考程度」の注釈。
+  assert.ok(captured.raceDetail.includes('12/18以降の実績'), '事後実績の注釈');
+  assert.ok(captured.raceDetail.includes('参考程度にしてください'), '参考程度の注釈');
 });
 
 // --- T8: フォーメーション表示＋トリガミ警告（2026-12-18） ---

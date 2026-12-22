@@ -525,11 +525,13 @@ function enforceCaps(bets, combos) {
   return bets;
 }
 function generateBets(race, sim, mode) {
-  // mode: 'ev'（既定）= オッズがあれば期待値で並べ替える。'prob' = オッズが
-  // あっても確率順で上位6点を選ぶ（EV・オッズは表示用に残す）。
-  // 1つの場に絞って厚く賭ける使い方では的中率が大事なため、確率順も選べる
-  // ようにした（2026-12-18）。学習記録（record_learning.js）は mode を
-  // 渡さないため既定 'ev' で呼ばれ、従来の記録と互換性がある。
+  // mode: 'prob'（既定）= オッズがあっても確率順で上位6点を選ぶ。
+  // 'ev' = オッズがあれば期待値で並べ替える（EV・オッズは表示用に残す）。
+  // 1つの場に絞って厚く賭ける使い方では的中率が大事なため、2026-12-22の
+  // 較正レビュー（全場1,000レース到達）で既定を 'prob' に切り替えた。
+  // 根拠：12/19-22の600レースで確率順は的中率28.0%・回収率62.9%、
+  // EV順は15.3%・43.9%。EV順はトグルに残す。学習記録（record_learning.js）
+  // は mode 'prob' を明示的に渡す。
   // オッズ（修正6件目）：race.odds.trifecta があれば期待値で並べ替える。
   // 期待値 = 確率 × オッズ。低確率の高オッズ（宝くじ的な買い目）が上位に
   // 来ないよう、候補は確率 1.0% 以上に絞る（1万回試行で100回以上＝統計的に
@@ -538,7 +540,7 @@ function generateBets(race, sim, mode) {
   // する。オッズが無ければ従来通り確率順。シムの確率計算は変えない。
   // 確率順（'prob'）でも同じ1.0%フィルタを適用する（Gemini監修
   // 2026-12-18：確率順でも無謀な低確率の買い目を推奨しない）。
-  mode = (mode === 'prob') ? 'prob' : 'ev';
+  mode = (mode === 'ev') ? 'ev' : 'prob';
   const oddsMap = (race.odds && race.odds.trifecta) || null;
   const hasOdds = !!oddsMap;
   // フォーメーション（2026-12-18）：条件を満たすレースは通常の6点ではなく
@@ -643,21 +645,30 @@ function generateBets(race, sim, mode) {
 // フォーメーション買い目（2026-12-18）：上位2艇の1・2着が拮抗しているレースでは
 // 通常の6点ではなく、軸2艇の順序両方×3着残り4艇＝8点（800円）を出す。
 // 条件（324レース Dec 16-17 でバックテスト。tools/backtest_formation.js、
-// OPERATIONS.md §7 参照）：
-//   pairSum = P(A-B-*) + P(B-A-*) >= 0.40（Geminiのアドバイス「40〜50%以上」の下限）
+// OPERATIONS.md §6 参照）：
+//   pairSum = P(A-B-*) + P(B-A-*) が 0.45〜0.60
 //   ratio = min(P_AB, P_BA) / max(P_AB, P_BA) >= 0.20
-// 較正結果：対象26レース（8.0%）で的中9（うち通常6点でも的中4）、全体は
-// 的中率 23.77%→25.00%・回収率 94.59%→95.63%。M1の9レースは1つも対象に
-// ならず（M1の pairSum>=0.40 のレースの ratio は最大 0.07。ratio 最大の
+// 2026-12-22の較正レビュー（全場1,000レース到達）で条件を絞った（試験導入）。
+// 根拠：pairSum 0.45〜0.60の44レースは的中率43.2%・回収率97.8%だったのに対し、
+// pairSum >= 0.60の22レースは的中率36.4%なのに回収率27.8%（人気ペアすぎて
+// 配当がつかない）。下限0.40→0.45・上限0.60を新設。次回週次レビューで再検証する。
+// 較正結果（旧条件・Dec 16-17）：対象26レース（8.0%）で的中9（うち通常6点でも
+// 的中4）、全体は的中率 23.77%→25.00%・回収率 94.59%→95.63%。M1の9レースは
+// 1つも対象にならず（M1の pairSum>=0.40 のレースの ratio は最大 0.07。ratio 最大の
 // R1 は pairSum 0.245 で条件外）、M1受け入れ 1/9 は維持される。
 // 注意：n=26 と小さいため回収率 +1.04pt はノイズの範囲内。フォーメーションの
 // 価値は主に的中率の改善と、ユーザーの「折り返し系なら800円まで使う」という
 // 使い方に合うこと。条件は学習がたまったら見直す。
 // 軸2艇＝2連対率（1・2着に入る確率）1・2位。順序ペアの確率合計と比を返す。
 // 条件を満たさないときは null を返す。
-const FORMATION_PAIR_SUM_MIN = 0.40;
+const FORMATION_PAIR_SUM_MIN = 0.45;
+const FORMATION_PAIR_SUM_MAX = 0.60;
 const FORMATION_RATIO_MIN = 0.20;
-function detectFormation(sim) {
+// 軸2艇の順序ペア確率合計 pairSum と比 ratio を返す（しきい値判定なし）。
+// detectFormation と学習記録（record_learning.js）が共有する。pairSum は
+// フォーメーション発動の有無にかかわらず記録するため、判定なしの値を返す。
+// sim.probs が無い合成シムでは null を返す。
+function formationMetrics(sim) {
   // 2連対率が無い合成シム（test_m1.js の U7/U8 は sim.trifecta だけを持つ）
   // では判定できないため対象外にする。generateBets は trifecta だけの
   // シムでも動く、という従来の契約を保つ。
@@ -678,18 +689,30 @@ function detectFormation(sim) {
   }
   const pairSum = pAB + pBA;
   const ratio = Math.max(pAB, pBA) > 0 ? Math.min(pAB, pBA) / Math.max(pAB, pBA) : 0;
-  if (pairSum < FORMATION_PAIR_SUM_MIN || ratio < FORMATION_RATIO_MIN) return null;
   return { axis: [a, b], pairSum: pairSum, ratio: ratio, others: others };
+}
+function detectFormation(sim) {
+  const fm = formationMetrics(sim);
+  if (!fm) return null;
+  if (fm.pairSum < FORMATION_PAIR_SUM_MIN || fm.pairSum > FORMATION_PAIR_SUM_MAX ||
+      fm.ratio < FORMATION_RATIO_MIN) return null;
+  return fm;
 }
 // 本命信頼度（2026-12-18）：シム結果の集中度から、そのレースが本命で決まり
 // やすいか（荒れにくいか）を示す。ユーザーは1場に絞って厚く賭けるため、
 // 賭けるレースを選ぶ判断材料にする。333レース（2026-12-15〜17）の学習データで較正。
 //   top3sum：上位3つの3連単の確率の合計。集中しているほど高い。
 //   boat1win：1号艇の1着率。1号艇が信頼できるほど高い。
-// グレード（較正結果。全体の的中率23.4%）：
+// グレード（333レース 2026-12-15〜17 で較正。全体の的中率23.4%）：
 //   A：top3sum >= 0.45 かつ boat1win >= 0.60 → 的中率 34.2%（n=155）
 //   B：top3sum >= 0.35 かつ boat1win >= 0.50（A以外）→ 的中率 18.8%（n=64）
 //   C：それ以外 → 的中率 11.4%（n=114）
+// 事後の実績（751レース 2026-12-18〜22）：A 17.0%（n=335）・B 18.0%（n=167）・
+// C 11.6%（n=249）。Aは較正値の半分まで崩壊し、AとBの分離が無い。しきい値の
+// 微調整では直らない（インサンプル過適合）ため、しきい値は変えず、Aの扱いを
+// 「参考程度」に落とす。再設計は次回レビューで pairSum 軸も含めて検討する。
+// 詳細は docs/OPERATIONS.md §6「本命信頼度の較正」と較正レビュー
+// （calib-review-2026-12-22.md）を参照。
 // 注意：確信度が高い＝配当が高い、ではない。本命信頼度が高いレースは配当が
 // 低い場合がある（ガミる可能性）。UIに注釈を添えること。
 // 較正の詳細は docs/OPERATIONS.md §6 を参照。
@@ -717,16 +740,17 @@ let currentRno = 1;
 let currentSeed = null;
 
 // 買い目の並べ替えモード（2026-12-18：確率順／EV順の切り替え）。
-// 'ev'（既定）= オッズがあれば期待値順。'prob' = オッズがあっても確率順。
-// 1つの場に絞って厚く賭ける使い方では的中率が大事なため、確率順も選べる
-// ようにした。選択は localStorage に保存し、再読込後も維持する。
+// 'prob'（既定）= オッズがあっても確率順。'ev' = オッズがあれば期待値順。
+// 1つの場に絞って厚く賭ける使い方では的中率が大事なため、2026-12-22の
+// 較正レビュー（全場1,000レース到達）で既定を 'prob' にした。
+// 選択は localStorage に保存し、再読込後も維持する。
 const BETS_MODE_KEY = 'boatrace-bets-mode';
 function loadBetsMode() {
   try {
     const m = localStorage.getItem(BETS_MODE_KEY);
     if (m === 'prob' || m === 'ev') return m;
   } catch (e) { /* プライベートモード等では読めないことがある */ }
-  return 'ev';
+  return 'prob';
 }
 let BETS_MODE = loadBetsMode();
 function setBetsMode(mode) {
@@ -930,7 +954,7 @@ function renderRace() {
     '<section class="mt-3"><div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">' +
       '<h3 class="font-bold text-sm">買い目（3連単・' + formationTitle + ')' + modeLabel + ' ' + formationBadge + '</h3>' + modeToggle +
       '</div>' + formationNote + betsHtml +
-      '<div class="text-[11px] text-slate-400 mb-1">本命信頼度が高いレースは配当が低い場合があります。信頼度 ' + conf.grade + '（上位3つの3連単の確率合計 ' + pct(conf.top3sum) + '・1号艇1着率 ' + pct(conf.boat1win) + '）</div>' +
+      '<div class="text-[11px] text-slate-400 mb-1">本命信頼度が高いレースは配当が低い場合があります。信頼度 ' + conf.grade + '（上位3つの3連単の確率合計 ' + pct(conf.top3sum) + '・1号艇1着率 ' + pct(conf.boat1win) + '）※12/18以降の実績はA 17.0%・B 18.0%・C 11.6%で、AとBの差はほとんどありません。参考程度にしてください。</div>' +
       '<div class="text-right font-bold text-sky-900">合計 ' + bets.total.toLocaleString() + '円（' + bets.bets.length + '点×100円）</div>' +
     '</section>' +
     resHtml;

@@ -90,6 +90,7 @@ function loadEngine(indexPath) {
   if (!m) throw new Error(`sim engine block not found in ${indexPath}`);
   const factory = new Function(m[1] +
     '; return { simulateRace, generateBets, defaultSeed, computeConfidence,' +
+    ' formationMetrics,' +
     ' setBase: function (v) { VENUE_ESCAPE_BASE = v; } };');
   return factory();
 }
@@ -108,7 +109,10 @@ function weather6(w) {
   const x = w || {};
   return { condition: x.condition ?? null, temp: x.temp ?? null,
     water_temp: x.water_temp ?? null, wave: x.wave ?? null,
-    wind_dir: x.wind_dir ?? null, wind_speed: x.wind_speed ?? null };
+    wind_dir: x.wind_dir ?? null, wind_speed: x.wind_speed ?? null,
+    // 風向分類（2026-12-22）：boatcast TSVの「（向い風）」「（追い風）」ラベル由来。
+    // 較正レビューで風向補正の再集計をするため記録する。無ければ null。
+    wind_class: x.wind_class ?? null };
 }
 
 function classifyLoss(winProb, finish, hit) {
@@ -139,9 +143,28 @@ function isValidResult(res) {
 function buildRecord(engine, race, venue, dateStr, baseInfo) {
   const seed = engine.defaultSeed(dateStr, race.rno);
   const sim = engine.simulateRace(race, N_TRIALS, seed);
-  const bets = engine.generateBets(race, sim);
+  // 買い目の並べ替えモード（2026-12-22）：既定を確率順に切り替えたため
+  // mode 'prob' を明示的に渡す（将来の既定変更に左右されないため）。
+  const bets = engine.generateBets(race, sim, 'prob');
   // 本命信頼度（2026-12-18）：後日の分析でグレード別の的中率を検証できるよう記録する。
   const conf = engine.computeConfidence(sim);
+  // フォーメーションの軸2艇の順序ペア確率合計 pairSum（2026-12-22）：
+  // 発動の有無にかかわらず全レース分を記録する。次回レビューで本命信頼度の
+  // pairSum 軸での再設計とフォーメーション条件の再検証に使う。
+  // formationMetrics が無い古いエンジンでは null。
+  const fm = (typeof engine.formationMetrics === 'function')
+    ? engine.formationMetrics(sim) : null;
+  const pairSum = fm ? round4(fm.pairSum) : null;
+  // 展示ST（2026-12-22）：各艇の展示スタートタイミングと1号艇−2号艇のST差。
+  // 風向補正とST差lookupの再集計の材料にする。無ければ null。
+  const exhSt = {};
+  for (const w of ['1', '2', '3', '4', '5', '6']) {
+    const b = race.boats.find(x => String(x.waku) === w) || {};
+    exhSt[w] = (typeof b.exhibition_st === 'number') ? round4(b.exhibition_st) : null;
+  }
+  const stDiff12 = (exhSt['1'] != null && exhSt['2'] != null)
+    ? round4(exhSt['1'] - exhSt['2']) : null;
+  const windClass = (race.weather && race.weather.wind_class) || null;
   const res = race.result;
   const hit = bets.bets.some(b => b.combo === res.trifecta);
   const winProb = {};
@@ -180,12 +203,23 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
       trials: N_TRIALS,
       // 買い目の並べ替えモード（Gemini監修 2026-12-18：学習記録にモードを
       // 記録し、後日の分析で「どのモードの買い目か」が分かるようにする）。
-      // record_learning.js は generateBets を mode なし（既定 'ev'）で呼ぶ。
-      mode: bets.mode || 'ev',
+      // 2026-12-22の較正レビューで既定を確率順に切り替えたため 'prob' を
+      // 明示的に渡す。EV順はトグルに残すが、学習記録は確率順で取る。
+      mode: bets.mode || 'prob',
       // 本命信頼度（2026-12-18）：top3sum・1号艇1着率・グレード。後日の分析で
       // グレード別の的中率を検証する。しきい値は333レースで較正（OPERATIONS.md §6）。
       confidence: { top3sum: round4(conf.top3sum), boat1win: round4(conf.boat1win),
         grade: conf.grade },
+      // フォーメーションの軸2艇の順序ペア確率合計（2026-12-22）：発動の有無に
+      // かかわらず全レース分。次回レビューで本命信頼度の pairSum 軸での再設計と
+      // フォーメーション条件の再検証に使う。発動したレースは formation にも残る。
+      pairSum: pairSum,
+      // 風向分類（2026-12-22）：boatcast TSVラベル由来。風向補正の再集計用。
+      wind_class: windClass,
+      // 展示ST（2026-12-22）：各艇の展示スタートタイミングと1号艇−2号艇のST差。
+      // ST差lookupの再集計用。展示が無い艇は null。
+      exhibition_st: exhSt,
+      st_diff_12: stDiff12,
       // フォーメーション（2026-12-18）：条件を満たしたレースは prediction に
       // formation: true と軸2艇・確率合計・順序比を記録する。満たさない
       // レースは formation: false。合計金額は total（600 または 800）。

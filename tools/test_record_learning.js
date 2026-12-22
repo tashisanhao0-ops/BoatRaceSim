@@ -205,6 +205,47 @@ check('T6 結果なしは追記されず、結果ありだけ1件', () => {
   assert.strictEqual(learned6.records[0].rno, 2);
 });
 
+// ---- T8: 学習記録の追加フィールド（2026-12-22） ----
+check('T8-1 mode は確率順（prob）で記録される', () => {
+  for (const rec of learned.records) {
+    assert.strictEqual(rec.prediction.mode, 'prob', `${rec.rno}R mode=${rec.prediction.mode}`);
+  }
+});
+check('T8-2 pairSum はフォーメーション対象外のレースでも記録される', () => {
+  for (const rec of learned.records) {
+    // M1 の9レースは全てフォーメーション対象外（F6）だが pairSum は残る。
+    assert.strictEqual(rec.prediction.formation.formation, false, `${rec.rno}R`);
+    assert.strictEqual(typeof rec.prediction.pairSum, 'number', `${rec.rno}R pairSum`);
+    assert.ok(rec.prediction.pairSum > 0 && rec.prediction.pairSum <= 1,
+      `${rec.rno}R pairSum=${rec.prediction.pairSum}`);
+  }
+});
+check('T8-3 展示ST・ST差・wind_class が記録される', () => {
+  for (const rec of learned.records) {
+    const st = rec.prediction.exhibition_st;
+    assert.ok(st, `${rec.rno}R exhibition_st`);
+    assert.deepStrictEqual(Object.keys(st).sort(), ['1', '2', '3', '4', '5', '6']);
+    for (const w of ['1', '2', '3', '4', '5', '6']) {
+      assert.ok(st[w] == null || typeof st[w] === 'number', `${rec.rno}R ${w}枠 ST`);
+    }
+    // ST差は 1号艇−2号艇と一致する（どちらか無ければ null）。
+    if (st['1'] != null && st['2'] != null) {
+      assert.ok(Math.abs(rec.prediction.st_diff_12 - (st['1'] - st['2'])) < 1e-9,
+        `${rec.rno}R st_diff_12=${rec.prediction.st_diff_12}`);
+    } else {
+      assert.strictEqual(rec.prediction.st_diff_12, null, `${rec.rno}R st_diff_12`);
+    }
+    // M1 フィクスチャの weather には wind_class が無いため null。
+    assert.strictEqual(rec.prediction.wind_class, null, `${rec.rno}R wind_class`);
+    assert.strictEqual(rec.prediction.weather_input.wind_class, null, `${rec.rno}R weather_input.wind_class`);
+  }
+  // 1R の展示STはフィクスチャの値と一致する。
+  const r1 = learned.records.find(r => r.rno === 1);
+  assert.deepStrictEqual(r1.prediction.exhibition_st,
+    { '1': 0.12, '2': 0.01, '3': 0.04, '4': 0.19, '5': 0.31, '6': 0.21 });
+  assert.ok(Math.abs(r1.prediction.st_diff_12 - 0.11) < 1e-9, `1R st_diff_12=${r1.prediction.st_diff_12}`);
+});
+
 // ---- T7: 本命信頼度（2026-12-18） ----
 check('T7 本命信頼度が記録される（top3sum・boat1win・grade）', () => {
   for (const rec of learned.records) {
