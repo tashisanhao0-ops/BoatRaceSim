@@ -44,6 +44,11 @@
             "status": "ok",
             "http_status": null,
             "reason": "展示取得済みのためスキップ"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "5": {
@@ -787,6 +792,16 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "展示取得済みのためスキップ"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "5": {
@@ -1143,6 +1158,11 @@
         "jcd": "07",
         "rno": 5,
         "deadline": "17:01"
+      },
+      {
+        "jcd": "19",
+        "rno": 4,
+        "deadline": "16:43"
       }
     ],
     "exhibition_fetched": [
@@ -1150,10 +1170,15 @@
         "jcd": "01",
         "rno": 4,
         "deadline": "16:51"
+      },
+      {
+        "jcd": "19",
+        "rno": 4,
+        "deadline": "16:43"
       }
     ],
     "next_deadline_at": "2026-12-22T16:43:00+09:00",
-    "poll_expected_end_at": "2026-12-22T17:05:00+09:00"
+    "poll_expected_end_at": "2026-12-22T17:05:01+09:00"
   },
   "updated_races": 144
 }
