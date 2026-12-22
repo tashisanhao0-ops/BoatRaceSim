@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T21:28:00+09:00",
+  "generated_at": "2026-12-22T21:32:01+09:00",
   "date": "2026-12-22",
   "mode": "beforeinfo",
   "venues": {
@@ -881,11 +881,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "9": {
@@ -893,9 +888,21 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "no_data",
+            "http_status": null,
+            "reason": "未確定（Open API に結果なし）"
           }
         },
         "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
           "racelist": {
             "status": "skipped",
             "http_status": null,
@@ -905,13 +912,6 @@
             "status": "ok",
             "http_status": null,
             "reason": "120通り"
-          }
-        },
-        "11": {
-          "racelist": {
-            "status": "skipped",
-            "http_status": null,
-            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "12": {
@@ -1108,8 +1108,8 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-22T21:28:00+09:00",
-    "last_success_at": "2026-12-22T21:28:00+09:00",
+    "last_poll_at": "2026-12-22T21:32:01+09:00",
+    "last_success_at": "2026-12-22T21:32:01+09:00",
     "last_exhibition_at": "2026-12-22T21:26:01+09:00",
     "consecutive_failures": 0,
     "last_error": null,
