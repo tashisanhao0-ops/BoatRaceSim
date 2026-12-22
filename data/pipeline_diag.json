@@ -177,6 +177,11 @@
             "status": "ok",
             "http_status": null,
             "reason": "展示取得済みのためスキップ"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "11": {
@@ -275,9 +280,9 @@
             "reason": "既存JSONを土台にした（racelist未取得）"
           },
           "beforeinfo": {
-            "status": "no_exhibition",
+            "status": "ok",
             "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
+            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
           },
           "odds": {
             "status": "ok",
@@ -1205,6 +1210,11 @@
         "jcd": "02",
         "rno": 10,
         "deadline": "14:54"
+      },
+      {
+        "jcd": "06",
+        "rno": 10,
+        "deadline": "15:01"
       },
       {
         "jcd": "09",
