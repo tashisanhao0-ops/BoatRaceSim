@@ -236,5 +236,25 @@ check('T8c オッズが全て8.0倍以上ならトリガミ警告は出ない', 
   assert.ok(!captured.raceDetail.includes('トリガミ'), '警告は出ない');
 });
 
+// --- T9: 連対率の注記（2026-12-23・表示のみ） ---
+// 条件は「1着率 < 15% かつ 2連対率 > 90%」。桐生1Rの6号艇（1着率5.7%／
+// 2連対率99.6%）が典型。シムは触らず、該当する艇の率の下にだけ注記を出す。
+check('T9a 条件を満たす艇（1着率5.7%・2連対率99.6%）にだけ注記が出る', () => {
+  const sim9 = JSON.parse(JSON.stringify(sim2));
+  sim9.probs[6] = { win: 0.057, quinella: 0.996, trio: 0.997 };
+  const sims9 = { 2: { sim: sim9, bets: bets2, seed: seed2 } };
+  app.setRace(data2, sims9, 2);
+  app.renderRace();
+  const note = '勝てない試行でほぼ2着になります';
+  assert.ok(captured.raceDetail.includes(note), '注記が出る');
+  assert.strictEqual(captured.raceDetail.split(note).length - 1, 1, '注記は該当する艇だけに1回');
+  assert.ok(captured.raceDetail.includes('2・3着はスコア順で決まるため'), '注記の文言');
+});
+check('T9b 条件を満たす艇が無いときは注記は出ない', () => {
+  app.setRace(data2, sims, 2);
+  app.renderRace();
+  assert.ok(!captured.raceDetail.includes('勝てない試行でほぼ2着になります'), '注記なし');
+});
+
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

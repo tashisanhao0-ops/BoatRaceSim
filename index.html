@@ -850,6 +850,13 @@ function renderRace() {
         '<div>2連対率 <b>' + pct(p.quinella) + '</b><div class="bar"><div style="width:' + Math.min(100, p.quinella * 130) + '%;background:#0ea5e9"></div></div></div>' +
         '<div>3連対率 <b>' + pct(p.trio) + '</b><div class="bar"><div style="width:' + Math.min(100, p.trio * 110) + '%;background:#38bdf8"></div></div></div>' +
       '</div>' +
+      // 連対率の注記（2026-12-23・表示のみ。シムは触らない）：1着はコースの重みで
+      // 決まるが2・3着はスコア順＋小さいノイズで決まるため、スコアで大きく引き離した
+      // 外コースの強豪は「1着率が低いのに2連対率がほぼ100%」になる（例：桐生1Rの6号艇
+      // 1着率5.7%／2連対率99.6%）。該当する艇だけに注記を出す。
+      ((p.win < 0.15 && p.quinella > 0.90)
+        ? '<div class="text-[11px] text-amber-700 bg-amber-50 rounded px-1.5 py-1 mt-1.5">※2・3着はスコア順で決まるため、外コースの強豪は勝てない試行でほぼ2着になります</div>'
+        : '') +
       '<div class="text-[11px] text-slate-500 mt-1.5">展示 ' + fmtTime(b.exhibition_time) +
         '（スタート展示 ' + fmtSt(b.exhibition_st, b.exhibition_f) + '）' +
         (b.tilt != null ? '・チルト' + b.tilt : '') +
