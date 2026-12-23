@@ -1374,6 +1374,13 @@ function isUnderEv100(prob, odds) {
   return dispPct * dispOdds < 100;
 }
 
+// 出目確率（2026-12-24・表示だけ）：結果の3連単にシムが付けていた確率。
+// sim.trifecta が無ければ null（表示しない）。該当の出目が無ければ 0（0.0%）。
+function resultProb(sim, trifecta) {
+  if (!sim || !sim.trifecta) return null;
+  return sim.trifecta[trifecta] || 0;
+}
+
 function renderRace() {
   const race = DATA.races.find(r => r.rno === currentRno);
   const s = SIMS[race.rno];
@@ -1500,9 +1507,12 @@ function renderRace() {
     : '';
   const res = race.result;
   const hit = res && bets.bets.some(b => b.combo === res.trifecta);
+  // 出目確率（2026-12-24）：結果の3連単にシムが付けていた確率。sim が無ければ表示しない。
+  const resProb = res ? resultProb(sim, res.trifecta) : null;
   const resHtml = res
     ? '<div class="bg-white rounded-xl border p-3 mt-3 ' + (hit ? 'border-emerald-300' : 'border-slate-200') + '">' +
       '<div class="font-bold text-sm">結果：' + res.trifecta + '（3連単 ¥' + res.payout.toLocaleString() + '）' +
+      (resProb != null ? '・出目確率 ' + pct(resProb) : '') +
       (hit ? ' <span class="text-emerald-600">🎯 的中！</span>' : ' <span class="text-slate-500">ハズレ</span>') + '</div>' +
       '<div class="text-xs text-slate-500 mt-1">着順：' + res.finish.join(' - ') +
       ' ／ 決まり手：' + (res.kimarite || '未取得') +

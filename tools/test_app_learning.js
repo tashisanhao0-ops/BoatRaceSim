@@ -28,6 +28,10 @@
  *  T11 本日の成績（2026-12-23）：場ごとの集計（確定レース数・的中数・
  *     的中率・コスト・払戻・回収率）、フォーメーション800円、未確定レースの
  *     除外、未集計の扱い（集計中）、合計行、「確定」フラグ、表示HTML。
+ *  T12 出目確率（2026-12-24・表示だけ）：結果ボックスに結果の3連単の
+ *     シム確率（出目確率 X.X%）が出ること。的中・ハズレどちらも表示。
+ *     sim が無いときは表示しない（resultProb が null）。確率0の出目は
+ *     「0.0%」と表示されること。
  */
 'use strict';
 const fs = require('fs');
@@ -78,6 +82,9 @@ const confidenceFns = extractFunction(html, 'confidenceGrade') + '\n' + extractF
 // △判定（2026-12-23）：renderRace が買い目行で isUnderEv100 を呼ぶため、
 // テスト環境にも入れる（オッズありの買い目があると ReferenceError になる）。
 const underEvFn = extractFunction(html, 'isUnderEv100');
+// 出目確率（2026-12-24）：renderRace が結果ボックスで resultProb を呼ぶため、
+// テスト環境にも入れる。
+const resultProbFn = extractFunction(html, 'resultProb');
 // 本日の成績（2026-12-23）：純粋関数を切り出してテストする。
 const dailyFns = extractFunction(html, 'computeDailyResults') + '\n' + extractFunction(html, 'dailyResultsHtml');
 const uiPreamble = `
@@ -94,9 +101,9 @@ function fmtTime(t) { return (t == null) ? '—' : t.toFixed(2); }
 function fmtSt(s, f) { if (s == null) return '—'; return (f ? 'F.' : '') + s.toFixed(2).replace(/^0\\./, '.'); }
 `;
 const factory = new Function('LEARNING', 'document',
-  uiPreamble + '\n' + gridChunk + '\n' + confidenceFns + '\n' + underEvFn + '\n' + dailyFns + '\n' + renderRaceFn + '\n' +
+  uiPreamble + '\n' + gridChunk + '\n' + confidenceFns + '\n' + underEvFn + '\n' + dailyFns + '\n' + resultProbFn + '\n' + renderRaceFn + '\n' +
   'return { venueCellHtml, venueStatsLine, venueStatsHtml, renderRace,' +
-  ' computeDailyResults, dailyResultsHtml, isUnderEv100,' +
+  ' computeDailyResults, dailyResultsHtml, isUnderEv100, resultProb,' +
   ' setRace: function (d, sims, rno) { DATA = d; SIMS = sims; currentRno = rno; } };');
 
 let failures = 0;
@@ -429,8 +436,7 @@ check('T11-5 表示HTML：場名・進捗・確定・全場合計・モードが
   const hEv = app.dailyResultsHtml(d, 'EV順');
   assert.ok(hEv.includes('本日の成績（EV順）'), 'EV順の見出し');
 });
-check('T11-6 実際の generateBets（フォーメーション8点800円）が集計に入る', () => {
-  // test_formation.js と同じ合成シム（軸1・2、pairSum 0.50）で
+check('T11-6 実際の generateBets（フォーメーション8点800円）が集計に入る', () => {  // test_formation.js と同じ合成シム（軸1・2、pairSum 0.50）で
   // フォーメーションを発動させ、集計のコストが800円になることを確認する。
   const trifecta = {};
   const others = ['3', '4', '5', '6'];
@@ -465,6 +471,58 @@ check('T11-6 実際の generateBets（フォーメーション8点800円）が�
   assert.strictEqual(d.rows[0].cost, 800);
   assert.strictEqual(d.rows[0].hits, 1, '1-2-3 はフォーメーションの買い目に含まれる');
   assert.strictEqual(d.rows[0].payout, 1500);
+});
+
+// --- T12: 出目確率（2026-12-24・表示だけ） ---
+// テスト側の pct（index.html の pct と同じ書式。小数1桁）。
+function pct(x) { return (x * 100).toFixed(1) + '%'; }
+// 結果ボックスの1行目に「結果：X-Y-Z（3連単 ¥N）・出目確率 P%」と出す。
+// 確率は sim.trifecta[結果の3連単] で、買い目行と同じ小数1桁の pct 書式。
+check('T12a 的中したレースの結果ボックスに出目確率が出る（2R 1-5-2）', () => {
+  app.setRace(data2, sims, 2);
+  app.renderRace();
+  const expected = '出目確率 ' + pct(sim2.trifecta['1-5-2']);
+  assert.ok(captured.raceDetail.includes('結果：1-5-2（3連単 ¥12,980）・' + expected), captured.raceDetail.slice(-800));
+  assert.ok(captured.raceDetail.includes('🎯 的中！'), '的中マークも出る');
+});
+check('T12b ハズレたレースの結果ボックスにも出目確率が出る（3R 2-6-5）', () => {
+  // 3R の結果 2-6-5 は M1 で 7番手・買い目外（ハズレ）。
+  const race3 = JSON.parse(JSON.stringify(marugame.races.find(r => r.rno === 3)));
+  const seed3 = engine.defaultSeed(marugame.date, 3);
+  const sim3 = engine.simulateRace(race3, 10000, seed3);
+  const bets3 = engine.generateBets(race3, sim3);
+  assert.ok(!bets3.bets.some(b => b.combo === '2-6-5'), '3R はハズレのはず');
+  const sims3 = { 3: { sim: sim3, bets: bets3, seed: seed3 } };
+  const data3 = { date: marugame.date, venue: marugame.venue, races: [race3] };
+  app.setRace(data3, sims3, 3);
+  app.renderRace();
+  const expected = '出目確率 ' + pct(sim3.trifecta['2-6-5']);
+  assert.ok(captured.raceDetail.includes('結果：2-6-5（3連単 ¥' + race3.result.payout.toLocaleString() + '）・' + expected), captured.raceDetail.slice(-800));
+  assert.ok(captured.raceDetail.includes('ハズレ'), 'ハズレ表示');
+  assert.ok(!captured.raceDetail.includes('🎯 的中！'), '的中マークは出ない');
+});
+check('T12c sim が無いときは出目確率を表示しない（resultProb が null）', () => {
+  // renderRace は computeConfidence で sim.trifecta を使うため、sim 自体が
+  // 無い詳細表示はアプリでは起きない。ガードは resultProb に集約し、
+  // ここではヘルパー単体で「表示しない＝null」を検証する。
+  assert.strictEqual(app.resultProb(null, '1-2-3'), null, 'sim が null');
+  assert.strictEqual(app.resultProb(undefined, '1-2-3'), null, 'sim が undefined');
+  assert.strictEqual(app.resultProb({}, '1-2-3'), null, 'trifecta が無い sim');
+  assert.strictEqual(app.resultProb({ trifecta: null }, '1-2-3'), null, 'trifecta が null');
+  // trifecta はあるが該当の出目が無いときは 0（0.0% 表示の扱い）で null ではない。
+  assert.strictEqual(app.resultProb({ trifecta: {} }, '1-2-3'), 0, '空の trifecta は 0');
+  assert.strictEqual(app.resultProb({ trifecta: { '1-2-3': 0.04 } }, '1-2-3'), 0.04, '既知の確率はそのまま返す');
+});
+check('T12d 確率0の出目は「出目確率 0.0%」と表示される', () => {
+  // 2R の sim から結果 1-5-2 の確率だけを消す（10,000回中0回と同じ扱い）。
+  // 買い目は元のままなので的中マークは残る。
+  const sim0 = JSON.parse(JSON.stringify(sim2));
+  delete sim0.trifecta['1-5-2'];
+  const sims0 = { 2: { sim: sim0, bets: bets2, seed: seed2 } };
+  app.setRace(data2, sims0, 2);
+  app.renderRace();
+  assert.ok(captured.raceDetail.includes('結果：1-5-2（3連単 ¥12,980）・出目確率 0.0%'), captured.raceDetail.slice(-800));
+  assert.ok(captured.raceDetail.includes('🎯 的中！'), '的中マークは残る');
 });
 
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
