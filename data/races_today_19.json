@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "last_updated": "2026-12-23T09:27:44+09:00",
+  "last_updated": "2026-12-23T13:52:19+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -432,7 +432,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null,
+      "tide": "toward_high",
       "odds": null
     },
     {
@@ -852,7 +852,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null,
+      "tide": "toward_high",
       "odds": null
     },
     {
@@ -1272,7 +1272,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null,
+      "tide": "toward_high",
       "odds": null
     },
     {
@@ -1685,7 +1685,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null,
+      "tide": "toward_high",
       "odds": null
     },
     {
@@ -2105,7 +2105,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null,
+      "tide": "toward_high",
       "odds": null
     },
     {
@@ -2532,7 +2532,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null,
+      "tide": "toward_high",
       "odds": null
     },
     {
@@ -2952,7 +2952,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null,
+      "tide": "toward_high",
       "odds": null
     },
     {
@@ -3400,7 +3400,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null,
+      "tide": "toward_high",
       "odds": null
     },
     {
@@ -3841,7 +3841,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null,
+      "tide": "toward_high",
       "odds": null
     },
     {
@@ -4275,7 +4275,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null,
+      "tide": "toward_high",
       "odds": null
     },
     {
@@ -4723,7 +4723,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null,
+      "tide": "toward_high",
       "odds": null
     },
     {
@@ -5129,7 +5129,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null,
+      "tide": "toward_low",
       "odds": null
     }
   ],
@@ -5141,6 +5141,9 @@
     "grade": "一般",
     "day": "5日目",
     "nighter": "N",
-    "tide_times": null
+    "tide_times": {
+      "low": "14:37",
+      "high": "20:10"
+    }
   }
 }
