@@ -16,7 +16,7 @@
 # しまうため使わない（詳細は docs/OPERATIONS.md §4）。
 #
 # 3種類のジョブで update_race_data.py を回す。
-# - racelist: 毎日 07:00 JST に当日開催場の出走表を取得する
+# - racelist: 毎日 04:00 JST に当日開催場の出走表を取得する
 # - poll: 毎日 08:00〜21:00 JST のあいだ、直前情報を2分おきに取得する
 #   常駐ポーリング（tools/poll_beforeinfo.sh）。締切20分以内のレースだけ
 #   対象にし、データに差分があったときだけ commit＋push する。
@@ -111,8 +111,8 @@ name: BoatRaceSim データ自動取得
 
 on:
   schedule:
-    # 07:00 JST = 22:00 UTC（前日）
-    - cron: "0 22 * * *"
+    # 04:00 JST = 19:00 UTC（前日）
+    - cron: "0 19 * * *"
     # 22:00 JST = 13:00 UTC
     - cron: "0 13 * * *"
     # ポーリング開始（JST）: 毎時 08:00〜21:00 = 23:00〜12:00 UTC。
@@ -209,12 +209,12 @@ jobs:
         id: mode
         run: |
           # 時刻（UTCの時）からモードを決める。スケジュール起動と dispatch
-          # （mode 未指定時）で共通。22:00 UTC → racelist（07:00 JST）、
+          # （mode 未指定時）で共通。19:00 UTC → racelist（04:00 JST）、
           # 13:00 UTC → results（22:00 JST）、それ以外は毎時ポーリング
           # （次の毎時起動＋5分まで。開始が遅れても終了時刻は変わらない）。
           mode_from_hour() {
             H=$((10#$(date -u +%H)))
-            if [ "$H" = 22 ]; then
+            if [ "$H" = 19 ]; then
               echo "mode=racelist"
             elif [ "$H" = 13 ]; then
               echo "mode=results"
