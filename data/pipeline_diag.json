@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T19:56:01+09:00",
+  "generated_at": "2026-12-23T19:58:00+09:00",
   "date": "2026-12-23",
   "mode": "beforeinfo",
   "venues": {
@@ -88,6 +88,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "no_exhibition",
+            "http_status": 200,
+            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
           }
         },
         "12": {
@@ -95,11 +100,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         }
       }
@@ -738,8 +738,8 @@
           },
           "beforeinfo": {
             "status": "ok",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
+            "http_status": null,
+            "reason": "展示取得済みのためスキップ"
           }
         },
         "12": {
@@ -747,6 +747,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         }
       }
@@ -1013,16 +1018,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "beforeinfo": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "展示取得済みのためスキップ"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "12": {
@@ -1086,6 +1081,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "8": {
@@ -1310,21 +1310,21 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-23T19:56:01+09:00",
-    "last_success_at": "2026-12-23T19:56:01+09:00",
-    "last_exhibition_at": "2026-12-23T19:56:01+09:00",
+    "last_poll_at": "2026-12-23T19:58:00+09:00",
+    "last_success_at": "2026-12-23T19:58:00+09:00",
+    "last_exhibition_at": "2026-12-23T19:58:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
       {
+        "jcd": "01",
+        "rno": 11,
+        "deadline": "20:17"
+      },
+      {
         "jcd": "15",
         "rno": 11,
         "deadline": "20:10"
-      },
-      {
-        "jcd": "19",
-        "rno": 11,
-        "deadline": "20:03"
       }
     ],
     "exhibition_fetched": [
@@ -1332,11 +1332,6 @@
         "jcd": "15",
         "rno": 11,
         "deadline": "20:10"
-      },
-      {
-        "jcd": "19",
-        "rno": 11,
-        "deadline": "20:03"
       }
     ],
     "next_deadline_at": "2026-12-23T20:03:00+09:00",
