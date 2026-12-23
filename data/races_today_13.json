@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "last_updated": "2026-12-23T11:58:50+09:00",
+  "last_updated": "2026-12-23T12:03:57+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -963,8 +963,8 @@
           "boat_no": 38,
           "boat_quinella": 36.76,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.78,
+          "exhibition_st": 0.03,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -986,8 +986,8 @@
           "boat_no": 40,
           "boat_quinella": 28.42,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.79,
+          "exhibition_st": 0.01,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -1009,8 +1009,8 @@
           "boat_no": 36,
           "boat_quinella": 45.86,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.85,
+          "exhibition_st": 0.13,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -1032,8 +1032,8 @@
           "boat_no": 64,
           "boat_quinella": 36.81,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.94,
+          "exhibition_st": 0.03,
           "exhibition_f": false,
           "tilt": null
         },
@@ -1055,8 +1055,8 @@
           "boat_no": 49,
           "boat_quinella": 32.2,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.87,
+          "exhibition_st": 0.01,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -1078,8 +1078,8 @@
           "boat_no": 66,
           "boat_quinella": 25.13,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.84,
+          "exhibition_st": 0.01,
           "exhibition_f": false,
           "tilt": null
         }
@@ -1507,7 +1507,7 @@
           "5-6-4": 630.8,
           "6-5-4": 552.0
         },
-        "updated_at": "2026-12-23T11:52:13+09:00"
+        "updated_at": "2026-12-23T12:02:48+09:00"
       }
     },
     {
