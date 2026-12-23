@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "last_updated": "2026-12-23T14:59:15+09:00",
+  "last_updated": "2026-12-23T15:01:51+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -3859,7 +3859,7 @@
               "finish": 6
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.56,
           "exhibition_st": 0.05,
           "exhibition_f": false,
           "tilt": null
@@ -3897,7 +3897,7 @@
               "finish": 3
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.55,
           "exhibition_st": 0.03,
           "exhibition_f": false,
           "tilt": -0.5
@@ -3928,7 +3928,7 @@
               "finish": 5
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.53,
           "exhibition_st": 0.19,
           "exhibition_f": false,
           "tilt": -0.5
@@ -3966,7 +3966,7 @@
               "finish": 5
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.61,
           "exhibition_st": 0.04,
           "exhibition_f": false,
           "tilt": -0.5
@@ -4004,7 +4004,7 @@
               "finish": 3
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.58,
           "exhibition_st": 0.09,
           "exhibition_f": false,
           "tilt": -0.5
@@ -4035,7 +4035,7 @@
               "finish": 3
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.55,
           "exhibition_st": 0.04,
           "exhibition_f": true,
           "tilt": null
