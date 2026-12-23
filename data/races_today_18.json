@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "last_updated": "2026-12-23T14:01:42+09:00",
+  "last_updated": "2026-12-23T14:03:08+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -3227,10 +3227,10 @@
           "boat_no": 46,
           "boat_quinella": 31.03,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.81,
+          "exhibition_st": 0.07,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 2,
@@ -3250,10 +3250,10 @@
           "boat_no": 73,
           "boat_quinella": 43.48,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.85,
+          "exhibition_st": 0.06,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 3,
@@ -3273,8 +3273,8 @@
           "boat_no": 19,
           "boat_quinella": 30.77,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.83,
+          "exhibition_st": 0.19,
           "exhibition_f": false,
           "tilt": null
         },
@@ -3296,8 +3296,8 @@
           "boat_no": 68,
           "boat_quinella": 38.1,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.85,
+          "exhibition_st": 0.49,
           "exhibition_f": false,
           "tilt": null
         },
@@ -3319,10 +3319,10 @@
           "boat_no": 52,
           "boat_quinella": 45.83,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.81,
+          "exhibition_st": 0.15,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 6,
@@ -3342,13 +3342,21 @@
           "boat_no": 75,
           "boat_quinella": 37.5,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_time": 6.82,
+          "exhibition_st": 0.02,
+          "exhibition_f": true,
           "tilt": null
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 13.0,
+        "condition": "晴",
+        "wind_speed": 2,
+        "wind_dir": "南西",
+        "wind_class": "cross",
+        "water_temp": 15.0,
+        "wave": 2
+      },
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
