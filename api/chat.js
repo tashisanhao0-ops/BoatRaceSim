@@ -15,6 +15,7 @@
  *
  * モデル：gemini-3-flash-preview を第一に、429/5xx なら
  * gemini-3.5-flash-lite → gemini-3.1-flash-lite へフォールバックする。
+ * Flash の1日18回を使い切った後も、Flash をスキップして Lite から試す。
  * 無料枠は Flash で 1日20回程度（2026年10〜11月の AI Studio 実測。
  * プロジェクトごとに違うため、正確な上限は AI Studio の Rate Limit
  * ページで確認すること）。枠を使い切っても課金はされず、その日は
@@ -24,8 +25,10 @@
  * メモリが別れるため、厳密な全体上限にはならない。実際の上限は
  * Gemini 側の RPD が担う）：
  *  - IP ごとに 1分10回まで。
- *  - Flash への試行を太平洋時間の1日あたり 18回までに制限
- *    （無料枠 20回に余裕を持たせた上限。超えたら 429 quota を返す）。
+ *  - Flash への試行は太平洋時間の1日あたり 18回まで
+ *    （無料枠 20回に余裕を持たせた上限）。18回を超えたら Flash を
+ *    試さず Lite（3.5-flash-lite → 3.1-flash-lite）から試す。
+ *    Lite も 429 なら quota エラーを返す。
  *  - 質問は 500文字まで、文脈は 20,000文字まで、履歴は直近12件まで。
  *
  * レスポンス：成功 {answer, model}、失敗 {error, message}。
@@ -181,10 +184,10 @@ async function handler(req, res) {
   }
   const today = pacificDateStr(new Date());
   if (dailyCount.date !== today) dailyCount = { date: today, count: 0 };
-  if (dailyCount.count >= DAILY_FLASH_CAP) {
-    send(res, 429, { error: 'quota', message: QUOTA_MSG });
-    return;
-  }
+  // Flash の1日18回を使い切ったら Flash をスキップして Lite から試す。
+  // Lite に別途の上限は設けない（Gemini 側の 500回/日の 429 が来たら
+  // 下のループ末尾で quota エラーを返す）。
+  const skipFlash = dailyCount.count >= DAILY_FLASH_CAP;
   const fetchImpl = (typeof fetch !== 'undefined') ? fetch : null;
   if (!fetchImpl) {
     send(res, 500, { error: 'config', message: 'サーバーで fetch が使えへん状態やわ。' });
@@ -193,7 +196,10 @@ async function handler(req, res) {
   const contents = buildContents(history, question, context);
   let lastStatus = 0;
   for (const model of MODELS) {
-    if (model === MODELS[0]) dailyCount.count += 1; // Flash への試行をカウント（429でも枠は消費される）
+    if (model === MODELS[0]) {
+      if (skipFlash) continue; // 上限到達：Flash は試さない（カウントも増やさない）
+      dailyCount.count += 1; // Flash への試行をカウント（429でも枠は消費される）
+    }
     try {
       const text = await callGemini(model, key, contents, fetchImpl);
       if (text) {

@@ -35,6 +35,8 @@
  *  C12 api/chat.js（Vercelプロキシ）：GET ヘルスチェック、POST の
  *     バリデーション（空・長すぎ）、キー未設定時の config エラー、
  *     Flash 429 → Lite へのフォールバック、全部429 → quota エラー、
+ *     Flash上限（18回）到達時は Flash を呼ばず Lite で回答する、
+ *     上限到達＋Liteも全部429 → quota エラー、
  *     CORS ヘッダー、OPTIONS 204。
  *  C13 今日の注目レース：自信（A・top3sum順・最大2件）／荒れ（逃げの弱さ
  *     または高EVの穴・荒れスコア順・最大2件）／重複排除／確定済み除外／
@@ -601,6 +603,62 @@ check('C12-8 全部429 → quota エラー（429）', async () => {
     assert.strictEqual(res.statusCode, 429);
     assert.strictEqual(res.json().error, 'quota');
     assert.ok(res.json().message.includes('無料枠を使い切った'), res.json().message);
+  } finally { restoreFetchAndKey(); }
+});
+// 注意：C12-9・C12-10 は api/chat.js 内の dailyCount（モジュール共有の
+// Flash 試行回数）に依存する。C12-6〜8 で既に数回 Flash を試しているため、
+// C12-9 は上限まで試行を積み上げてから Lite への切替を確認する。
+// この2件は C12 グループの末尾に置くこと（後続の Flash 前提テストを壊さないため）。
+check('C12-9 Flash上限（18回）到達時は Flash を呼ばず Lite で回答する', async () => {
+  process.env.GEMINI_API_KEY = 'test-key';
+  let flashCalls = 0, liteCalls = 0;
+  global.fetch = async (url) => {
+    if (url.includes('gemini-3-flash-preview')) {
+      flashCalls += 1;
+      return { ok: true, status: 200,
+        json: async () => ({ candidates: [{ content: { parts: [{ text: 'Flashの回答やで' }] } }] }) };
+    }
+    liteCalls += 1;
+    return { ok: true, status: 200,
+      json: async () => ({ candidates: [{ content: { parts: [{ text: 'Liteの回答やで' }] } }] }) };
+  };
+  try {
+    // 上限まで Flash 成功の試行を積み上げる（IPは毎回変えて連打制限を避ける）。
+    // 最大25回まで回し、Lite が返ってきた時点で上限到達と判定する。
+    let sawLite = false;
+    for (let i = 0; i < 25 && !sawLite; i++) {
+      const res = fakeRes();
+      await chatHandler(fakeReq('POST', { question: 'こんにちは' }, '10.1.' + i + '.1'), res);
+      assert.strictEqual(res.statusCode, 200);
+      if (res.json().model === 'gemini-3.5-flash-lite') sawLite = true;
+    }
+    assert.ok(sawLite, '上限到達で Lite に切り替わること');
+    // 上限到達後は Flash が呼ばれないことを確認（もう1回呼ぶ）。
+    const beforeFlash = flashCalls;
+    const res = fakeRes();
+    await chatHandler(fakeReq('POST', { question: 'こんにちは' }, '10.1.99.1'), res);
+    assert.strictEqual(res.statusCode, 200);
+    assert.strictEqual(res.json().model, 'gemini-3.5-flash-lite');
+    assert.strictEqual(flashCalls, beforeFlash, '上限到達後は Flash を呼ばない');
+    assert.ok(liteCalls > 0, 'Lite が呼ばれている');
+  } finally { restoreFetchAndKey(); }
+});
+check('C12-10 Flash上限到達時に Lite も全部429 → quota エラー（429）', async () => {
+  process.env.GEMINI_API_KEY = 'test-key';
+  const called = [];
+  global.fetch = async (url) => {
+    called.push(url);
+    return { ok: false, status: 429, json: async () => ({ error: { message: 'quota' } }) };
+  };
+  try {
+    const res = fakeRes();
+    await chatHandler(fakeReq('POST', { question: 'こんにちは' }, '10.2.0.1'), res);
+    assert.strictEqual(res.statusCode, 429);
+    assert.strictEqual(res.json().error, 'quota');
+    assert.ok(res.json().message.includes('無料枠を使い切った'), res.json().message);
+    assert.ok(!called.some(u => u.includes('gemini-3-flash-preview')), '上限到達時は Flash を呼ばない');
+    assert.ok(called.some(u => u.includes('gemini-3.5-flash-lite')), 'Lite を試す');
+    assert.ok(called.some(u => u.includes('gemini-3.1-flash-lite')), '3.1 Lite も試す');
   } finally { restoreFetchAndKey(); }
 });
 
