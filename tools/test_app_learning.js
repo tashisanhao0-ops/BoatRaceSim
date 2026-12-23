@@ -18,6 +18,16 @@
  *  T6 M1 受け入れの回帰：12/15 丸亀 9R のシムが較正後の M1 基準
  *     （1/9 的中・3R の 2-6-5 は 7番手で買い目外）を維持すること
  *     （tools/test_m1.js の M1 と同じ判定をアプリのエンジン抽出で再確認する）。
+ *  T7 本命信頼度（2026-12-18）：バッジと注釈の表示。
+ *  T8 フォーメーション表示＋トリガミ警告（2026-12-18）。
+ *  T9 連対率の注記（2026-12-23・表示のみ）：「1着率 < 15% かつ
+ *     2連対率 > 90%」の艇にだけ注記が出ること。該当しないときは出ない。
+ *  T10 △マーク（2026-12-23・表示だけ）：確率×オッズが100未満の
+ *     買い目にだけ △ が付き、凡例が出ること。オッズが無ければ △ なし。
+ *     フォーメーションの買い目行にも同じルールが適用されること。
+ *  T11 本日の成績（2026-12-23）：場ごとの集計（確定レース数・的中数・
+ *     的中率・コスト・払戻・回収率）、フォーメーション800円、未確定レースの
+ *     除外、未集計の扱い（集計中）、合計行、「確定」フラグ、表示HTML。
  */
 'use strict';
 const fs = require('fs');
@@ -65,6 +75,11 @@ const renderRaceFn = extractFunction(html, 'renderRace');
 // 本命信頼度（2026-12-18）：renderRace が computeConfidence を呼ぶため、
 // エンジンから切り出してテスト環境にも入れる。
 const confidenceFns = extractFunction(html, 'confidenceGrade') + '\n' + extractFunction(html, 'computeConfidence');
+// △判定（2026-12-23）：renderRace が買い目行で isUnderEv100 を呼ぶため、
+// テスト環境にも入れる（オッズありの買い目があると ReferenceError になる）。
+const underEvFn = extractFunction(html, 'isUnderEv100');
+// 本日の成績（2026-12-23）：純粋関数を切り出してテストする。
+const dailyFns = extractFunction(html, 'computeDailyResults') + '\n' + extractFunction(html, 'dailyResultsHtml');
 const uiPreamble = `
 const WAKU_COLOR = { 1: 'w1', 2: 'w2', 3: 'w3', 4: 'w4', 5: 'w5', 6: 'w6' };
 const NIGHTER_JCDS = { '01': 1, '07': 1, '12': 1, '15': 1, '19': 1, '20': 1, '24': 1 };
@@ -79,8 +94,9 @@ function fmtTime(t) { return (t == null) ? '—' : t.toFixed(2); }
 function fmtSt(s, f) { if (s == null) return '—'; return (f ? 'F.' : '') + s.toFixed(2).replace(/^0\\./, '.'); }
 `;
 const factory = new Function('LEARNING', 'document',
-  uiPreamble + '\n' + gridChunk + '\n' + confidenceFns + '\n' + renderRaceFn + '\n' +
+  uiPreamble + '\n' + gridChunk + '\n' + confidenceFns + '\n' + underEvFn + '\n' + dailyFns + '\n' + renderRaceFn + '\n' +
   'return { venueCellHtml, venueStatsLine, venueStatsHtml, renderRace,' +
+  ' computeDailyResults, dailyResultsHtml, isUnderEv100,' +
   ' setRace: function (d, sims, rno) { DATA = d; SIMS = sims; currentRno = rno; } };');
 
 let failures = 0;
@@ -254,6 +270,201 @@ check('T9b 条件を満たす艇が無いときは注記は出ない', () => {
   app.setRace(data2, sims, 2);
   app.renderRace();
   assert.ok(!captured.raceDetail.includes('勝てない試行でほぼ2着になります'), '注記なし');
+});
+
+// --- T10: △マーク（2026-12-23・表示だけ） ---
+// 表示値の確率×オッズ：30.0×10.6=318（なし）、17.1×5.0=85.5（△）、
+// 10.0×10.0=100（なし）、9.9×10.0=99（△）、5.0×20.0=100（なし）、4.0×30.0=120（なし）。
+// → △は買い目行に2つ＋凡例に1つ＝「△」の文字は3つ。
+function deltaBets() {
+  return { bets: [
+    { combo: '1-2-3', prob: 0.30, odds: 10.6, ev: 3.18, adjusted: false },
+    { combo: '1-2-4', prob: 0.171, odds: 5.0, ev: 0.855, adjusted: false },
+    { combo: '1-2-5', prob: 0.10, odds: 10.0, ev: 1.0, adjusted: false },
+    { combo: '1-2-6', prob: 0.099, odds: 10.0, ev: 0.99, adjusted: false },
+    { combo: '2-1-3', prob: 0.05, odds: 20.0, ev: 1.0, adjusted: false },
+    { combo: '2-1-4', prob: 0.04, odds: 30.0, ev: 1.2, adjusted: false },
+  ], total: 600, evRanked: false, mode: 'prob', formation: null };
+}
+function countTriangle(s) { return (s.match(/△/g) || []).length; }
+check('T10a 確率×オッズ100未満の買い目にだけ△が付く（2点）＋凡例', () => {
+  const simsD = { 2: { sim: sim2, bets: deltaBets(), seed: seed2 } };
+  app.setRace(data2, simsD, 2);
+  app.renderRace();
+  assert.strictEqual(countTriangle(captured.raceDetail), 3, '△行2つ＋凡例1つのはず');
+  assert.ok(captured.raceDetail.includes('△：確率×オッズが100未満の買い目（期待値100%未満）'), '凡例');
+  // △が付くのは 1-2-4 と 1-2-6 の行だけ（EV の直後に出る）。
+  // 0.171×5.0=0.855 は浮動小数点で toFixed(2) → '0.85' と表示される。
+  assert.ok(/1-2-4[\s\S]{0,400}EV 0\.85[\s\S]{0,160}△/.test(captured.raceDetail), '1-2-4 の行に△');
+  assert.ok(/1-2-6[\s\S]{0,400}EV 0\.99[\s\S]{0,160}△/.test(captured.raceDetail), '1-2-6 の行に△');
+  assert.ok(!/1-2-5[\s\S]{0,400}EV 1\.00[\s\S]{0,160}△/.test(captured.raceDetail), 'ちょうど100の 1-2-5 には△なし');
+});
+check('T10b オッズが無ければ△も凡例も出ない', () => {
+  app.setRace(data2, sims, 2);
+  app.renderRace();
+  assert.strictEqual(countTriangle(captured.raceDetail), 0, '△なし');
+  assert.ok(!captured.raceDetail.includes('確率×オッズが100未満'), '凡例なし');
+});
+check('T10c フォーメーションの買い目行にも同じルール（全8点が△）', () => {
+  const odds = {};
+  ['1-2-3', '1-2-4', '1-2-5', '1-2-6', '2-1-3', '2-1-4', '2-1-5', '2-1-6']
+    .forEach(c => { odds[c] = 5.0; });
+  const simsF = { 2: { sim: sim2, bets: formationBets(odds), seed: seed2 } };
+  app.setRace(data2, simsF, 2);
+  app.renderRace();
+  // 確率 5.0% × オッズ 5.0 = 25 < 100 のため 8行すべてに△＋凡例＝9つ。
+  assert.strictEqual(countTriangle(captured.raceDetail), 9, '△行8つ＋凡例1つのはず');
+});
+
+// --- T11: 本日の成績（2026-12-23） ---
+function dailyVenue(jcd, name, finishedResults) {
+  const races = [];
+  for (let rno = 1; rno <= 12; rno++) {
+    const f = finishedResults.find(x => x.rno === rno);
+    races.push(f
+      ? { rno: rno, result: { finish: [1, 2, 3, 4, 5, 6], trifecta: f.trifecta, payout: f.payout, kimarite: '逃げ' } }
+      : { rno: rno, result: null });
+  }
+  return { jcd: jcd, name: name, races: races };
+}
+function dailyBets(jcd, entries) {
+  // entries: [{rno, combos:[...], total}] — combos に結果の3連単が
+  // 含まれれば的中。total は通常600、フォーメーションは800。
+  const m = {};
+  entries.forEach(e => {
+    m[jcd + '|' + e.rno] = {
+      bets: e.combos.map(c => ({ combo: c, prob: 0.05, odds: null, ev: null, adjusted: false })),
+      total: e.total || 600, evRanked: false, mode: 'prob',
+      formation: (e.total === 800) ? { axis: ['1', '2'], pairSum: 0.5, ratio: 0.5 } : null };
+  });
+  return m;
+}
+check('T11-1 場ごとの集計：確定レース数・的中数・コスト・払戻', () => {
+  const venues = [
+    dailyVenue('18', '徳山', [
+      { rno: 1, trifecta: '1-2-3', payout: 1500 }, { rno: 2, trifecta: '1-2-4', payout: 2000 },
+      { rno: 3, trifecta: '1-2-5', payout: 36290 }, { rno: 4, trifecta: '1-2-6', payout: 3000 },
+      { rno: 5, trifecta: '2-1-3', payout: 4000 }, { rno: 6, trifecta: '2-1-4', payout: 5000 },
+      { rno: 7, trifecta: '2-1-5', payout: 6000 }]),
+    dailyVenue('15', '丸亀', Array.from({ length: 12 }, (_, i) => (
+      { rno: i + 1, trifecta: '1-2-3', payout: 1000 }))),
+  ];
+  const betsByKey = Object.assign({},
+    dailyBets('18', [
+      { rno: 1, combos: ['1-2-3', '1-2-4'] }, { rno: 2, combos: ['1-2-4', '1-2-5'] },
+      { rno: 3, combos: ['1-2-5', '1-2-6'] }, { rno: 4, combos: ['1-2-3', '1-2-4'] },
+      { rno: 5, combos: ['1-2-3', '1-2-4', '1-2-5', '1-2-6', '2-1-3', '2-1-4', '2-1-5', '2-1-6'], total: 800 },
+      { rno: 6, combos: ['1-2-3', '1-2-4'] }, { rno: 7, combos: ['1-2-3', '1-2-4'] },
+    ]),
+    dailyBets('15', Array.from({ length: 12 }, (_, i) => (
+      { rno: i + 1, combos: (i % 3 === 0) ? ['1-2-3'] : ['1-2-4'] }))));
+  const d = app.computeDailyResults(venues, betsByKey);
+  const tokuyama = d.rows[0];
+  assert.strictEqual(tokuyama.finished, 7, '徳山は7レース確定');
+  assert.strictEqual(tokuyama.total, 12);
+  // R1・R2・R3・R5が的中（R5のフォーメーション8点には 2-1-3 が含まれる）。
+  assert.strictEqual(tokuyama.hits, 4);
+  assert.strictEqual(tokuyama.cost, 4400, '6点×6レース600円＋フォーメーション800円');
+  assert.strictEqual(tokuyama.payout, 43790, '1500＋2000＋36290＋4000');
+  assert.strictEqual(tokuyama.done, false, '12レース終わっていないので確定ではない');
+  assert.strictEqual(tokuyama.collecting, false);
+  const marugame = d.rows[1];
+  assert.strictEqual(marugame.finished, 12);
+  assert.strictEqual(marugame.hits, 4, 'R1・R4・R7・R10が的中');
+  assert.strictEqual(marugame.cost, 7200);
+  assert.strictEqual(marugame.done, true, '12レース全部終わり集計済み＝確定');
+  assert.strictEqual(d.total.finished, 19);
+  assert.strictEqual(d.total.hits, 8);
+  assert.strictEqual(d.total.cost, 11600);
+  assert.strictEqual(d.total.payout, 47790);
+  assert.strictEqual(d.done, false, '徳山が未確定のため全体も未確定');
+});
+check('T11-2 未確定レースは集計に入らない', () => {
+  const venues = [dailyVenue('18', '徳山', [{ rno: 1, trifecta: '1-2-3', payout: 1500 }])];
+  const d = app.computeDailyResults(venues, dailyBets('18', [{ rno: 1, combos: ['1-2-3'] }]));
+  assert.strictEqual(d.rows[0].finished, 1);
+  assert.strictEqual(d.rows[0].total, 12);
+  assert.strictEqual(d.total.cost, 600);
+});
+check('T11-3 確定レースが1つも無い場は0件・未確定', () => {
+  const venues = [dailyVenue('18', '徳山', [])];
+  const d = app.computeDailyResults(venues, {});
+  assert.strictEqual(d.rows[0].finished, 0);
+  assert.strictEqual(d.rows[0].hits, 0);
+  assert.strictEqual(d.rows[0].cost, 0);
+  assert.strictEqual(d.rows[0].done, false);
+  assert.strictEqual(d.total.finished, 0);
+});
+check('T11-4 確定済みだが未集計のレースは「集計中」になる', () => {
+  const venues = [dailyVenue('18', '徳山', [
+    { rno: 1, trifecta: '1-2-3', payout: 1500 },
+    { rno: 2, trifecta: '1-2-4', payout: 2000 }])];
+  // R1だけ集計済み、R2は未集計（betsByKey に無い）。
+  const d = app.computeDailyResults(venues, dailyBets('18', [{ rno: 1, combos: ['1-2-3'] }]));
+  assert.strictEqual(d.rows[0].finished, 2);
+  assert.strictEqual(d.rows[0].computed, 1);
+  assert.strictEqual(d.rows[0].collecting, true);
+  assert.strictEqual(d.rows[0].cost, 600, '未集計のレースはコストに入れない');
+  assert.strictEqual(d.collecting, true);
+});
+check('T11-5 表示HTML：場名・進捗・確定・全場合計・モードが出る', () => {
+  const venues = [
+    dailyVenue('18', '徳山', [{ rno: 1, trifecta: '1-2-3', payout: 1500 }]),
+    dailyVenue('15', '丸亀', Array.from({ length: 12 }, (_, i) => (
+      { rno: i + 1, trifecta: '1-2-3', payout: 1000 }))),
+  ];
+  const betsByKey = Object.assign({},
+    dailyBets('18', [{ rno: 1, combos: ['1-2-3'] }]),
+    dailyBets('15', Array.from({ length: 12 }, (_, i) => (
+      { rno: i + 1, combos: ['1-2-3'] }))));
+  const d = app.computeDailyResults(venues, betsByKey);
+  const h = app.dailyResultsHtml(d, '確率順');
+  assert.ok(h.includes('本日の成績（確率順）'), '見出しにモード');
+  assert.ok(h.includes('徳山'), h);
+  assert.ok(h.includes('1/12 終了'), '進行中の場は進捗表示');
+  assert.ok(h.includes('確定'), '終わった場は確定');
+  assert.ok(h.includes('全場合計'), '合計行');
+  assert.ok(h.includes('的中 13/13'), '合計の的中数');
+  assert.ok(h.includes('買っていた場合'), '買っていた場合の注釈');
+  const hEv = app.dailyResultsHtml(d, 'EV順');
+  assert.ok(hEv.includes('本日の成績（EV順）'), 'EV順の見出し');
+});
+check('T11-6 実際の generateBets（フォーメーション8点800円）が集計に入る', () => {
+  // test_formation.js と同じ合成シム（軸1・2、pairSum 0.50）で
+  // フォーメーションを発動させ、集計のコストが800円になることを確認する。
+  const trifecta = {};
+  const others = ['3', '4', '5', '6'];
+  others.forEach(x => { trifecta['1-2-' + x] = 0.30 / 4; trifecta['2-1-' + x] = 0.20 / 4; });
+  const restKeys = [];
+  for (const a of ['1', '2', '3', '4', '5', '6'])
+    for (const b of ['1', '2', '3', '4', '5', '6']) {
+      if (b === a) continue;
+      for (const c of ['1', '2', '3', '4', '5', '6']) {
+        if (c === a || c === b) continue;
+        const k = a + '-' + b + '-' + c;
+        if (!trifecta[k]) restKeys.push(k);
+      }
+    }
+  restKeys.forEach(k => { trifecta[k] = 0.5 / restKeys.length; });
+  const probs = {};
+  ['1', '2', '3', '4', '5', '6'].forEach(w => {
+    probs[w] = { win: 0.1, quinella: (w === '1' ? 0.7 : (w === '2' ? 0.6 : 0.3)), trio: 0.5 };
+  });
+  const scores = {};
+  ['1', '2', '3', '4', '5', '6'].forEach(w => { scores[w] = { total: 90 }; });
+  const sim = { trifecta: trifecta, probs: probs, escapeRate: 0.5,
+    scenario: { escape: 0.5, course2: 0.1, course3: 0.1, course4: 0.1, course5: 0.1, course6: 0.1 },
+    scores: scores, n: 10000 };
+  const race = { rno: 1, deadline: '15:21', grade: '予選', fixed_entry: false,
+    boats: [1, 2, 3, 4, 5, 6].map(w => ({ waku: w, exhibition_time: null })) };
+  const bets = engine.generateBets(race, sim, 'prob');
+  assert.strictEqual(bets.total, 800, 'フォーメーションは800円');
+  assert.strictEqual(bets.bets.length, 8);
+  const venues = [dailyVenue('18', '徳山', [{ rno: 1, trifecta: '1-2-3', payout: 1500 }])];
+  const d = app.computeDailyResults(venues, { '18|1': bets });
+  assert.strictEqual(d.rows[0].cost, 800);
+  assert.strictEqual(d.rows[0].hits, 1, '1-2-3 はフォーメーションの買い目に含まれる');
+  assert.strictEqual(d.rows[0].payout, 1500);
 });
 
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);

@@ -50,6 +50,8 @@
     <div id="venueGrid" class="grid grid-cols-4 gap-1.5"></div>
     <button id="refreshGridBtn" class="mt-3 w-full text-sm bg-slate-200 text-slate-600 rounded-lg py-2">↻ 開催情報更新</button>
     <p class="text-[11px] text-slate-400 mt-1.5">場をタップすると、その場のレース一覧・買い目を表示します。締切5分前以内のレースは時刻が赤くなります。</p>
+    <!-- 本日の成績（2026-12-23）：その日の確定レースを場ごとに集計する -->
+    <section id="dailyResults" class="mt-4 bg-white rounded-xl border border-sky-100 p-3"></section>
   </section>
 
   <section id="raceView" class="hidden">
@@ -63,6 +65,22 @@
   <footer class="mt-6 text-xs text-slate-500 leading-relaxed">
     <p>舟券は買いません。買うのはユーザー自身です。予想はシミュレーションの結果であり、的中を保証しません。</p>
   </footer>
+
+  <!-- 「もちに聞く」AIチャット（2026-12-23・共有キー方式。APIキーはアプリ内に置かない） -->
+  <button id="mochiChatFab" class="fixed bottom-4 right-4 z-40 bg-sky-600 text-white font-bold text-sm rounded-full px-4 py-2.5 shadow-lg">💬 もちに聞く</button>
+  <div id="mochiChatPanel" class="hidden fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md bg-white rounded-t-2xl shadow-2xl border border-sky-200 flex flex-col" style="max-height:75vh">
+    <div class="flex items-center justify-between px-3 py-2.5 border-b border-sky-100">
+      <div><span class="font-bold text-sm">💬 もちに聞く</span><span class="text-[11px] text-slate-400 ml-2">レースの数字から答えるで</span></div>
+      <button id="mochiChatClose" class="text-slate-400 text-lg leading-none px-2" aria-label="閉じる">✕</button>
+    </div>
+    <div id="mochiChatChips" class="flex gap-1.5 flex-wrap px-3 py-2 border-b border-sky-50"></div>
+    <div id="mochiChatMsgs" class="flex-1 overflow-y-auto px-3 py-2 space-y-2 text-sm"></div>
+    <div class="flex gap-2 px-3 py-2.5 border-t border-sky-100">
+      <input id="mochiChatInput" type="text" placeholder="例：なんで5号艇を切ったの？" class="flex-1 min-w-0 border border-sky-300 rounded-full px-3 py-2 text-sm focus:outline-none">
+      <button id="mochiChatSend" class="bg-sky-600 text-white font-bold text-sm rounded-full px-4 py-2 shrink-0">送信</button>
+    </div>
+    <p class="text-[10px] text-slate-400 px-3 pb-2">回答はシミュレーションの数字が根拠です。的中を保証しません。舟券の最終判断はあなた自身で。</p>
+  </div>
 </div>
 
 <script>
@@ -732,6 +750,446 @@ function computeConfidence(sim) {
 
 <script>
 /* ===== UI（ブラウザ専用） ===== */
+/*__MOCHI_CHAT_START__*/
+// 「もちに聞く」AIチャット（2026-12-23・共有キー方式）。
+// APIキーはアプリ内に置かない。Vercelのサーバーレス関数 api/chat.js が
+// プロキシになり、GEMINI_API_KEY はサーバー側の環境変数に置く。
+// Vercelプロジェクト名と一致させること（プロジェクトは別途作成）。
+// このブロックは tools/test_chat.js が抽出して Node でテストするため、
+// DOM や他の UI グローバルに依存しない純粋な関数だけを置くこと。
+// （DOM配線はファイル末尾の「もちに聞く」UI配線セクションにある。）
+const MOCHI_CHAT_URL = 'https://boatrace-ai-proxy.vercel.app/api/chat';
+const MOCHI_QUOTA_MSG = '今日の無料枠を使い切ったみたい。また明日17時以降に聞いてみて。';
+// あらかじめ学習させる知識（2026-12-23）：較正レビューの要点・場の得意不得意・
+// 注記の意味・レース日の切り替わり。文脈に毎回入れる（コンパクトに）。
+const MOCHI_KNOWLEDGE = [
+  '買い目は既定で確率順。2026-12-22の較正レビューで、12/19-22の600レースで確率順が的中率28.0%・回収率62.9%、EV順は15.3%・43.9%だったため、確率順を既定にした。EV順はトグルで選べる。',
+  '本命信頼度Aは12/18以降の実績で17.0%（較正時は34.2%だったが崩壊）。B 18.0%・C 11.6%で、AとBの差はほとんどない。参考程度に見る。',
+  'フォーメーションは上位2艇の1・2着確率合計0.45〜0.60のときに8点800円で出す（試験導入）。',
+  '差し（2コース）が弱い。12/15-22の1,084レースで的中率5.7%。逃げが23.9%で最多。',
+  '場の得意不得意：徳山の1コース勝率62.4%が全24場で最高。蒲郡は的中率8.3%・江戸川は5.6%と苦手。',
+  '「1着率15%未満・2連対率90%超え」の艇に付く注記：1着はコースの重みで決まるが、2・3着はスコア順＋小さいノイズで決まるため、外コースの強豪は勝てない試行でほぼ2着になる。',
+  '△は確率×オッズが100未満の買い目（期待値100%未満）。△が付いた買い目は、当たっても元が取れにくい組み合わせということ。',
+  'レース日は04:00に切り替わる。結果は翌04:00まで見られる。',
+  '80倍以上の的中は12/15-22の1,084レースで5回だけ。',
+].join('\n');
+function mochiPct(x) { return (x * 100).toFixed(1) + '%'; }
+function mochiCourseOf(race, waku) {
+  const e = race.entry || [1, 2, 3, 4, 5, 6];
+  const i = e.indexOf(waku);
+  return i >= 0 ? i + 1 : waku;
+}
+function mochiFmtSt(s) { return (s == null ? '—' : s.toFixed(2)); }
+function mochiFmtTime(t) { return (t == null ? '—' : t.toFixed(2)); }
+// 指定した1艇について、買い目から漏れた理由を返す。
+// その艇が1着の組み合わせのうち確率が最大のものと、その順位を返す。
+// 艇が買い目に入っている（どの組み合わせにも出てくる）ときは null。
+// cutBoatInfo の1艇版。cutBoatInfo は全艇のうち最上位のものを選ぶ。
+function cutBoatInfoFor(race, sim, bets, waku) {
+  if (!race || !sim || !sim.trifecta || !bets || !bets.bets) return null;
+  const w = String(waku);
+  if (bets.bets.some(b => b.combo.split('-').indexOf(w) >= 0)) return null;
+  const ranked = Object.keys(sim.trifecta)
+    .map(k => ({ combo: k, prob: sim.trifecta[k] }))
+    .sort((a, b) => b.prob - a.prob);
+  const rankOf = {};
+  ranked.forEach((c, i) => { rankOf[c.combo] = i + 1; });
+  const sixth = ranked.length >= 6 ? { combo: ranked[5].combo, prob: ranked[5].prob } : null;
+  let bc = null;
+  ranked.forEach(c => {
+    if (c.combo.split('-')[0] === w && (!bc || c.prob > bc.prob)) bc = c;
+  });
+  if (!bc) return null;
+  const boat = race.boats.find(x => String(x.waku) === w) || {};
+  const sc = sim.scores ? sim.scores[waku] : null;
+  return { waku: boat.waku != null ? boat.waku : waku, name: boat.name, grade: boat.grade,
+    bestCombo: bc.combo, bestProb: bc.prob, rank: rankOf[bc.combo], sixth: sixth,
+    score: sc ? sc.total : null, course: mochiCourseOf(race, waku),
+    exhTime: boat.exhibition_time, exhSt: boat.exhibition_st };
+}
+function cutBoatInfo(race, sim, bets) {
+  if (!race || !sim || !sim.trifecta || !bets || !bets.bets) return null;
+  const inBets = {};
+  bets.bets.forEach(b => b.combo.split('-').forEach(w => { inBets[w] = true; }));
+  let best = null;
+  race.boats.forEach(b => {
+    if (inBets[String(b.waku)]) return;
+    const info = cutBoatInfoFor(race, sim, bets, b.waku);
+    if (info && (!best || info.bestProb > best.bestProb)) best = info;
+  });
+  return best;
+}
+// 買い目の各点が選ばれた理由（データから読めるものだけ）。
+// 1着艇の1着率・スコア、2着艇の2連対率、3着艇の3連対率、展示STを並べる。
+function betPickReasons(race, sim, bets) {
+  if (!race || !sim || !bets || !bets.bets) return [];
+  return bets.bets.map((b, i) => {
+    const parts = b.combo.split('-');
+    const desc = parts.map((w, pos) => {
+      const boat = race.boats.find(x => String(x.waku) === w) || {};
+      const p = sim.probs ? sim.probs[w] : null;
+      const sc = sim.scores ? sim.scores[w] : null;
+      const rate = pos === 0 ? (p ? mochiPct(p.win) : '—')
+        : (pos === 1 ? (p ? mochiPct(p.quinella) : '—') : (p ? mochiPct(p.trio) : '—'));
+      const rateName = pos === 0 ? '1着率' : (pos === 1 ? '2連対率' : '3連対率');
+      return w + '号艇' + (boat.name || '') + '（' + rateName + rate +
+        '・スコア' + (sc ? sc.total.toFixed(1) : '—') +
+        '・展示ST' + mochiFmtSt(boat.exhibition_st) + '）';
+    }).join('→');
+    return (i + 1) + '. ' + b.combo + '（確率' + mochiPct(b.prob) +
+      (b.odds != null ? '・オッズ' + b.odds.toFixed(1) + '倍' : '') +
+      (b.ev != null ? '・EV' + b.ev.toFixed(2) : '') + '）：' + desc;
+  });
+}
+// レース文脈を組み立てる。input: { venueName, dateStr, title, race, sim,
+//   bets, confidence }。AIが「なんで？」を推測せずデータから答えられるよう、
+// 買い目の理由と、漏れた最上位の艇が切れた理由を必ず含める。
+function buildRaceChatContext(input) {
+  const race = input.race, sim = input.sim, bets = input.bets;
+  const conf = input.confidence;
+  const lines = [];
+  lines.push('【レース】' + (input.dateStr || '') + ' ' + (input.venueName || '') + ' ' +
+    race.rno + 'R ' + (race.grade || '') + '（締切 ' + race.deadline + '）' +
+    (input.title ? ' ' + input.title : ''));
+  const w = race.weather || {};
+  lines.push('天候：' + (w.condition || '未取得') +
+    (w.temp != null ? ' ' + w.temp + '℃' : '') +
+    '・風速' + (w.wind_speed != null ? w.wind_speed + 'm' : '—') +
+    (w.wind_dir || '') + '・波高' + (w.wave != null ? w.wave + 'cm' : '—'));
+  lines.push('進入：' + (race.entry || [1, 2, 3, 4, 5, 6]).join('-') + (race.fixed_entry ? '（進入固定）' : ''));
+  lines.push('【出走表＋スコア】');
+  race.boats.forEach(b => {
+    const sc = sim.scores ? sim.scores[b.waku] : null;
+    const p = sim.probs ? sim.probs[b.waku] : null;
+    lines.push(b.waku + '号艇 ' + b.name + '（' + b.grade + '・全国' + b.win_rate.toFixed(2) +
+      '・当地' + b.local_win_rate.toFixed(2) +
+      '・モーター' + b.motor_quinella.toFixed(2) + '%・ボート' + b.boat_quinella.toFixed(2) +
+      '%・平均ST' + (b.avg_st != null ? b.avg_st.toFixed(2) : '—') +
+      '・展示' + mochiFmtTime(b.exhibition_time) + '・展示ST' + mochiFmtSt(b.exhibition_st) +
+      '・スコア' + (sc ? sc.total.toFixed(1) : '—') +
+      '・1着率' + (p ? mochiPct(p.win) : '—') +
+      '・2連対率' + (p ? mochiPct(p.quinella) : '—') +
+      '・3連対率' + (p ? mochiPct(p.trio) : '—') + '）');
+  });
+  const scen = sim.scenario || {};
+  lines.push('【シミュレーション】逃げ率' + mochiPct(sim.escapeRate || 0) +
+    '・決まり手：逃げ' + mochiPct(scen.escape || 0) +
+    '／2差し' + mochiPct(scen.course2 || 0) +
+    '／3まくり系' + mochiPct(scen.course3 || 0) +
+    '／4まくり' + mochiPct(scen.course4 || 0) +
+    '／5まくり差し' + mochiPct(scen.course5 || 0) +
+    '／6' + mochiPct(scen.course6 || 0));
+  lines.push('【買い目】' + (bets.mode === 'ev' ? '期待値順' : '確率順') +
+    (bets.formation ? '・フォーメーション（8点800円・軸' + bets.formation.axis.join('・') +
+      '号艇・1・2着確率合計' + mochiPct(bets.formation.pairSum) + '）'
+      : '・100円×' + bets.bets.length + '点・合計' + bets.total + '円'));
+  betPickReasons(race, sim, bets).forEach(r => lines.push(r));
+  const cut = cutBoatInfo(race, sim, bets);
+  if (cut) {
+    lines.push('【買い目から漏れた艇】' + cut.waku + '号艇 ' + cut.name + '（' + cut.grade +
+      '・' + cut.course + 'コース・スコア' + (cut.score != null ? cut.score.toFixed(1) : '—') +
+      '・展示' + mochiFmtTime(cut.exhTime) + '・展示ST' + mochiFmtSt(cut.exhSt) +
+      '）：最上位の組み合わせ ' + cut.bestCombo + ' は確率' + mochiPct(cut.bestProb) +
+      'で' + cut.rank + '番手' +
+      (cut.sixth ? '（6番手の ' + cut.sixth.combo + ' ' + mochiPct(cut.sixth.prob) + ' に届かず）' : '') + '。');
+  } else {
+    lines.push('【買い目から漏れた艇】なし（全艇が買い目のどこかに入っている）。');
+  }
+  if (conf) {
+    lines.push('【本命信頼度】' + conf.grade + '（上位3つの3連単の確率合計' +
+      mochiPct(conf.top3sum) + '・1号艇1着率' + mochiPct(conf.boat1win) + '）');
+  }
+  if (race.result) {
+    lines.push('【結果】' + race.result.trifecta + '（3連単 ¥' +
+      race.result.payout.toLocaleString() + '）・着順' + race.result.finish.join('-') +
+      '・決まり手' + (race.result.kimarite || '未取得') + '・買い目に' +
+      (bets.bets.some(b => b.combo === race.result.trifecta) ? '入っていた（的中）' : '入っていなかった（ハズレ）'));
+  } else {
+    lines.push('【結果】まだ確定していない（発走前または結果未取得）。');
+  }
+  lines.push('【このアプリについて知っておくこと】\n' + MOCHI_KNOWLEDGE);
+  return lines.join('\n');
+}
+// 学習記録から80倍以上（払戻8,000円以上）の的中を払戻の大きい順に返す。
+function bigHitsOf(learning) {
+  if (!learning || !Array.isArray(learning.records)) return [];
+  return learning.records
+    .filter(r => r.hit && r.payout_received >= 8000)
+    .map(r => ({ date: r.date, venue: r.venue, rno: r.rno,
+      trifecta: (r.result && r.result.trifecta) || '', payout: r.payout_received }))
+    .sort((a, b) => b.payout - a.payout);
+}
+// レースを開いていないときの汎用文脈：学習サマリだけ。
+function buildLearningChatContext(learning) {
+  if (!learning || !learning.summary) return '学習データはまだ読み込めていない。';
+  const s = learning.summary;
+  const lines = [];
+  lines.push('【学習データの通算成績】' + s.races + 'レース・的中' + s.hits +
+    '・的中率' + mochiPct(s.hit_rate) + '・コスト¥' + s.total_cost.toLocaleString() +
+    '・払戻¥' + s.total_payout.toLocaleString() +
+    '・回収率' + (s.recovery_rate * 100).toFixed(1) + '%');
+  const big = bigHitsOf(learning);
+  if (big.length) {
+    lines.push('【80倍以上の的中（' + big.length + '回）】');
+    big.forEach(h => lines.push('・' + h.date + ' ' + h.venue + ' ' + h.rno + 'R ' +
+      h.trifecta + ' ¥' + h.payout.toLocaleString()));
+  } else {
+    lines.push('【80倍以上の的中】まだない。');
+  }
+  if (s.by_venue) {
+    const vs = Object.keys(s.by_venue).map(k => s.by_venue[k])
+      .filter(v => v && v.races >= 12);
+    if (vs.length) {
+      const best = vs.slice().sort((a, b) => b.hit_rate - a.hit_rate)[0];
+      const worst = vs.slice().sort((a, b) => a.hit_rate - b.hit_rate)[0];
+      lines.push('【場別の通算】最も的中率が高い場は' + best.venue + '（' +
+        mochiPct(best.hit_rate) + '・' + best.races + 'レース）、最も低い場は' +
+        worst.venue + '（' + mochiPct(worst.hit_rate) + '・' + worst.races + 'レース）。');
+    }
+  }
+  lines.push('【このアプリについて知っておくこと】\n' + MOCHI_KNOWLEDGE);
+  return lines.join('\n');
+}
+// 「本日の成績」（daily は computeDailyResults の返り値）から今日の文脈を作る。
+// 確定レースがなければ「まだ集計できない」と正直に言う。
+function buildTodayChatContext(daily) {
+  if (!daily || !daily.total || daily.total.finished === 0) {
+    return '今日の成績はまだ集計できない（確定したレースがまだない）。';
+  }
+  const t = daily.total;
+  const lines = ['【今日の成績】確定' + t.finished + 'レース・的中' + t.hits +
+    '・的中率' + mochiPct(t.hits / t.finished) +
+    '・コスト¥' + t.cost.toLocaleString() + '・払戻¥' + t.payout.toLocaleString() +
+    '・回収率' + (t.cost ? (t.payout / t.cost * 100).toFixed(1) : '—') + '%'];
+  daily.rows.forEach(r => {
+    if (r.finished > 0) {
+      lines.push('・' + r.name + '：' + r.finished + '/' + r.total + '終了・的中' +
+        r.hits + '（' + mochiPct(r.hits / r.finished) + '）・回収率' +
+        (r.cost ? (r.payout / r.cost * 100).toFixed(1) : '—') + '%');
+    }
+  });
+  return lines.join('\n');
+}
+// 切った艇の理由文（cutBoatInfo / cutBoatInfoFor の返り値から作る）。
+function cutReasonText(cut) {
+  return cut.waku + '号艇 ' + cut.name + 'は買い目から漏れてるで。\n' +
+    '・スコア' + (cut.score != null ? cut.score.toFixed(1) : '—') +
+    '・' + cut.course + 'コース・展示' + mochiFmtTime(cut.exhTime) +
+    '・展示ST' + mochiFmtSt(cut.exhSt) + '\n' +
+    '・最上位の組み合わせ ' + cut.bestCombo + ' は確率' + mochiPct(cut.bestProb) +
+    'で' + cut.rank + '番手' +
+    (cut.sixth ? '。6番手の' + cut.sixth.combo + '（' + mochiPct(cut.sixth.prob) + '）に届かへんかった' : '') + '。';
+}
+function findMentionedBoat(question, boats) {
+  if (!boats) return null;
+  const m = (question || '').match(/([1-6])\s*(?:号艇|番)/);
+  if (m) {
+    const b = boats.find(x => String(x.waku) === m[1]);
+    if (b) return b;
+  }
+  for (const b of boats) {
+    if (b.name && b.name.length >= 2 && (question || '').indexOf(b.name) >= 0) return b;
+  }
+  return null;
+}
+// ローカルフォールバック：プロキシ不要で、実データから確定的に答える。
+// 返す文は必ずデータに基づく。データが無ければ「分からん」と正直に言う。
+// ctx: { race, sim, bets, confidence, learning, daily, venueName, jcd, dateStr }
+function localChatReply(question, ctx) {
+  ctx = ctx || {};
+  const q = (question || '').trim();
+  const race = ctx.race, sim = ctx.sim, bets = ctx.bets;
+  // △って何？
+  if (q.indexOf('△') >= 0 || q.indexOf('さんかく') >= 0) {
+    return '△は「確率×オッズが100未満の買い目（期待値100%未満）」って意味やで。' +
+      '例えば確率17.1%・オッズ5.0倍なら17.1×5.0=85.5で100に届かへんから△が付く。' +
+      '△が付いてても当たることはあるけど、期待値としては元を取りにくい組み合わせってことや。';
+  }
+  // 80倍以上当てたことある？
+  if (/80/.test(q) && /(当て|当た|的中|万)/.test(q)) {
+    const big = bigHitsOf(ctx.learning);
+    if (!big.length) return '学習データがまだ読めてへんから、80倍以上の的中は分からへん。';
+    const lines = ['あるで。通算で' + big.length + '回や。'];
+    big.forEach(h => lines.push('・' + h.date + ' ' + h.venue + ' ' + h.rno + 'R ' +
+      h.trifecta + ' ¥' + h.payout.toLocaleString()));
+    const recs = (ctx.learning && ctx.learning.records) || [];
+    const bigMissed = recs.filter(r => !r.hit && r.result && r.result.payout >= 100000).length;
+    if (bigMissed > 0) lines.push('なお、読み込んだ学習データでは10万円超えの払戻が' + bigMissed + '件あって、全部ハズレやった。');
+    return lines.join('\n');
+  }
+  // 今日の調子・成績
+  if (/今日/.test(q) && /(調子|成績|どう|勝|負)/.test(q)) {
+    const d = ctx.daily;
+    if (!d || !d.total || d.total.finished === 0) {
+      return '今日はまだ確定したレースがないから、調子はまだ分からへん。レースが終わったら「本日の成績」に出るで。';
+    }
+    const t = d.total;
+    return '今日はここまで確定' + t.finished + 'レースで的中' + t.hits +
+      '・的中率' + mochiPct(t.hits / t.finished) +
+      '・回収率' + (t.cost ? (t.payout / t.cost * 100).toFixed(1) : '—') + '%やで。';
+  }
+  // この場の成績
+  if (/この場/.test(q) && /(成績|調子|どう)/.test(q)) {
+    const by = ctx.learning && ctx.learning.summary && ctx.learning.summary.by_venue;
+    let v = null;
+    if (by) {
+      v = by[ctx.jcd] || null;
+      if (!v && ctx.venueName) {
+        Object.keys(by).forEach(k => { if (by[k] && by[k].venue === ctx.venueName) v = by[k]; });
+      }
+    }
+    if (!v) return 'この場の通算成績はまだ学習データにないから分からへん。';
+    return (ctx.venueName || v.venue || 'この場') + 'の通算成績は' + v.races + 'レースで的中率' +
+      mochiPct(v.hit_rate) + '・回収率' + (v.recovery_rate * 100).toFixed(1) + '%やで。';
+  }
+  // 本命信頼度って何？
+  if (/信頼度/.test(q)) {
+    return '本命信頼度は、シムの集中度から「本命で決まりやすいか」をA/B/Cで示すもんやで。' +
+      'Aは上位3つの3連単の確率合計0.45以上かつ1号艇1着率0.60以上、Bは0.35以上かつ0.50以上、それ以外がC。' +
+      'ただ、12/18以降の実績はA 17.0%・B 18.0%・C 11.6%で、AとBの差はほとんどないから、参考程度に見てな。';
+  }
+  // 買い目の理由（艇の言及より先に判定する。「なんでこの買い目」には艇番号が無いことが多い）
+  if (race && sim && bets && /(買い目|なんでこの|どうしてこの|理由|なんでこう)/.test(q)) {
+    const lines = ['このレースの買い目は' + (bets.mode === 'ev' ? '期待値順' : '確率順') +
+      'で' + bets.bets.length + '点やで。上位3点はこうなってる。'];
+    betPickReasons(race, sim, bets).slice(0, 3).forEach(r => lines.push(r));
+    lines.push('確率は1万回シミュレーションの出現割合や。オッズは締切直前のもの（ある場合のみ）。');
+    return lines.join('\n');
+  }
+  // 切った／漏れた艇（名前を出された艇があれば、その艇について答える。
+  // 名指しの艇が買い目に入っているときは「切ってへん」と正直に言う）
+  if (race && sim && bets && /(切った|切られ|外した|入ってない|漏れ)/.test(q)) {
+    const mentioned = findMentionedBoat(q, race.boats);
+    if (mentioned) {
+      const info = cutBoatInfoFor(race, sim, bets, mentioned.waku);
+      if (!info) {
+        const combos = bets.bets
+          .filter(x => x.combo.split('-').indexOf(String(mentioned.waku)) >= 0)
+          .map(x => x.combo);
+        let s = mentioned.waku + '号艇 ' + mentioned.name + 'は切ってへんで。買い目に入ってるで（' + combos.join('・') + '）。';
+        const top = cutBoatInfo(race, sim, bets);
+        if (top) {
+          s += '\n切ったのは' + top.waku + '号艇 ' + top.name + 'で、最上位の組み合わせ ' +
+            top.bestCombo + ' は' + mochiPct(top.bestProb) + 'で' + top.rank + '番手やった。';
+        }
+        return s;
+      }
+      return cutReasonText(info);
+    }
+    const cut = cutBoatInfo(race, sim, bets);
+    if (!cut) return 'このレースは全艇が買い目のどこかに入ってるから、切った艇はおらへんで。';
+    return cutReasonText(cut);
+  }
+  // 特定の艇について
+  if (race && sim && bets) {
+    const b = findMentionedBoat(q, race.boats);
+    if (b) {
+      const p = sim.probs[String(b.waku)];
+      const sc = sim.scores[b.waku];
+      const inBets = bets.bets.some(x => x.combo.split('-').indexOf(String(b.waku)) >= 0);
+      let s = b.waku + '号艇 ' + b.name + '（' + b.grade + '）の数字はこうやで。\n' +
+        '・1着率' + mochiPct(p.win) + '／2連対率' + mochiPct(p.quinella) +
+        '／3連対率' + mochiPct(p.trio) + '\n' +
+        '・スコア' + sc.total.toFixed(1) + '・展示' + mochiFmtTime(b.exhibition_time) +
+        '・展示ST' + mochiFmtSt(b.exhibition_st) + '\n';
+      if (inBets) {
+        const combos = bets.bets.filter(x => x.combo.split('-').indexOf(String(b.waku)) >= 0)
+          .map(x => x.combo);
+        s += '買い目には入ってるで。入ってる組み合わせは ' + combos.join('・') + ' や。';
+      } else {
+        const cut = cutBoatInfo(race, sim, bets);
+        if (cut && cut.waku === b.waku) {
+          s += '買い目には入ってへん。最上位の組み合わせ ' + cut.bestCombo + ' は ' +
+            mochiPct(cut.bestProb) + ' で' + cut.rank + '番手やったから、6点に届かへんかった。';
+        } else {
+          s += '買い目には入ってへん。';
+        }
+      }
+      return s;
+    }
+  }
+  // 結果について
+  if (/(結果|どうなった|当たった|外れた)/.test(q)) {
+    if (race && race.result) {
+      const hit = bets && bets.bets.some(b => b.combo === race.result.trifecta);
+      return '結果は ' + race.result.trifecta + '（3連単 ¥' +
+        race.result.payout.toLocaleString() + '）・決まり手' +
+        (race.result.kimarite || '未取得') + 'やで。買い目には' +
+        (hit ? '入ってた（的中）' : '入ってへんかった（ハズレ）') + '。';
+    }
+    if (race) return 'このレースはまだ発走前か、結果がまだ出てへん。';
+    return 'レースを開いてへんから結果は分からへん。場とレースを選んでから聞いてみて。';
+  }
+  // デフォルト：プロキシに繋がらなかったときの要約（ローカル回答）。
+  if (race && sim && bets) {
+    const lines = ['（プロキシに繋がらへんかったから、ローカルの数字で答えるで）',
+      'このレースの買い目は' + (bets.mode === 'ev' ? '期待値順' : '確率順') +
+      'で' + bets.bets.length + '点やで。'];
+    betPickReasons(race, sim, bets).slice(0, 3).forEach(r => lines.push(r));
+    return lines.join('\n');
+  }
+  if (ctx.learning && ctx.learning.summary) {
+    const s = ctx.learning.summary;
+    return '（プロキシに繋がらへんかったから、ローカルの数字で答えるで）\n' +
+      '通算成績は' + s.races + 'レースで的中率' + mochiPct(s.hit_rate) +
+      '・回収率' + (s.recovery_rate * 100).toFixed(1) + '%やで。レースを開いたら、そのレースの数字で答えられるで。';
+  }
+  return '（プロキシに繋がらへんかった）\nレースを開いたら、そのレースの数字で答えられるで。場とレースを選んでから聞いてみて。';
+}
+// プロキシに質問する。opts: { fetchImpl, localCtx }。
+// 成功すれば {answer, via:'proxy'}、失敗時はローカル回答を返す
+// {answer, via:'local'}。429（無料枠切れ）のときは分かりやすい文言を付けて
+// ローカル回答に切り替える。無言・空返答には絶対にしない。
+async function askMochiChat(question, contextText, history, opts) {
+  opts = opts || {};
+  const localCtx = opts.localCtx || {};
+  const fetchImpl = opts.fetchImpl || (typeof fetch !== 'undefined' ? fetch : null);
+  const local = localChatReply(question, localCtx);
+  if (!fetchImpl) return { answer: local, via: 'local' };
+  let res;
+  try {
+    res = await fetchImpl(MOCHI_CHAT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question: question,
+        context: contextText,
+        history: (history || []).slice(-6).map(m => ({ role: m.role, text: m.text })),
+      }),
+    });
+  } catch (e) {
+    return { answer: '（プロキシに繋がらへんかったから、ローカルの数字で答えるで）\n\n' + local, via: 'local' };
+  }
+  let data = {};
+  try { data = await res.json(); } catch (e) { data = {}; }
+  if (res.ok && data && typeof data.answer === 'string' && data.answer.trim()) {
+    return { answer: data.answer, via: 'proxy', model: data.model || null };
+  }
+  if (data && data.error === 'quota') {
+    return { answer: MOCHI_QUOTA_MSG + '\n\n（今日の分は使い切ったから、ローカルの数字で答えるで）\n\n' + local, via: 'local', quotaHit: true };
+  }
+  const note = (data && data.message) ? data.message : 'プロキシからの返事がうまく取れへんかった';
+  return { answer: '（' + note + 'から、ローカルの数字で答えるで）\n\n' + local, via: 'local' };
+}
+// サジェスト質問のチップ。レース文脈があるときは艇番号を実データで埋める。
+// ctx: { race, sim, bets, cutBoat }（cutBoat が無ければ cutBoatInfo で求める）。
+function suggestChatQuestions(ctx) {
+  ctx = ctx || {};
+  const chips = [];
+  if (ctx.race) {
+    chips.push('なんでこの買い目にしたの？');
+    let cut = ctx.cutBoat;
+    if (!cut && ctx.sim && ctx.bets) cut = cutBoatInfo(ctx.race, ctx.sim, ctx.bets);
+    if (cut) chips.push(cut.waku + '号艇はなんで切ったの？');
+    else chips.push('1号艇はどう？');
+    chips.push('今日の調子はどう？');
+  }
+  chips.push('80倍以上当てたことある？');
+  if (ctx.race) chips.push('この場の成績は？');
+  chips.push('本命信頼度って何？');
+  return chips;
+}
+/*__MOCHI_CHAT_END__*/
 const WAKU_COLOR = { 1: 'w1', 2: 'w2', 3: 'w3', 4: 'w4', 5: 'w5', 6: 'w6' };
 const N_TRIALS = 10000;
 let DATA = null;
@@ -761,7 +1219,11 @@ function setBetsMode(mode) {
   if (DATA) {
     DATA.races.forEach(race => {
       const s = SIMS[race.rno];
-      if (s) s.bets = generateBets(race, s.sim, BETS_MODE);
+      if (s) {
+        s.bets = generateBets(race, s.sim, BETS_MODE);
+        // 「本日の成績」用にも同じ買い目をキャッシュする（モードがキーに入る）。
+        DAILY_SIMS[dailySimKey(DATA.date, DATA.venue.jcd, race.rno, BETS_MODE)] = s.bets;
+      }
     });
     renderTabs();
     renderRace();
@@ -779,6 +1241,9 @@ function runAll(dateStr) {
     const sim = simulateRace(race, N_TRIALS, seed);
     const bets = generateBets(race, sim, BETS_MODE);
     SIMS[race.rno] = { sim: sim, bets: bets, seed: seed };
+    // 「本日の成績」用にも同じ買い目をキャッシュする（決め手は固定シード）。
+    // 「もう一度回す」のランダムシード分はここには書かない。
+    DAILY_SIMS[dailySimKey(dateStr, DATA.venue.jcd, race.rno, BETS_MODE)] = bets;
   });
 }
 
@@ -803,6 +1268,19 @@ function renderTabs() {
   el.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => { currentRno = parseInt(btn.dataset.rno, 10); renderTabs(); renderRace(); });
   });
+}
+
+// △判定（2026-12-23・表示だけ。シム・学習記録・並べ替えには触らない）。
+// 買い目の期待値を「表示値の確率（%の数字）× オッズ」で計算し、100未満なら△。
+// 例：17.1%・オッズ5.0倍 → 17.1×5.0=85.5 → △。17.1%・6.0倍 → 102.6 → △なし。
+// ちょうど100なら△なし（「届かない」＝未満）。オッズが無ければ EV が
+// 計算できないため△なし。小数スケールの EV < 1.0 と同じことだが、
+// 表示値で判定する（ユーザー指定）。表示値は確率・オッズとも小数1桁。
+function isUnderEv100(prob, odds) {
+  if (prob == null || odds == null || !(odds > 0)) return false;
+  const dispPct = parseFloat((prob * 100).toFixed(1));
+  const dispOdds = parseFloat(odds.toFixed(1));
+  return dispPct * dispOdds < 100;
 }
 
 function renderRace() {
@@ -889,6 +1367,8 @@ function renderRace() {
       '<span class="ml-auto text-sm text-slate-600">' + pct(b.prob) + '</span>' +
       (b.odds != null ? '<span class="text-[11px] text-slate-500">' + b.odds.toFixed(1) + '倍</span>' : '') +
       (b.ev != null ? '<span class="text-[11px] font-bold ' + (b.ev >= 1 ? 'text-emerald-600' : 'text-slate-400') + '">EV ' + b.ev.toFixed(2) + '</span>' : '') +
+      // △（2026-12-23・表示だけ）：確率×オッズが100未満の買い目。EV の近くに出す。
+      (b.ev != null && isUnderEv100(b.prob, b.odds) ? '<span class="text-[11px] font-bold text-amber-600" title="確率×オッズが100未満（期待値100%未満）">△</span>' : '') +
       (b.adjusted ? '<span class="text-[10px] bg-amber-100 text-amber-800 px-1 rounded">調整</span>' : '') +
       '<span class="text-sm">100円</span></div>';
   }).join('');
@@ -962,6 +1442,8 @@ function renderRace() {
       '<h3 class="font-bold text-sm">買い目（3連単・' + formationTitle + ')' + modeLabel + ' ' + formationBadge + '</h3>' + modeToggle +
       '</div>' + formationNote + betsHtml +
       '<div class="text-[11px] text-slate-400 mb-1">本命信頼度が高いレースは配当が低い場合があります。信頼度 ' + conf.grade + '（上位3つの3連単の確率合計 ' + pct(conf.top3sum) + '・1号艇1着率 ' + pct(conf.boat1win) + '）※12/18以降の実績はA 17.0%・B 18.0%・C 11.6%で、AとBの差はほとんどありません。参考程度にしてください。</div>' +
+      // △の凡例（2026-12-23）：オッズがあって EV が表示される買い目があるときだけ出す。
+      (displayBets.some(b => b.ev != null) ? '<div class="text-[11px] text-slate-400 mb-1">△：確率×オッズが100未満の買い目（期待値100%未満）。</div>' : '') +
       '<div class="text-right font-bold text-sky-900">合計 ' + bets.total.toLocaleString() + '円（' + bets.bets.length + '点×100円）</div>' +
     '</section>' +
     resHtml;
@@ -1172,6 +1654,78 @@ function venueCellHtml(v, data, nowMin, stale) {
     '</button>';
 }
 
+// 「本日の成績」（2026-12-23・純粋関数。DOM には触らない）
+// その日の確定レースを場ごとに集計する。
+// venueList: [{jcd, name, races}]（場コード順。VENUE_ORDER と同じ順番）。
+// betsByKey: {'jcd|rno': {bets:[{combo}], total}} — generateBets の返り値。
+//   アプリが表示しているのと同じ買い目（現在の並べ替えモード）で判定する。
+//   結果が出ているレースだけ対象。的中＝結果の3連単が買い目に含まれること。
+//   コストは bets.total をそのまま使う（通常600円・フォーメーション800円）。
+//   払戻は的中時の3連単払戻のみ。「買っていた場合」の数字で、
+//   レース詳細の結果表示と整合させる。
+// 戻り値：{ rows: [{jcd, name, finished, total, computed, hits, cost, payout,
+//   done, collecting}], total: {finished, computed, hits, cost, payout},
+//   done, collecting }。
+//   finished: 結果のあるレース数。computed: シム済み（betsByKey にある）
+//   確定レース数。done: 全12レースが終わり全て集計済み。
+//   collecting: 確定レースのうち未集計がある（バックグラウンド集計中）。
+function computeDailyResults(venueList, betsByKey) {
+  const rows = venueList.map(v => {
+    let finished = 0, computed = 0, hits = 0, cost = 0, payout = 0;
+    (v.races || []).forEach(race => {
+      if (!race.result) return;
+      finished++;
+      const b = betsByKey[v.jcd + '|' + race.rno];
+      if (!b) return;
+      computed++;
+      cost += b.total;
+      if (b.bets.some(x => x.combo === race.result.trifecta)) {
+        hits++;
+        payout += race.result.payout || 0;
+      }
+    });
+    const total = (v.races || []).length;
+    return { jcd: v.jcd, name: v.name, finished: finished, total: total,
+      computed: computed, hits: hits, cost: cost, payout: payout,
+      done: total > 0 && finished === total && computed === finished,
+      collecting: computed < finished };
+  });
+  const t = rows.reduce((a, r) => ({
+    finished: a.finished + r.finished, computed: a.computed + r.computed,
+    hits: a.hits + r.hits, cost: a.cost + r.cost, payout: a.payout + r.payout,
+  }), { finished: 0, computed: 0, hits: 0, cost: 0, payout: 0 });
+  return { rows: rows, total: t,
+    done: rows.length > 0 && rows.every(r => r.done),
+    collecting: rows.some(r => r.collecting) };
+}
+// 「本日の成績」セクションの HTML（360px 対応：1場2行のコンパクト表示）。
+// modeLabel: '確率順' / 'EV順'（見出しに明記する）。
+function dailyResultsHtml(daily, modeLabel) {
+  const pct1 = (h, f) => f ? ((h / f * 100).toFixed(1) + '%') : '—';
+  const rec1 = (p, c) => c ? ((p / c * 100).toFixed(0) + '%') : '—';
+  const rowsHtml = daily.rows.map(r => {
+    const status = r.done ? '<span class="text-emerald-600 font-bold">確定</span>'
+      : (r.collecting ? '<span class="text-amber-600">集計中</span>'
+        : r.finished + '/' + r.total + ' 終了');
+    return '<div class="border-b border-slate-100 py-1.5 last:border-0">' +
+      '<div class="flex justify-between text-xs"><span class="font-bold">' + r.name +
+      '</span><span>' + status + '</span></div>' +
+      '<div class="text-xs text-slate-600">的中 ' + r.hits + '/' + r.finished +
+      '（' + pct1(r.hits, r.finished) + '）・コスト ¥' + r.cost.toLocaleString() +
+      '・払戻 ¥' + r.payout.toLocaleString() + '・回収率 ' + rec1(r.payout, r.cost) + '</div></div>';
+  }).join('');
+  const t = daily.total;
+  return '<h3 class="font-bold text-sm">📊 本日の成績（' + modeLabel + '）</h3>' +
+    '<div class="text-[11px] text-slate-400 mb-1">買っていた場合の数字です。結果が出たレースだけ集計しています。</div>' +
+    rowsHtml +
+    '<div class="flex justify-between text-xs font-bold bg-sky-50 rounded px-2 py-1.5 mt-1"><span>全場合計</span><span>的中 ' +
+    t.hits + '/' + t.finished + '（' + pct1(t.hits, t.finished) + '）・回収率 ' +
+    rec1(t.payout, t.cost) + '</span></div>' +
+    '<div class="text-xs text-slate-600 mt-0.5">コスト ¥' + t.cost.toLocaleString() +
+    '・払戻 ¥' + t.payout.toLocaleString() +
+    (daily.collecting ? '（集計中）' : '') + '</div>';
+}
+
 function renderVenueGrid(now) {
   const d = now || new Date();
   const nowMin = nowMinutes(d);
@@ -1184,6 +1738,81 @@ function renderVenueGrid(now) {
   const running = VENUE_ORDER.filter(v => VENUE_DATA[v.jcd]).length;
   document.getElementById('metaLine').textContent =
     DATA.date + '（' + weekdayJa(DATA.date) + '） 開催 ' + running + '場 ／ 出典：boatrace.jp 公式';
+  renderDailyResults();
+}
+
+// ===== 「本日の成績」のシムキャッシュとバックグラウンド集計（DOM） =====
+// DAILY_SIMS: '日付|場|R|モード' -> generateBets の返り値。確定レースの
+// 入力（出走表・オッズ・結果）は締切後に変わらないため、このキーで
+// キャッシュして安全（オッズは締切60分前〜締切の間しか更新されない）。
+// 1レースのシムは約80msのため、全部を同期で回すと画面が固まる。
+// 未計算の確定レースだけを2レースずつ setTimeout で回し、終わるたびに
+// セクションを再描画する（集計中は「集計中」と表示する）。
+// runAll（場を開いたとき）でも同じキャッシュに書き込む。
+let DAILY_SIMS = {}; // key -> {bets, total, formation}
+let dailyWorking = false;
+let LAST_DAILY = null; // 直近の computeDailyResults の結果（チャットの「今日の調子」用）
+function dailySimKey(dateStr, jcd, rno, mode) {
+  return dateStr + '|' + jcd + '|' + rno + '|' + mode;
+}
+// 場別係数を、現在開いている場のものに戻す（ワーカーが途中で場を
+// 切り替えたとき、開いている場のシムに使う係数がずれないようにする）。
+function restoreDailyBase(prevBase) {
+  if (currentVenueJcd) {
+    VENUE_ESCAPE_BASE = venueEscapeBase(currentVenueJcd).base;
+  } else {
+    VENUE_ESCAPE_BASE = prevBase;
+  }
+}
+function ensureDailySims() {
+  if (dailyWorking || !DATA) return;
+  const jobs = [];
+  VENUE_ORDER.forEach(v => {
+    const d = VENUE_DATA[v.jcd];
+    if (!d || d.date !== DATA.date) return;
+    (d.races || []).forEach(race => {
+      if (!race.result) return;
+      const k = dailySimKey(d.date, v.jcd, race.rno, BETS_MODE);
+      if (!DAILY_SIMS[k]) jobs.push({ date: d.date, jcd: v.jcd, race: race });
+    });
+  });
+  if (!jobs.length) { renderDailyResults(); return; }
+  dailyWorking = true;
+  const prevBase = VENUE_ESCAPE_BASE;
+  let i = 0;
+  function step() {
+    const slice = jobs.slice(i, i + 2);
+    i += slice.length;
+    slice.forEach(job => {
+      VENUE_ESCAPE_BASE = venueEscapeBase(job.jcd).base;
+      const sim = simulateRace(job.race, N_TRIALS, defaultSeed(job.date, job.race.rno));
+      const bets = generateBets(job.race, sim, BETS_MODE);
+      DAILY_SIMS[dailySimKey(job.date, job.jcd, job.race.rno, BETS_MODE)] = bets;
+    });
+    restoreDailyBase(prevBase);
+    renderDailyResults();
+    if (i < jobs.length) { setTimeout(step, 0); }
+    else { dailyWorking = false; renderDailyResults(); }
+  }
+  step();
+}
+function renderDailyResults() {
+  const el = document.getElementById('dailyResults');
+  if (!el || !DATA) return;
+  const venueList = VENUE_ORDER.filter(v => VENUE_DATA[v.jcd] && VENUE_DATA[v.jcd].date === DATA.date)
+    .map(v => ({ jcd: v.jcd, name: v.name, races: VENUE_DATA[v.jcd].races }));
+  if (!venueList.length) { el.innerHTML = ''; LAST_DAILY = null; return; }
+  const betsByKey = {};
+  venueList.forEach(v => v.races.forEach(race => {
+    if (!race.result) return;
+    const b = DAILY_SIMS[dailySimKey(DATA.date, v.jcd, race.rno, BETS_MODE)];
+    if (b) betsByKey[v.jcd + '|' + race.rno] = b;
+  }));
+  const daily = computeDailyResults(venueList, betsByKey);
+  LAST_DAILY = daily;
+  el.innerHTML = dailyResultsHtml(daily, BETS_MODE === 'ev' ? 'EV順' : '確率順');
+  // まだ未計算の確定レースがあればバックグラウンドで回す。
+  if (daily.collecting) ensureDailySims();
 }
 
 // ===== データ読み込み（raw 直読み＋2分おき再取得） =====
@@ -1363,6 +1992,88 @@ setInterval(() => {
 }, 60000);
 // 2分おきにデータを再取得する（変わったときだけ再描画・再シミュレーション）。
 setInterval(() => { refreshAllData(); }, 120000);
+
+/* ===== 「もちに聞く」AIチャット：UI配線（DOM） ===== */
+// 会話履歴はメモリ保持（直近6件をプロキシへ送る）。
+let mochiChatHistory = []; // {role:'user'|'model', text}
+let mochiChatBusy = false;
+// 今の文脈：開いているレースがあればレース文脈、なければ学習サマリ文脈。
+function mochiCurrentCtx() {
+  if (currentVenueJcd && DATA && SIMS[currentRno]) {
+    const race = DATA.races.find(r => r.rno === currentRno);
+    const s = SIMS[currentRno];
+    if (race && s) {
+      return { kind: 'race', race: race, sim: s.sim, bets: s.bets,
+        confidence: computeConfidence(s.sim),
+        venueName: DATA.venue.name, jcd: DATA.venue.jcd, dateStr: DATA.date,
+        title: DATA.venue.title, learning: LEARNING, daily: LAST_DAILY,
+        cutBoat: cutBoatInfo(race, s.sim, s.bets) };
+    }
+  }
+  return { kind: 'general', learning: LEARNING, daily: LAST_DAILY };
+}
+function mochiContextText(ctx) {
+  if (ctx.kind === 'race') {
+    return buildRaceChatContext(ctx) + '\n' + buildTodayChatContext(ctx.daily);
+  }
+  return buildLearningChatContext(ctx.learning);
+}
+function mochiEscapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function mochiFmtReply(s) {
+  return mochiEscapeHtml(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+}
+function mochiRenderMsgs() {
+  const el = document.getElementById('mochiChatMsgs');
+  el.innerHTML = mochiChatHistory.map(m =>
+    '<div class="' + (m.role === 'user' ? 'text-right' : '') + '">' +
+    '<div class="inline-block max-w-[85%] text-left rounded-2xl px-3 py-2 ' +
+    (m.role === 'user' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-800') + '">' +
+    mochiFmtReply(m.text) + '</div></div>'
+  ).join('');
+  el.scrollTop = el.scrollHeight;
+}
+function mochiRenderChips() {
+  const ctx = mochiCurrentCtx();
+  const chips = suggestChatQuestions(ctx);
+  document.getElementById('mochiChatChips').innerHTML = chips.map(c =>
+    '<button class="mochi-chip text-xs bg-sky-50 border border-sky-200 text-sky-800 rounded-full px-2.5 py-1" data-q="' +
+    mochiEscapeHtml(c) + '">' + mochiEscapeHtml(c) + '</button>').join('');
+  document.querySelectorAll('.mochi-chip').forEach(btn => {
+    btn.addEventListener('click', () => mochiSend(btn.dataset.q));
+  });
+}
+function mochiOpenPanel() {
+  document.getElementById('mochiChatPanel').classList.remove('hidden');
+  mochiRenderChips();
+  if (!mochiChatHistory.length) {
+    mochiChatHistory.push({ role: 'model', text: 'やあ、もちやで。レースのことなら数字を見て答えるで。気になることを聞いてみて。' });
+  }
+  mochiRenderMsgs();
+}
+async function mochiSend(text) {
+  const q = (text != null ? text : document.getElementById('mochiChatInput').value).trim();
+  if (!q || mochiChatBusy) return;
+  document.getElementById('mochiChatInput').value = '';
+  mochiChatHistory.push({ role: 'user', text: q });
+  mochiRenderMsgs();
+  mochiChatBusy = true;
+  mochiChatHistory.push({ role: 'model', text: '考え中…' });
+  mochiRenderMsgs();
+  const ctx = mochiCurrentCtx();
+  const contextText = mochiContextText(ctx);
+  const history = mochiChatHistory.filter(m => m.text !== '考え中…').slice(-6);
+  const res = await askMochiChat(q, contextText, history, { localCtx: ctx });
+  mochiChatHistory.pop(); // 「考え中…」を消す
+  mochiChatHistory.push({ role: 'model', text: res.answer });
+  mochiChatBusy = false;
+  mochiRenderMsgs();
+}
+document.getElementById('mochiChatFab').addEventListener('click', mochiOpenPanel);
+document.getElementById('mochiChatClose').addEventListener('click', () => document.getElementById('mochiChatPanel').classList.add('hidden'));
+document.getElementById('mochiChatSend').addEventListener('click', () => mochiSend());
+document.getElementById('mochiChatInput').addEventListener('keydown', e => { if (e.key === 'Enter') mochiSend(); });
 
 // 初期読み込み：代表場データと venues.json・学習データを並行取得する。
 // venues.json・学習データが読めなくても代表場データだけで動く
