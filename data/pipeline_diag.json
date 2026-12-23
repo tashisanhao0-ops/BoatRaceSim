@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T16:02:00+09:00",
+  "generated_at": "2026-12-23T16:04:00+09:00",
   "date": "2026-12-23",
   "mode": "beforeinfo",
   "venues": {
@@ -44,11 +44,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "5": {
@@ -292,6 +287,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "no_data",
+            "http_status": null,
+            "reason": "未確定（Open API に結果なし）"
           }
         }
       }
@@ -577,9 +577,9 @@
             "reason": "既存JSONを土台にした（racelist未取得）"
           },
           "result": {
-            "status": "no_data",
+            "status": "ok",
             "http_status": null,
-            "reason": "未確定（Open API に結果なし）"
+            "reason": "via openapi"
           }
         }
       }
@@ -671,16 +671,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "beforeinfo": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "展示取得済みのためスキップ"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         }
       }
@@ -717,8 +707,13 @@
           },
           "beforeinfo": {
             "status": "ok",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
+            "http_status": null,
+            "reason": "展示取得済みのためスキップ"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "4": {
@@ -868,9 +863,9 @@
             "reason": "既存JSONを土台にした（racelist未取得）"
           },
           "result": {
-            "status": "no_data",
+            "status": "ok",
             "http_status": null,
-            "reason": "未確定（Open API に結果なし）"
+            "reason": "via openapi"
           }
         },
         "12": {
@@ -997,9 +992,9 @@
             "reason": "既存JSONを土台にした（racelist未取得）"
           },
           "result": {
-            "status": "no_data",
+            "status": "ok",
             "http_status": null,
-            "reason": "未確定（Open API に結果なし）"
+            "reason": "via openapi"
           }
         },
         "3": {
@@ -1031,11 +1026,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "6": {
@@ -1365,9 +1355,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-23T16:02:00+09:00",
-    "last_success_at": "2026-12-23T16:02:00+09:00",
-    "last_exhibition_at": "2026-12-23T16:02:00+09:00",
+    "last_poll_at": "2026-12-23T16:04:00+09:00",
+    "last_success_at": "2026-12-23T16:04:00+09:00",
+    "last_exhibition_at": "2026-12-23T16:04:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
@@ -1380,11 +1370,6 @@
         "jcd": "09",
         "rno": 12,
         "deadline": "16:09"
-      },
-      {
-        "jcd": "13",
-        "rno": 12,
-        "deadline": "16:04"
       },
       {
         "jcd": "15",
@@ -1409,11 +1394,6 @@
         "deadline": "16:09"
       },
       {
-        "jcd": "13",
-        "rno": 12,
-        "deadline": "16:04"
-      },
-      {
         "jcd": "15",
         "rno": 3,
         "deadline": "16:14"
@@ -1429,7 +1409,7 @@
         "deadline": "16:06"
       }
     ],
-    "next_deadline_at": "2026-12-23T16:04:00+09:00",
+    "next_deadline_at": "2026-12-23T16:06:00+09:00",
     "poll_expected_end_at": "2026-12-23T18:22:57+09:00"
   },
   "updated_races": 168
