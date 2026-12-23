@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * tools/test_chat.js — 「もちに聞く」AIチャット（共有キー方式）のテスト。
+ * tools/test_chat.js — 「舟券相談」AIチャット（共有キー方式）のテスト。
  *
  * 使い方: node tools/test_chat.js
  *   repo ルート（~/workspace/boat-sim）から実行すること。
@@ -41,6 +41,9 @@
  *     0件なら「なかった」／計算中表示／一覧の文言（場・R・締切・種類・
  *     数字付き理由）／チップ「今日の注目レースは？」／定型回答／
  *     プロキシ文脈に一覧が入ること。
+ *  C14 表示名は「舟券相談」：「もちに聞く」「もちやで」が残らず、
+ *     ボタンとパネル見出しが「舟券相談」になっていること。
+ *     システムプロンプトにも「もち」を含まないこと（C12-6で確認）。
  */
 'use strict';
 const fs = require('fs');
@@ -565,7 +568,8 @@ check('C12-6 Flash 成功時は回答とモデルを返す', async () => {
     assert.strictEqual(res.json().model, 'gemini-3-flash-preview');
     assert.ok(gotUrl.includes('gemini-3-flash-preview'), gotUrl);
     assert.ok(gotBody.contents[0].parts[0].text.includes('なんで5号艇を切ったの？'), '質問が contents に入る');
-    assert.ok(gotBody.system_instruction.parts[0].text.includes('もち'), 'システムプロンプトに人格');
+    assert.ok(gotBody.system_instruction.parts[0].text.includes('舟券相談'), 'システムプロンプトに舟券相談');
+    assert.ok(!gotBody.system_instruction.parts[0].text.includes('もち'), 'システムプロンプトに「もち」を含まない');
   } finally { restoreFetchAndKey(); }
 });
 check('C12-7 Flash 429 → Lite へフォールバックして回答を返す', async () => {
@@ -712,6 +716,14 @@ check('C13-9 プロキシ文脈に注目レース一覧が入る（レース文�
   // featured を渡さなければ一覧は入らない（既存の呼び出しは壊れない）。
   assert.ok(!chat.buildRaceChatContext(synthCtx()).includes('【今日の注目レース】'));
   assert.ok(!chat.buildLearningChatContext(learningFixture()).includes('【今日の注目レース】'));
+});
+
+check('C14 表示名は「舟券相談」で「もち」の名残がない', () => {
+  assert.ok(html.includes('💬 舟券相談'), 'ボタンとパネル見出しが舟券相談');
+  assert.ok(!html.includes('もちに聞く'), '旧名「もちに聞く」が残っていない');
+  assert.ok(!html.includes('もちやで'), '挨拶の「もちやで」が残っていない');
+  // 挨拶文は名前で名乗らず、レースの数字から答える旨だけを言う。
+  assert.ok(html.includes('レースのことなら数字を見て答えるで'), '挨拶文が残っている');
 });
 
 runChecks();

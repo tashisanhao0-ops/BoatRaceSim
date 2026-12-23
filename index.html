@@ -66,11 +66,11 @@
     <p>舟券は買いません。買うのはユーザー自身です。予想はシミュレーションの結果であり、的中を保証しません。</p>
   </footer>
 
-  <!-- 「もちに聞く」AIチャット（2026-12-23・共有キー方式。APIキーはアプリ内に置かない） -->
-  <button id="mochiChatFab" class="fixed bottom-4 right-4 z-40 bg-sky-600 text-white font-bold text-sm rounded-full px-4 py-2.5 shadow-lg">💬 もちに聞く</button>
+  <!-- 「舟券相談」AIチャット（2026-12-23・共有キー方式。APIキーはアプリ内に置かない） -->
+  <button id="mochiChatFab" class="fixed bottom-4 right-4 z-40 bg-sky-600 text-white font-bold text-sm rounded-full px-4 py-2.5 shadow-lg">💬 舟券相談</button>
   <div id="mochiChatPanel" class="hidden fixed inset-x-0 bottom-0 z-50 mx-auto max-w-md bg-white rounded-t-2xl shadow-2xl border border-sky-200 flex flex-col" style="max-height:75vh">
     <div class="flex items-center justify-between px-3 py-2.5 border-b border-sky-100">
-      <div><span class="font-bold text-sm">💬 もちに聞く</span><span class="text-[11px] text-slate-400 ml-2">レースの数字から答えるで</span></div>
+      <div><span class="font-bold text-sm">💬 舟券相談</span><span class="text-[11px] text-slate-400 ml-2">レースの数字から答えるで</span></div>
       <button id="mochiChatClose" class="text-slate-400 text-lg leading-none px-2" aria-label="閉じる">✕</button>
     </div>
     <div id="mochiChatChips" class="flex gap-1.5 flex-wrap px-3 py-2 border-b border-sky-50"></div>
@@ -751,13 +751,13 @@ function computeConfidence(sim) {
 <script>
 /* ===== UI（ブラウザ専用） ===== */
 /*__MOCHI_CHAT_START__*/
-// 「もちに聞く」AIチャット（2026-12-23・共有キー方式）。
+// 「舟券相談」AIチャット（2026-12-23・共有キー方式）。
 // APIキーはアプリ内に置かない。Vercelのサーバーレス関数 api/chat.js が
 // プロキシになり、GEMINI_API_KEY はサーバー側の環境変数に置く。
 // Vercelプロジェクト名と一致させること（プロジェクトは別途作成）。
 // このブロックは tools/test_chat.js が抽出して Node でテストするため、
 // DOM や他の UI グローバルに依存しない純粋な関数だけを置くこと。
-// （DOM配線はファイル末尾の「もちに聞く」UI配線セクションにある。）
+// （DOM配線はファイル末尾の「舟券相談」UI配線セクションにある。）
 const MOCHI_CHAT_URL = 'https://boatrace-ai-proxy.vercel.app/api/chat';
 const MOCHI_QUOTA_MSG = '今日の無料枠を使い切ったみたい。また明日17時以降に聞いてみて。';
 // あらかじめ学習させる知識（2026-12-23）：較正レビューの要点・場の得意不得意・
@@ -2190,7 +2190,7 @@ setInterval(() => {
 // 2分おきにデータを再取得する（変わったときだけ再描画・再シミュレーション）。
 setInterval(() => { refreshAllData(); }, 120000);
 
-/* ===== 「もちに聞く」AIチャット：UI配線（DOM） ===== */
+/* ===== 「舟券相談」AIチャット：UI配線（DOM） ===== */
 // 会話履歴はメモリ保持（直近6件をプロキシへ送る）。
 let mochiChatHistory = []; // {role:'user'|'model', text}
 let mochiChatBusy = false;
@@ -2259,7 +2259,7 @@ function mochiOpenPanel() {
 // 注目レースはローカル計算。計算中ならその旨を付ける。
 function mochiGreetingText() {
   const f = currentFeaturedList();
-  return 'やあ、もちやで。レースのことなら数字を見て答えるで。気になることを聞いてみて。\n\n' +
+  return 'やあ。レースのことなら数字を見て答えるで。気になることを聞いてみて。\n\n' +
     featuredListText(f, { computing: !FEATURED_STATE.done, computed: FEATURED_STATE.computed });
 }
 // 注目レースの計算が進んだら、最初の挨拶メッセージの一覧を更新する。
