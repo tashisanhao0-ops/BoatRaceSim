@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T07:24:00+09:00",
+  "generated_at": "2026-12-24T07:30:00+09:00",
   "date": "2026-12-24",
   "mode": "beforeinfo",
   "venues": {
@@ -506,8 +506,8 @@
   },
   "aborted_403": true,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-24T07:24:00+09:00",
-    "last_success_at": "2026-12-24T07:24:00+09:00",
+    "last_poll_at": "2026-12-24T07:30:00+09:00",
+    "last_success_at": "2026-12-24T07:30:00+09:00",
     "last_exhibition_at": "2026-12-23T21:52:01+09:00",
     "consecutive_failures": 0,
     "last_error": null,
