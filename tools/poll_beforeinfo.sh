@@ -16,7 +16,7 @@
 #
 # 1回の取得は締切20分以内のレースだけが対象（update_race_data.py の窓）。
 # 対象の場は「当日分の data/races_today_{jcd}.json が存在する場」に絞る。
-# 07:00の出走表ジョブがまだ終わっていない場は対象外になり、その場の
+# 04:00の出走表ジョブがまだ終わっていない場は対象外になり、その場の
 # ファイルが現れた後の tick から自動で拾い始める。ファイルが無い場の
 # 出走表HTML取得（遅い・403の恐れ）に時間を取られないための絞り込み。
 #
@@ -31,7 +31,7 @@
 # 無い）。取得に失敗したら10分（RACELIST_RETRY_SECONDS）だけ間を空けて
 # リトライする（2分おきに連打しない）。取得できたら次の tick からその場を
 # ポーリングする。全場そろったことが確認できたら、この run ではもう試みない。
-# 07:00ジョブと重なった場合の競合は、アトミックな書き込みと前回値保持で
+# 04:00ジョブと重なった場合の競合は、アトミックな書き込みと前回値保持で
 # 吸収する（後勝ちで安全。詳細は update_race_data.py の ensure-racelist
 # のコメントと docs/OPERATIONS.md §4）。
 #
@@ -45,7 +45,7 @@
 # 予定終了時刻を待たずに即座に引き継ぐ。
 # push競合は tools/commit_race_data.sh が pull --rebase＋リトライ1回で
 # 処理し、rebase競合時は origin/main に戻して次のtickで再取得する。
-# 長い出走表 run（07:00 JST・60〜70分）は別 run として並行に走るため、
+# 長い出走表 run（04:00 JST・60〜70分）は別 run として並行に走るため、
 # ポーリングをブロックしない。concurrency グループは使わない（使えば
 # 出走表・結果の run まで直列化／キャンセルしてしまうため。詳細は
 # docs/OPERATIONS.md §4）。
@@ -130,7 +130,7 @@ POLL_FALLBACK_WAIT_SECONDS="${POLL_FALLBACK_WAIT_SECONDS:-300}"
 POLL_SKIP_ALIVE_CHECK="${POLL_SKIP_ALIVE_CHECK:-0}"
 
 # 出走表の自己修復（ensure-racelist）の設定（2026-12-17の教訓）。
-# 07:00の出走表ジョブが不発でも、ポーリングが自力で出走表を取りに行く。
+# 04:00の出走表ジョブが不発でも、ポーリングが自力で出走表を取りに行く。
 #   RACELIST_RETRY_SECONDS: 出走表の取得に失敗したあと、次に試みるまでの
 #     間隔（秒。既定600=10分）。成功したときは次の tick ですぐ次の場を
 #     取りに行く（前進しているため連打ではない）。失敗だけを間引く。
@@ -282,7 +282,8 @@ race_imminent() {
 import datetime, glob, json, sys
 minutes = int(sys.argv[1])
 now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
-today = now.date().isoformat()
+# レース日は 04:00 JST で切り替わる（update_race_data.py の race_day と同じ扱い）。
+today = (now.date() - datetime.timedelta(days=1) if now.hour < 4 else now.date()).isoformat()
 for f in glob.glob("data/races_today_??.json"):
     try:
         d = json.load(open(f))
@@ -446,12 +447,14 @@ if ! wait_for_handover; then
   exit 0
 fi
 
-# 当日分の場ファイルがある場コードだけをカンマ区切りで返す。
-# 日付が当日でないファイル（前日の残り）は対象外。
+# レース日分の場ファイルがある場コードだけをカンマ区切りで返す。
+# 日付がレース日でないファイル（前日の残り）は対象外。
 todays_jcds() {
   python3 -c "
 import datetime, glob, json, os
-today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date().isoformat()
+now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+# レース日は 04:00 JST で切り替わる（update_race_data.py の race_day と同じ扱い）。
+today = (now.date() - datetime.timedelta(days=1) if now.hour < 4 else now.date()).isoformat()
 out = []
 for f in sorted(glob.glob('data/races_today_??.json')):
     try:
@@ -488,7 +491,7 @@ while [ "$(date +%s)" -lt "$END" ]; do
   NEXT_TICK=$(( ((TICK_START / INTERVAL) + 1) * INTERVAL ))
   JCDS=$(todays_jcds)
   if [ -z "$JCDS" ]; then
-    echo "poll tick $TICK: no race data files for today yet; waiting for 07:00 racelist job"
+    echo "poll tick $TICK: no race data files for today yet; waiting for 04:00 racelist job"
     # 出走表待ちでもハートビートを更新・コミットする（2026-12-17の教訓）。
     # fetch が走らない tick でも last_poll_at を更新し、待機中であることを
     # waiting_for_racelist で示す（ウォッチドッグが「待機中」と「死亡」を

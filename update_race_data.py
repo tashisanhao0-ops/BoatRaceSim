@@ -41,7 +41,7 @@ TSV（直前情報の主経路）、Boatrace Open API（結果の主経路）か
   python3 update_race_data.py --mode ensure-racelist
       （出走表の自己修復。今日の開催場のうち出走表ファイルが無い／不完全な
        場を1場だけ取得する。ポーリングの tools/poll_beforeinfo.sh が各 tick
-       の終わりに呼ぶ。07:00ジョブの不発でもポーリングが自力で立ち上がる。
+       の終わりに呼ぶ。04:00ジョブの不発でもポーリングが自力で立ち上がる。
        全場そろっていれば何もせず終了コード0。取得に失敗したら終了コード1）
 
 依存: requests, beautifulsoup4, lxml
@@ -62,6 +62,35 @@ import warnings
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
 JST = datetime.timezone(datetime.timedelta(hours=9))
+
+# レース日の切り替わり時刻（JST）。ボートレースは深夜まで結果を見るため、
+# 暦の日付ではなく 04:00 JST でレース日が切り替わる。
+# 00:00〜03:59 は前日をレース日とする（2026-12-23 導入）。
+# 背景：00:50 のポーリングが暦の新日で出走表を取って new-date ファイルを
+# 書き、アプリが新日に切り替わって前日の結果が見えなくなっていた
+# （2026-12-23 00:50 JST、徳山のファイルが date=2026-12-23 で書き換わった）。
+# 新しい日の出走表は 04:00 JST の racelist 実行で初めて取りに行く。
+# 友達からの要望「2時頃まで結果を見たい」に対応する（04:00 まで見られる）。
+RACE_DAY_ROLLOVER_HOUR = 4
+
+
+def race_day(now_jst=None):
+    """レース日（date）を返す。JST 00:00〜03:59 は前日、04:00 以降は当日。
+    now_jst を渡せばその時刻でのレース日を返す（テスト用）。
+    --date の明示指定がある場合はそちらが優先（resolve_target_date 参照）。"""
+    now = now_jst if now_jst is not None else datetime.datetime.now(JST)
+    day = now.date()
+    if now.hour < RACE_DAY_ROLLOVER_HOUR:
+        day = day - datetime.timedelta(days=1)
+    return day
+
+
+def resolve_target_date(args_date, now_jst=None):
+    """対象日を決める。--date の明示指定があればそれを最優先し、
+    無ければレース日（04:00 JST で切り替わり）を返す。"""
+    if args_date:
+        return datetime.date.fromisoformat(args_date)
+    return race_day(now_jst)
 
 BASE_PC = "https://boatrace.jp/owpc/pc/race"
 BASE_SCHEDULE = "https://boatrace.jp/owpc/pc/race/monthlyschedule"
@@ -1584,7 +1613,7 @@ def _atomic_write_json(data, path):
     検証：JSONとして読めること、日付が意図したものと一致すること、
     races / jcds が意図したものと一致すること（ある場合）。
     検証に失敗したら一時ファイルを消して例外を投げ、既存ファイルは残す。
-    一時ファイル名に PID を入れて、07:00出走表ジョブとポーリングが同時に
+    一時ファイル名に PID を入れて、04:00出走表ジョブとポーリングが同時に
     書いても衝突しないようにする。置換は os.replace（同一ファイルシステム上
     のアトミックなリネーム）で、並行する書き手がいてもファイルが途切れた
     状態にはならない（後勝ち）。
@@ -2293,7 +2322,7 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
 # 全場の取得はシェルが tick ごとに呼ぶことで進む。代表場（丸亀）を先に
 # 取得して data/races_today.json を早く新しくする。
 # 取得は update_venue(mode="racelist") と同じ経路（前回値保持あり）。
-# 07:00ジョブと重なった場合の競合は、アトミックな書き込み
+# 04:00ジョブと重なった場合の競合は、アトミックな書き込み
 # （_atomic_write_json）と前回値保持で吸収する（後勝ちで安全。出走表は
 # 日中に変わらず、展示データは前回値として引き継がれるため。push の競合は
 # commit_race_data.sh が処理する）。
@@ -2410,7 +2439,7 @@ def parse_args(argv=None):
                             "ensure-racelist", "next-due"],
                    help="取得モード")
     p.add_argument("--date", default=None,
-                   help="対象日 YYYY-MM-DD（省略時は当日 JST）")
+                   help="対象日 YYYY-MM-DD（省略時はレース日。04:00 JST で切り替わり）")
     p.add_argument("--jcd", default=None,
                    help="場コード（2桁）。カンマ区切りで複数指定可。"
                         "省略時は月間スケジュールから当日の開催場を全て取得する")
@@ -2475,13 +2504,13 @@ def run_next_due(date, jcd_arg, out_dir, now_jst):
 
 def main(argv=None):
     args = parse_args(argv)
-    if args.date:
-        date = datetime.date.fromisoformat(args.date)
-    else:
-        date = datetime.datetime.now(JST).date()
+    now_jst = datetime.datetime.now(JST)
+    # --date が無ければレース日（04:00 JST で切り替わり）を使う。
+    # 00:00〜03:59 のポーリングは前日分として動き、新しい日の出走表は
+    # 04:00 の racelist 実行まで取りに行かない。
+    date = resolve_target_date(args.date, now_jst)
     date_str = date.strftime("%Y-%m-%d")
     state = FetchState()
-    now_jst = datetime.datetime.now(JST)
 
     if args.mode == "next-due":
         # 通信なし：ローカルの出走表ファイルだけから次作業までの秒数を出す。
