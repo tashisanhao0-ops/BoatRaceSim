@@ -36,6 +36,11 @@
  *     バリデーション（空・長すぎ）、キー未設定時の config エラー、
  *     Flash 429 → Lite へのフォールバック、全部429 → quota エラー、
  *     CORS ヘッダー、OPTIONS 204。
+ *  C13 今日の注目レース：自信（A・top3sum順・最大2件）／荒れ（逃げの弱さ
+ *     または高EVの穴・荒れスコア順・最大2件）／重複排除／確定済み除外／
+ *     0件なら「なかった」／計算中表示／一覧の文言（場・R・締切・種類・
+ *     数字付き理由）／チップ「今日の注目レースは？」／定型回答／
+ *     プロキシ文脈に一覧が入ること。
  */
 'use strict';
 const fs = require('fs');
@@ -63,7 +68,8 @@ const chat = new Function(chatBlock[1] + '\n' + underEvFn + '\n' +
   ' cutBoatInfoFor, cutReasonText,' +
   ' betPickReasons, buildRaceChatContext, buildLearningChatContext,' +
   ' buildTodayChatContext, bigHitsOf, findMentionedBoat, localChatReply,' +
-  ' askMochiChat, suggestChatQuestions, isUnderEv100 };')();
+  ' askMochiChat, suggestChatQuestions, isUnderEv100,' +
+  ' selectFeaturedRaces, featuredRaceLine, featuredListText };')();
 const chatHandler = require(path.join(ROOT, 'api/chat.js'));
 
 // ---- フィクスチャ：徳山9R（2026-12-23）の実データに近い合成データ ----
@@ -592,6 +598,120 @@ check('C12-8 全部429 → quota エラー（429）', async () => {
     assert.strictEqual(res.json().error, 'quota');
     assert.ok(res.json().message.includes('無料枠を使い切った'), res.json().message);
   } finally { restoreFetchAndKey(); }
+});
+
+// ---- C13: 今日の注目レース ----
+// 候補フィクスチャ：自信3件（うち1件は上限2件で切れる）・荒れ3件（同）・
+// 確定済み1件（除外）・自信と荒れの両方に該当する1件（重複排除の確認用）。
+function featuredCandidates() {
+  return [
+    { jcd: '18', venue: '徳山', rno: 9, deadline: '12:37', top3sum: 0.52, boat1win: 0.68, grade: 'A', maxEvHole: null, holeCombo: null, holeProb: null, holeOdds: null, result: null },
+    { jcd: '01', venue: '桐生', rno: 3, deadline: '11:02', top3sum: 0.48, boat1win: 0.62, grade: 'A', maxEvHole: null, holeCombo: null, holeProb: null, holeOdds: null, result: null },
+    { jcd: '15', venue: '丸亀', rno: 5, deadline: '13:10', top3sum: 0.46, boat1win: 0.61, grade: 'A', maxEvHole: null, holeCombo: null, holeProb: null, holeOdds: null, result: null },
+    { jcd: '06', venue: '浜名湖', rno: 7, deadline: '13:45', top3sum: 0.30, boat1win: 0.42, grade: 'C', maxEvHole: null, holeCombo: null, holeProb: null, holeOdds: null, result: null },
+    { jcd: '07', venue: '蒲郡', rno: 2, deadline: '10:50', top3sum: 0.28, boat1win: 0.38, grade: 'C', maxEvHole: 4.5, holeCombo: '3-5-1', holeProb: 0.03, holeOdds: 150.0, result: null },
+    { jcd: '03', venue: '江戸川', rno: 4, deadline: '11:30', top3sum: 0.40, boat1win: 0.55, grade: 'B', maxEvHole: 12.4, holeCombo: '2-3-6', holeProb: 0.035, holeOdds: 354.3, result: null },
+    { jcd: '19', venue: '下関', rno: 6, deadline: '12:00', top3sum: 0.55, boat1win: 0.70, grade: 'A', maxEvHole: null, holeCombo: null, holeProb: null, holeOdds: null, result: { trifecta: '1-2-3', payout: 1250, finish: [1, 2, 3, 4, 5, 6] } },
+    { jcd: '13', venue: '尼崎', rno: 8, deadline: '14:20', top3sum: 0.50, boat1win: 0.65, grade: 'A', maxEvHole: 6.0, holeCombo: '4-2-5', holeProb: 0.02, holeOdds: 300.0, result: null },
+  ];
+}
+check('C13-1 自信レース：Aが top3sum 順に最大2件（3件目以降は切れる）', () => {
+  const f = chat.selectFeaturedRaces(featuredCandidates());
+  // top3sum順：徳山 0.52、尼崎 0.50、桐生 0.48、丸亀 0.46 → 上位2件は徳山・尼崎。
+  assert.strictEqual(f.confident.length, 2);
+  assert.strictEqual(f.confident[0].venue, '徳山');
+  assert.strictEqual(f.confident[0].rno, 9);
+  assert.strictEqual(f.confident[1].venue, '尼崎');
+  assert.ok(!f.confident.some(c => c.venue === '桐生'), 'top3sum が低い桐生は切れる');
+  assert.ok(!f.confident.some(c => c.venue === '丸亀'), 'top3sum が一番低い丸亀は切れる');
+});
+check('C13-2 荒れレース：荒れスコア順に最大2件（逃げの弱さ＋高EVの穴）', () => {
+  const f = chat.selectFeaturedRaces(featuredCandidates());
+  // 荒れスコア：蒲郡 (1-0.38)+(1-0.28)+0.5=1.84、江戸川 (1-0.55)+(1-0.40)+0.5=1.55、
+  // 浜名湖 (1-0.42)+(1-0.30)=1.28 → 上位2件は蒲郡・江戸川。
+  assert.strictEqual(f.rough.length, 2);
+  assert.strictEqual(f.rough[0].venue, '蒲郡');
+  assert.strictEqual(f.rough[1].venue, '江戸川');
+  assert.ok(!f.rough.some(c => c.venue === '浜名湖'), 'スコアが一番低い浜名湖は切れる');
+});
+check('C13-2b 逃げの弱さだけのレースも荒れに入る（EV無し）', () => {
+  const cands = [{ jcd: '06', venue: '浜名湖', rno: 7, deadline: '13:45', top3sum: 0.30, boat1win: 0.42, grade: 'C', maxEvHole: null, holeCombo: null, holeProb: null, holeOdds: null, result: null }];
+  const f = chat.selectFeaturedRaces(cands);
+  assert.strictEqual(f.rough.length, 1);
+  assert.strictEqual(f.rough[0].venue, '浜名湖');
+  const line = chat.featuredRaceLine(f.rough[0], 'rough');
+  assert.ok(line.includes('逃げが怪しく'), line);
+});
+check('C13-2c 高EVの穴だけのレースも荒れに入る（逃げは堅い）', () => {
+  const cands = [{ jcd: '03', venue: '江戸川', rno: 4, deadline: '11:30', top3sum: 0.40, boat1win: 0.55, grade: 'B', maxEvHole: 12.4, holeCombo: '2-3-6', holeProb: 0.035, holeOdds: 354.3, result: null }];
+  const f = chat.selectFeaturedRaces(cands);
+  assert.strictEqual(f.rough.length, 1);
+  const line = chat.featuredRaceLine(f.rough[0], 'rough');
+  assert.ok(line.includes('EV 12.4'), line);
+  assert.ok(line.includes('2-3-6'), line);
+});
+check('C13-3 重複排除：自信と荒れの両方に該当するレースは自信だけに入る', () => {
+  const f = chat.selectFeaturedRaces(featuredCandidates());
+  assert.ok(f.confident.some(c => c.venue === '尼崎'), '尼崎は自信に入る');
+  assert.ok(!f.rough.some(c => c.venue === '尼崎'), '尼崎は荒れに入らない');
+});
+check('C13-4 確定済みのレースは選ばれない', () => {
+  const f = chat.selectFeaturedRaces(featuredCandidates());
+  assert.ok(!f.confident.some(c => c.venue === '下関'), '確定済みの下関は自信に入らない');
+  assert.ok(!f.rough.some(c => c.venue === '下関'), '確定済みの下関は荒れに入らない');
+});
+check('C13-5 0件なら「なかった」と正直に言う／計算中ならその旨を付ける', () => {
+  const empty = chat.featuredListText({ confident: [], rough: [] });
+  assert.ok(empty.includes('特に注目するレースはなかった'), empty);
+  assert.ok(!empty.includes('計算中'), empty);
+  const computing0 = chat.featuredListText({ confident: [], rough: [] }, { computing: true, computed: 0 });
+  assert.ok(computing0.includes('計算中'), computing0);
+  const computingSome = chat.featuredListText({ confident: [], rough: [] }, { computing: true, computed: 5 });
+  assert.ok(computingSome.includes('特に注目するレースはなかった'), computingSome);
+  assert.ok(computingSome.includes('まだ計算中'), computingSome);
+});
+check('C13-6 一覧の文言：場・R・締切・種類・数字付き理由・番号付き', () => {
+  const f = chat.selectFeaturedRaces(featuredCandidates());
+  const t = chat.featuredListText(f);
+  assert.ok(t.includes('【今日の注目レース】'), t);
+  assert.ok(t.includes('1. 【自信】徳山 9R（締切12:37）'), t);
+  assert.ok(t.includes('1号艇の1着率68.0%'), t);
+  assert.ok(t.includes('本命信頼度A'), t);
+  assert.ok(t.includes('2. 【自信】尼崎 8R（締切14:20）'), t);
+  assert.ok(t.includes('1号艇の1着率65.0%'), t);
+  assert.ok(t.includes('3. 【荒れ】蒲郡 2R（締切10:50）'), t);
+  assert.ok(t.includes('1号艇の1着率38.0%'), t);
+  assert.ok(t.includes('EV 4.5'), t);
+  assert.ok(t.includes('4. 【荒れ】江戸川 4R（締切11:30）'), t);
+  assert.ok(t.includes('EV 12.4'), t);
+});
+check('C13-7 チップに「今日の注目レースは？」が入る（レース有り・無し両方）', () => {
+  assert.ok(chat.suggestChatQuestions(synthCtx()).includes('今日の注目レースは？'));
+  assert.ok(chat.suggestChatQuestions({}).includes('今日の注目レースは？'));
+});
+check('C13-8 定型回答：「今日の注目レースは？」で一覧を返す／無ければ「なかった」', () => {
+  const ctx = synthCtx();
+  ctx.featured = chat.selectFeaturedRaces(featuredCandidates());
+  const a = chat.localChatReply('今日の注目レースは？', ctx);
+  assert.ok(a.includes('【今日の注目レース】'), a);
+  assert.ok(a.includes('徳山 9R'), a);
+  assert.ok(a.includes('蒲郡 2R'), a);
+  const b = chat.localChatReply('今日の注目レースは？', synthCtx());
+  assert.ok(b.includes('特に注目するレースはなかった'), b);
+});
+check('C13-9 プロキシ文脈に注目レース一覧が入る（レース文脈・汎用文脈）', () => {
+  const ctx = synthCtx();
+  ctx.featured = chat.selectFeaturedRaces(featuredCandidates());
+  const raceCtx = chat.buildRaceChatContext(ctx);
+  assert.ok(raceCtx.includes('【今日の注目レース】'), raceCtx);
+  assert.ok(raceCtx.includes('徳山 9R'), raceCtx);
+  assert.ok(raceCtx.includes('江戸川 4R'), raceCtx);
+  const generalCtx = chat.buildLearningChatContext(learningFixture(), ctx.featured);
+  assert.ok(generalCtx.includes('【今日の注目レース】'), generalCtx);
+  assert.ok(generalCtx.includes('蒲郡 2R'), generalCtx);
+  // featured を渡さなければ一覧は入らない（既存の呼び出しは壊れない）。
+  assert.ok(!chat.buildRaceChatContext(synthCtx()).includes('【今日の注目レース】'));
+  assert.ok(!chat.buildLearningChatContext(learningFixture()).includes('【今日の注目レース】'));
 });
 
 runChecks();
