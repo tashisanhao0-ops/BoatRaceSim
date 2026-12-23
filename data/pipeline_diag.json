@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T21:44:01+09:00",
+  "generated_at": "2026-12-23T21:46:00+09:00",
   "date": "2026-12-23",
   "mode": "beforeinfo",
   "venues": {
@@ -1070,11 +1070,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "10": {
@@ -1084,14 +1079,9 @@
             "reason": "既存JSONを土台にした（racelist未取得）"
           },
           "beforeinfo": {
-            "status": "no_exhibition",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
-          },
-          "odds": {
             "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
+            "http_status": 200,
+            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
           }
         },
         "11": {
@@ -1099,11 +1089,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "12": {
@@ -1300,9 +1285,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-23T21:44:01+09:00",
-    "last_success_at": "2026-12-23T21:44:01+09:00",
-    "last_exhibition_at": "2026-12-23T21:24:01+09:00",
+    "last_poll_at": "2026-12-23T21:46:00+09:00",
+    "last_success_at": "2026-12-23T21:46:00+09:00",
+    "last_exhibition_at": "2026-12-23T21:46:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
@@ -1312,7 +1297,13 @@
         "deadline": "21:53"
       }
     ],
-    "exhibition_fetched": [],
+    "exhibition_fetched": [
+      {
+        "jcd": "20",
+        "rno": 10,
+        "deadline": "21:53"
+      }
+    ],
     "next_deadline_at": "2026-12-23T21:53:00+09:00",
     "poll_expected_end_at": "2026-12-23T22:00:00+09:00"
   },
