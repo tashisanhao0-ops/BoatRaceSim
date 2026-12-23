@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-24T07:19:18+09:00",
+  "generated_at": "2026-12-24T07:24:00+09:00",
   "date": "2026-12-24",
   "mode": "beforeinfo",
   "venues": {
     "01": {
       "name": "桐生",
-      "title": "",
+      "title": "第20回ボートピアなんぶ杯 南部町長賞競走・最終日",
       "status": "ok",
       "races": {
         "1": {
@@ -96,7 +96,7 @@
     },
     "02": {
       "name": "戸田",
-      "title": "",
+      "title": "マスターズリーグ第9戦・最終日",
       "status": "ok",
       "races": {
         "1": {
@@ -187,7 +187,7 @@
     },
     "06": {
       "name": "浜名湖",
-      "title": "",
+      "title": "本命戦日刊スポーツウインターカップニッカン・コム杯・5日目",
       "status": "ok",
       "races": {
         "1": {
@@ -278,7 +278,7 @@
     },
     "08": {
       "name": "常滑",
-      "title": "",
+      "title": "中日ドラゴンズ杯・3日目",
       "status": "ok",
       "races": {
         "1": {
@@ -369,8 +369,94 @@
     },
     "09": {
       "name": "津",
-      "status": "aborted_403",
-      "races": {}
+      "title": "高麗人参 機能性表示食品 神秘の健康力杯・6日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "10": {
       "name": "三国",
@@ -420,8 +506,8 @@
   },
   "aborted_403": true,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-24T07:19:18+09:00",
-    "last_success_at": "2026-12-24T07:19:18+09:00",
+    "last_poll_at": "2026-12-24T07:24:00+09:00",
+    "last_success_at": "2026-12-24T07:24:00+09:00",
     "last_exhibition_at": "2026-12-23T21:52:01+09:00",
     "consecutive_failures": 0,
     "last_error": null,
@@ -430,5 +516,5 @@
     "next_deadline_at": "2026-12-24T10:16:00+09:00",
     "poll_expected_end_at": "2026-12-24T08:05:00+09:00"
   },
-  "updated_races": 48
+  "updated_races": 60
 }
