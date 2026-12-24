@@ -1,6 +1,6 @@
 {
   "date": "2026-12-24",
-  "last_updated": "2026-12-24T15:59:50+09:00",
+  "last_updated": "2026-12-24T16:07:27+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -652,7 +652,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 2,
@@ -698,7 +698,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 4,
@@ -721,7 +721,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 5,
@@ -744,7 +744,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 6,
@@ -770,7 +770,15 @@
           "tilt": null
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 13.0,
+        "condition": null,
+        "wind_speed": 1,
+        "wind_dir": "北東",
+        "wind_class": "head",
+        "water_temp": 15.0,
+        "wave": 1
+      },
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -1185,7 +1193,7 @@
           "5-6-4": 312.6,
           "6-5-4": 446.5
         },
-        "updated_at": "2026-12-24T15:54:12+09:00"
+        "updated_at": "2026-12-24T16:06:00+09:00"
       }
     },
     {
