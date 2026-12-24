@@ -1,6 +1,6 @@
 {
   "date": "2026-12-24",
-  "last_updated": "2026-12-24T20:38:14+09:00",
+  "last_updated": "2026-12-24T21:04:03+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -6139,15 +6139,35 @@
         }
       ],
       "weather": {
-        "temp": 7.0,
+        "temp": 5,
         "condition": "晴",
-        "wind_speed": 8,
-        "wind_dir": "北西",
-        "wind_class": "tail",
-        "water_temp": 9.0,
-        "wave": 9
+        "wind_speed": 3,
+        "wind_dir": "北北東",
+        "water_temp": 9,
+        "wave": 2
       },
-      "result": null,
+      "result": {
+        "finish": [
+          3,
+          1,
+          6,
+          5,
+          2,
+          4
+        ],
+        "payout": 17500,
+        "trifecta": "3-1-6",
+        "kimarite": "まくり",
+        "weather": {
+          "temp": 5,
+          "condition": "晴",
+          "wind_speed": 3,
+          "wind_dir": "北北東",
+          "water_temp": 9,
+          "wave": 2,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": true,
