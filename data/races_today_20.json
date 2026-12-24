@@ -1,6 +1,6 @@
 {
   "date": "2026-12-24",
-  "last_updated": "2026-12-24T19:53:46+09:00",
+  "last_updated": "2026-12-24T19:54:57+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -2401,15 +2401,35 @@
         }
       ],
       "weather": {
-        "temp": 12.0,
-        "condition": null,
+        "temp": 12,
+        "condition": "曇り",
         "wind_speed": 2,
-        "wind_dir": "東",
-        "wind_class": "tail",
-        "water_temp": 14.0,
+        "wind_dir": "東南東",
+        "water_temp": 14,
         "wave": 2
       },
-      "result": null,
+      "result": {
+        "finish": [
+          2,
+          1,
+          4,
+          3,
+          5,
+          6
+        ],
+        "payout": 1050,
+        "trifecta": "2-1-4",
+        "kimarite": "差し",
+        "weather": {
+          "temp": 12,
+          "condition": "曇り",
+          "wind_speed": 2,
+          "wind_dir": "東南東",
+          "water_temp": 14,
+          "wave": 2,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -2609,7 +2629,7 @@
               "finish": 6
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.84,
           "exhibition_st": 0.05,
           "exhibition_f": false,
           "tilt": -0.5
@@ -2668,7 +2688,7 @@
               "finish": 3
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.86,
           "exhibition_st": 0.07,
           "exhibition_f": false,
           "tilt": null
@@ -2727,7 +2747,7 @@
               "finish": 5
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.84,
           "exhibition_st": 0.16,
           "exhibition_f": false,
           "tilt": null
@@ -2786,7 +2806,7 @@
               "finish": 3
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.75,
           "exhibition_st": 0.09,
           "exhibition_f": true,
           "tilt": null
@@ -2831,7 +2851,7 @@
               "finish": 2
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.94,
           "exhibition_st": 0.06,
           "exhibition_f": false,
           "tilt": -0.5
@@ -2890,7 +2910,7 @@
               "finish": 5
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.9,
           "exhibition_st": 0.04,
           "exhibition_f": true,
           "tilt": -0.5
@@ -3033,7 +3053,7 @@
           "5-6-4": 603.7,
           "6-5-4": 1055.0
         },
-        "updated_at": "2026-12-24T19:52:00+09:00"
+        "updated_at": "2026-12-24T19:54:01+09:00"
       }
     },
     {
