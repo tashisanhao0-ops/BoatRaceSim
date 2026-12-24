@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T21:04:00+09:00",
+  "generated_at": "2026-12-24T21:19:22+09:00",
   "date": "2026-12-24",
   "mode": "beforeinfo",
   "venues": {
@@ -1080,6 +1080,16 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "10": {
@@ -1300,15 +1310,27 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-24T21:04:00+09:00",
-    "last_success_at": "2026-12-24T21:04:00+09:00",
-    "last_exhibition_at": "2026-12-24T20:56:01+09:00",
+    "last_poll_at": "2026-12-24T21:19:22+09:00",
+    "last_success_at": "2026-12-24T21:19:22+09:00",
+    "last_exhibition_at": "2026-12-24T21:19:22+09:00",
     "consecutive_failures": 0,
     "last_error": null,
-    "fetched": [],
-    "exhibition_fetched": [],
+    "fetched": [
+      {
+        "jcd": "20",
+        "rno": 9,
+        "deadline": "21:27"
+      }
+    ],
+    "exhibition_fetched": [
+      {
+        "jcd": "20",
+        "rno": 9,
+        "deadline": "21:27"
+      }
+    ],
     "next_deadline_at": "2026-12-24T21:27:00+09:00",
-    "poll_expected_end_at": "2026-12-24T21:05:00+09:00"
+    "poll_expected_end_at": "2026-12-24T22:00:00+09:00"
   },
   "updated_races": 168
 }
