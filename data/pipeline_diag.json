@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T22:00:58+09:00",
+  "generated_at": "2026-12-24T22:26:38+09:00",
   "date": "2026-12-24",
   "mode": "results",
   "venues": {
@@ -1784,9 +1784,9 @@
             "reason": "既存JSONを土台にした（racelist未取得）"
           },
           "result": {
-            "status": "no_data",
+            "status": "ok",
             "http_status": null,
-            "reason": "未確定（Open API に結果なし）"
+            "reason": "via openapi"
           }
         },
         "11": {
