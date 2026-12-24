@@ -1,6 +1,6 @@
 {
   "date": "2026-12-24",
-  "last_updated": "2026-12-24T18:26:34+09:00",
+  "last_updated": "2026-12-24T18:28:27+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -2197,8 +2197,8 @@
         2,
         3,
         4,
-        5,
-        6
+        6,
+        5
       ],
       "boats": [
         {
@@ -2219,8 +2219,8 @@
           "boat_no": 81,
           "boat_quinella": 39.34,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.83,
+          "exhibition_st": 0.09,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -2242,8 +2242,8 @@
           "boat_no": 32,
           "boat_quinella": 40.0,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.88,
+          "exhibition_st": 0.04,
           "exhibition_f": false,
           "tilt": null
         },
@@ -2265,8 +2265,8 @@
           "boat_no": 58,
           "boat_quinella": 26.85,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.93,
+          "exhibition_st": 0.05,
           "exhibition_f": false,
           "tilt": null
         },
@@ -2288,8 +2288,8 @@
           "boat_no": 12,
           "boat_quinella": 36.07,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.88,
+          "exhibition_st": 0.16,
           "exhibition_f": false,
           "tilt": null
         },
@@ -2311,8 +2311,8 @@
           "boat_no": 79,
           "boat_quinella": 25.93,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.85,
+          "exhibition_st": 0.07,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -2334,8 +2334,8 @@
           "boat_no": 41,
           "boat_quinella": 29.75,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.89,
+          "exhibition_st": 0.15,
           "exhibition_f": false,
           "tilt": -0.5
         }
