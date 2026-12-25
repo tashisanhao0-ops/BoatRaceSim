@@ -2078,10 +2078,17 @@ function renderDailyResults() {
     BETS_MODE === 'mochi' ? '厳選（試験導入）' : '確率順',
     BETS_MODE === 'mochi', mochiTotal);
   // 本日の成績のタブ（2026-12-25）：レース詳細のトグルと同じ切り替え。
-  const dp = document.getElementById('dailyProbBtn');
-  if (dp) dp.addEventListener('click', () => setBetsMode('prob'));
-  const dm = document.getElementById('dailyMochiBtn');
-  if (dm) dm.addEventListener('click', () => setBetsMode('mochi'));
+  // 委譲で1回だけ配線する。集計中は renderDailyResults が2レースごとに
+  // innerHTML を作り直すため、ボタン直付けだとタップの瞬間に要素が
+  // 差し替わってクリックが消えることがある（「押しても反応しない」原因）。
+  if (!el._dailyToggleBound) {
+    el._dailyToggleBound = true;
+    el.addEventListener('click', (e) => {
+      const t = (e.target && e.target.closest) ? e.target.closest('#dailyProbBtn, #dailyMochiBtn') : null;
+      if (!t) return;
+      setBetsMode(t.id === 'dailyMochiBtn' ? 'mochi' : 'prob');
+    });
+  }
   // まだ未計算の確定レースがあればバックグラウンドで回す。
   if (daily.collecting) ensureDailySims();
 }
