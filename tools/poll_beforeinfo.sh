@@ -447,6 +447,48 @@ if ! wait_for_handover; then
   exit 0
 fi
 
+# レース日（04:00 JST で切り替わる。update_race_data.py の race_day と同じ扱い）。
+race_day_str() {
+  python3 -c "
+import datetime
+now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+today = now.date() - datetime.timedelta(days=1) if now.hour < 4 else now.date()
+print(today.isoformat())
+"
+}
+
+# プッシュ通知の対象リストが当日分でなければ作り直す（2026-12-24）。
+# 出走表がそろった後の最初の tick で1回だけ走る（約15秒）。
+# 対象リストは data/push_targets.json（公開データ。購読情報は含まない）。
+push_targets_stale() {
+  python3 -c "
+import json, sys
+try:
+    d = json.load(open('data/push_targets.json'))
+except Exception:
+    print(1); sys.exit(0)
+print(0 if d.get('date') == '''$(race_day_str)''' else 1)
+"
+}
+
+# プッシュ通知（2026-12-24）：送信タイミングが来た対象レースを
+# Vercel の /api/send-push 経由で送る。判定と POST は
+# tools/send_push_notifications.py が行う（重複防止は Vercel 側の
+# dedupKey）。PUSH_TRIGGER_SECRET が無ければ何もしない。
+# 失敗してもポーリングは止めない（|| true）。送信先の Vercel 側が
+# 未設定でも、このスクリプトは終了コード 0 で終える。
+maybe_push_notify() {
+  if [ -z "${PUSH_TRIGGER_SECRET:-}" ]; then
+    return 0
+  fi
+  if [ "$(push_targets_stale)" = 1 ]; then
+    echo "poll tick $TICK: computing push targets for $(race_day_str)"
+    node tools/compute_push_targets.js --date "$(race_day_str)" || true
+  fi
+  python3 tools/send_push_notifications.py || true
+  return 0
+}
+
 # レース日分の場ファイルがある場コードだけをカンマ区切りで返す。
 # 日付がレース日でないファイル（前日の残り）は対象外。
 todays_jcds() {
@@ -569,6 +611,9 @@ while [ "$(date +%s)" -lt "$END" ]; do
       echo "poll tick $TICK: $CONSEC_FAIL consecutive failures; failing the job so the next hourly run restarts it" >&2
       exit 1
     fi
+    # プッシュ通知（2026-12-24）：送信タイミングが来た対象レースがあれば
+    # Vercel 経由で送る。失敗してもポーリングは止めない。
+    maybe_push_notify
   fi
   # 出走表の自己修復（2026-12-17の教訓）：07:00ジョブが不発でも、ポーリングが
   # 自力で出走表を取りに行く。1 tick に1場だけ取得する（tick をブロックしない）。
