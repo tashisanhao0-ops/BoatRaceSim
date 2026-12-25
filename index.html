@@ -1496,6 +1496,11 @@ function resultProb(sim, trifecta) {
 
 function renderRace() {
   const race = DATA.races.find(r => r.rno === currentRno);
+  // SIMS が無いレースは描けない（2026-12-25：一覧だけ見ている回では
+  // runAll が走っておらず SIMS が空のため、setBetsMode から呼ばれると
+  // ここで落ちて本日の成績のタブごと動かなくなる。レース画面は隠れて
+  // いるので描画を飛ばしてよい）。
+  if (!race || !SIMS[race.rno]) return;
   const s = SIMS[race.rno];
   const sim = s.sim, bets = s.bets;
   // 本命信頼度（2026-12-18）：シムの集中度から荒れにくさを示す。A/B/C。
