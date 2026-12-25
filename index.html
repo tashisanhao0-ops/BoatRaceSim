@@ -551,11 +551,11 @@ function enforceCaps(bets, combos) {
   }
   return bets;
 }
-// もち流（2026-12-25・試験導入）：買うレースを絞るモード。
+// 厳選（2026-12-25・試験導入）：買うレースを絞るモード。
 // top3sum（上位3つの3連単の確率合計）の帯で買う・見送りを決める。
 const MOCHI_TOP3SUM_MIN = 0.40;
 const MOCHI_TOP3SUM_MAX = 0.45;
-// もち流の見送り理由（2026-12-25・試験導入）：決定的な1行文。
+// 厳選の見送り理由（2026-12-25・試験導入）：決定的な1行文。
 // top3sum >= 0.45：集中しすぎて1発の配当が大きいレース（徳山9R 12/23の例：
 // トップ1-3-6が29.8%だが上位3つの合計は0.593と高く、見送ったレースで
 // 2-3-6・36,290円が出た）。top3sum < 0.40：トップの確率が低く、逃げも
@@ -570,16 +570,16 @@ function mochiSkipReason(sim, conf) {
   const topTxt = 'トップの' + top.combo + 'が' + (top.prob * 100).toFixed(1) + '%';
   if (top3sum >= MOCHI_TOP3SUM_MAX) {
     return topTxt + 'だが、上位3つの3連単の確率合計は' + top3sum.toFixed(3) +
-      'と高い。1発の配当が大きいレースだが、もち流の条件（0.40〜0.45）からは外れるため見送り。';
+      'と高い。1発の配当が大きいレースだが、厳選の条件（0.40〜0.45）からは外れるため見送り。';
   }
   return topTxt + 'しかなく、上位3つの合計も' + top3sum.toFixed(3) +
     'と低い。1号艇の1着率' + (boat1win * 100).toFixed(1) +
-    '%で逃げが決まりにくいレース。もち流は見送り。';
+    '%で逃げが決まりにくいレース。厳選は見送り。';
 }
 function generateBets(race, sim, mode) {
   // mode: 'prob'（既定）= オッズがあっても確率順で上位6点を選ぶ。
   // 'ev' = オッズがあれば期待値で並べ替える（EV・オッズは表示用に残す）。
-  // 'mochi' = もち流（2026-12-25・試験導入）。買うレースを絞る。
+  // 'mochi' = 厳選（2026-12-25・試験導入）。買うレースを絞る。
   //   フォーメーション条件のレースは8点、top3sum 0.40〜0.45 のレースは
   //   確率順6点、それ以外は見送り（bets: []・total: 0・skip: true）。
   //   EV順は2026-12-25にトグルから外れたが、エンジンの 'ev' パスと
@@ -588,7 +588,7 @@ function generateBets(race, sim, mode) {
   // 較正レビュー（全場1,000レース到達）で既定を 'prob' に切り替えた。
   // 根拠：12/19-22の600レースで確率順は的中率28.0%・回収率62.9%、
   // EV順は15.3%・43.9%。EV順はトグルに残す。学習記録（record_learning.js）
-  // は mode 'prob' を明示的に渡す。もち流は mode 'mochi' を渡す。
+  // は mode 'prob' を明示的に渡す。厳選は mode 'mochi' を渡す。
   // オッズ（修正6件目）：race.odds.trifecta があれば期待値で並べ替える。
   // 期待値 = 確率 × オッズ。低確率の高オッズ（宝くじ的な買い目）が上位に
   // 来ないよう、候補は確率 1.0% 以上に絞る（1万回試行で100回以上＝統計的に
@@ -630,7 +630,7 @@ function generateBets(race, sim, mode) {
     return { bets: fbets, total: 800, evRanked: hasOdds && mode === 'ev', mode: mode,
       formation: { axis: formation.axis, pairSum: formation.pairSum, ratio: formation.ratio } };
   }
-  // もち流（2026-12-25・試験導入）：フォーメーション条件のレースは上で
+  // 厳選（2026-12-25・試験導入）：フォーメーション条件のレースは上で
   // 8点を返している。ここに来るのはフォーメーションでないレース。
   // top3sum 0.40〜0.45 のレースだけ確率順6点を買い、それ以外は見送り。
   // 見送りは bets: []・total: 0・skip: true で返し、理由を skipReason に入れる。
@@ -819,7 +819,7 @@ const MOCHI_QUOTA_MSG = '今日の無料枠を使い切ったみたい。また�
 // あらかじめ学習させる知識（2026-12-23）：較正レビューの要点・場の得意不得意・
 // 注記の意味・レース日の切り替わり。文脈に毎回入れる（コンパクトに）。
 const MOCHI_KNOWLEDGE = [
-  '買い目は既定で確率順。2026-12-22の較正レビューで、12/19-22の600レースで確率順が的中率28.0%・回収率62.9%、EV順は15.3%・43.9%だったため、確率順を既定にした。EV順は2026-12-25にトグルから外れ、「もち流（試験導入）」に置き換わった。もち流は買うレースを約11%に絞る。',
+  '買い目は既定で確率順。2026-12-22の較正レビューで、12/19-22の600レースで確率順が的中率28.0%・回収率62.9%、EV順は15.3%・43.9%だったため、確率順を既定にした。EV順は2026-12-25にトグルから外れ、「厳選（試験導入）」に置き換わった。厳選は買うレースを約11%に絞る。',
   '本命信頼度Aは12/18以降の実績で17.0%（較正時は34.2%だったが崩壊）。B 18.0%・C 11.6%で、AとBの差はほとんどない。参考程度に見る。',
   'フォーメーションは上位2艇の1・2着確率合計0.45〜0.60のときに8点800円で出す（試験導入）。',
   '差し（2コース）が弱い。12/15-22の1,084レースで的中率5.7%。逃げが23.9%で最多。',
@@ -875,7 +875,7 @@ function cutBoatInfo(race, sim, bets) {
   });
   return best;
 }
-// もち流の展開説明（2026-12-25・試験導入）：AI不要・シム出力から決定的に生成。
+// 厳選の展開説明（2026-12-25・試験導入）：AI不要・シム出力から決定的に生成。
 // 構成は①展開（シナリオ分布上位2つ）、②軸の根拠（1号艇1着率・場の逃げ率・
 // スコア・展示ST）、③買い目の根拠、④切った艇（最上位コンボ＋確率＋順位＋理由）。
 // 見送りレースは bets.skipReason をそのまま返す。DOM や他の UI グローバルに
@@ -884,7 +884,7 @@ const MOCHI_SCENARIO_LABEL = { escape: '逃げ', course2: '2差し', course3: '3
   course4: '4まくり', course5: '5まくり差し', course6: '6' };
 function mochiExplanation(race, sim, bets, conf) {
   if (!race || !sim || !bets || !bets.bets) return '';
-  if (bets.skip) return bets.skipReason || 'もち流は見送り。';
+  if (bets.skip) return bets.skipReason || '厳選は見送り。';
   const lines = [];
   // ①展開：シナリオ分布上位2つ。
   const scen = sim.scenario || {};
@@ -984,7 +984,7 @@ function buildRaceChatContext(input) {
     '／4まくり' + mochiPct(scen.course4 || 0) +
     '／5まくり差し' + mochiPct(scen.course5 || 0) +
     '／6' + mochiPct(scen.course6 || 0));
-  lines.push('【買い目】' + (bets.mode === 'ev' ? '期待値順' : (bets.mode === 'mochi' ? 'もち流（試験導入）' : '確率順')) +
+  lines.push('【買い目】' + (bets.mode === 'ev' ? '期待値順' : (bets.mode === 'mochi' ? '厳選（試験導入）' : '確率順')) +
     (bets.formation ? '・フォーメーション（8点800円・軸' + bets.formation.axis.join('・') +
       '号艇・1・2着確率合計' + mochiPct(bets.formation.pairSum) + '）'
       : '・100円×' + bets.bets.length + '点・合計' + bets.total + '円'));
@@ -1245,7 +1245,7 @@ function localChatReply(question, ctx) {
   }
   // 買い目の理由（艇の言及より先に判定する。「なんでこの買い目」には艇番号が無いことが多い）
   if (race && sim && bets && /(買い目|なんでこの|どうしてこの|理由|なんでこう)/.test(q)) {
-    const lines = ['このレースの買い目は' + (bets.mode === 'ev' ? '期待値順' : (bets.mode === 'mochi' ? 'もち流（試験導入）' : '確率順')) +
+    const lines = ['このレースの買い目は' + (bets.mode === 'ev' ? '期待値順' : (bets.mode === 'mochi' ? '厳選（試験導入）' : '確率順')) +
       'で' + bets.bets.length + '点やで。上位3点はこうなってる。'];
     betPickReasons(race, sim, bets).slice(0, 3).forEach(r => lines.push(r));
     lines.push('確率は1万回シミュレーションの出現割合や。オッズは締切直前のもの（ある場合のみ）。');
@@ -1318,7 +1318,7 @@ function localChatReply(question, ctx) {
   // デフォルト：プロキシに繋がらなかったときの要約（ローカル回答）。
   if (race && sim && bets) {
     const lines = ['（プロキシに繋がらへんかったから、ローカルの数字で答えるで）',
-      'このレースの買い目は' + (bets.mode === 'ev' ? '期待値順' : (bets.mode === 'mochi' ? 'もち流（試験導入）' : '確率順')) +
+      'このレースの買い目は' + (bets.mode === 'ev' ? '期待値順' : (bets.mode === 'mochi' ? '厳選（試験導入）' : '確率順')) +
       'で' + bets.bets.length + '点やで。'];
     betPickReasons(race, sim, bets).slice(0, 3).forEach(r => lines.push(r));
     return lines.join('\n');
@@ -1394,9 +1394,9 @@ let currentRno = 1;
 let currentSeed = null;
 
 // 買い目の並べ替えモード（2026-12-18：確率順／EV順の切り替え。
-// 2026-12-25：EV順はトグルから外し、「確率順／もち流」に置き換えた。
-// もち流は試験導入。ユーザーが2026-12-25 10:39に承認）。
-// 'prob'（既定）= オッズがあっても確率順。'mochi' = もち流（買うレースを絞る）。
+// 2026-12-25：EV順はトグルから外し、「確率順／厳選」に置き換えた。
+// 厳選は試験導入。ユーザーが2026-12-25 10:39に承認）。
+// 'prob'（既定）= オッズがあっても確率順。'mochi' = 厳選（買うレースを絞る）。
 // 1つの場に絞って厚く賭ける使い方では的中率が大事なため、2026-12-22の
 // 較正レビュー（全場1,000レース到達）で既定を 'prob' にした。
 // 選択は localStorage に保存し、再読込後も維持する。
@@ -1588,7 +1588,7 @@ function renderRace() {
   // 実行されるため、参照する新しい関数は test_app_learning.js にも切り出すこと
   // （mochiExplanation は MOCHI_CHAT ブロックから切り出す）。
   const modeLabel = bets.mode === 'mochi'
-    ? '<span class="text-[11px] font-normal text-violet-700 ml-1">もち流（試験導入）</span>'
+    ? '<span class="text-[11px] font-normal text-violet-700 ml-1">厳選（試験導入）</span>'
     : bets.mode === 'prob'
     ? '<span class="text-[11px] font-normal text-slate-400 ml-1">確率順</span>'
     : (bets.evRanked
@@ -1599,11 +1599,11 @@ function renderRace() {
   const modeToggle =
     '<div class="flex rounded-full border border-sky-300 overflow-hidden text-xs shrink-0" role="group" aria-label="買い目の並べ替え">' +
     '<button id="modeProbBtn" class="px-2.5 py-1 ' + probBtnCls + '">確率順</button>' +
-    '<button id="modeMochiBtn" class="px-2.5 py-1 ' + mochiBtnCls + '">もち流</button></div>';
+    '<button id="modeMochiBtn" class="px-2.5 py-1 ' + mochiBtnCls + '">厳選</button></div>';
 
   // フォーメーション（2026-12-18）：通常の6点とは見た目で区別する。
   // 「フォーメーション」バッジ＋「12-12-全」形式の表記＋注釈を出す。
-  // もち流の見送り（2026-12-25）：買い目が無いレースは「見送り」バッジを出す。
+  // 厳選の見送り（2026-12-25）：買い目が無いレースは「見送り」バッジを出す。
   const isFormation = !!bets.formation;
   const isSkip = !!bets.skip;
   const skipBadge = isSkip
@@ -1640,14 +1640,14 @@ function renderRace() {
       ' ／ 買い目' + bets.bets.length + '点（' + bets.total.toLocaleString() + '円）' + (hit ? ' → 払戻 ¥' + res.payout.toLocaleString() + '（買っていた場合）' : ' → 払戻 0円（買っていた場合）') + '</div></div>'
     : '<div class="bg-white rounded-xl border p-3 mt-3 text-sm text-slate-500">結果はまだありません。</div>';
 
-  // もち流の見立て（2026-12-25・試験導入）：買うレースは mochiExplanation
+  // 厳選の見立て（2026-12-25・試験導入）：買うレースは mochiExplanation
   // （①展開②軸の根拠③買い目の根拠④切った艇）、見送りレースは skipReason。
   // 見送ったレースで万馬券（1万円以上）が出た場合は「見送りは当たらないから
   // ではなく条件に合わないから」と正直に書く。表示だけの処理で、買い目・
   // 学習記録・並べ替えには触らない。
   const mochiBox = bets.mode === 'mochi'
     ? '<div class="text-xs text-violet-900 bg-violet-50 border border-violet-200 rounded-lg px-2.5 py-2 mb-1.5 leading-relaxed whitespace-pre-line">' +
-      '<span class="font-bold">もち流の見立て（試験導入）</span>\n' +
+      '<span class="font-bold">厳選の見立て（試験導入）</span>\n' +
       mochiExplanation(race, sim, bets, conf).replace(/&/g, '&amp;').replace(/</g, '&lt;') +
       (isSkip && res && res.payout >= 10000
         ? '\n結果は' + res.trifecta + 'で¥' + res.payout.toLocaleString() +
@@ -1916,7 +1916,7 @@ function computeDailyResults(venueList, betsByKey) {
       if (!b) return;
       computed++;
       cost += b.total;
-      // もち流（2026-12-25）：見送りレースは bets が空で cost 0。買ったレース数と
+      // 厳選（2026-12-25）：見送りレースは bets が空で cost 0。買ったレース数と
       // 見送りレース数も数える（確率順モードでは全レースが「買った」になる）。
       if (b.bets && b.bets.length) bought++; else skipped++;
       if (b.bets.some(x => x.combo === race.result.trifecta)) {
@@ -1941,9 +1941,9 @@ function computeDailyResults(venueList, betsByKey) {
     collecting: rows.some(r => r.collecting) };
 }
 // 「本日の成績」セクションの HTML（360px 対応：1場2行のコンパクト表示）。
-// modeLabel: '確率順' / 'もち流（試験導入）'（見出しに明記する）。
+// modeLabel: '確率順' / '厳選（試験導入）'（見出しに明記する）。
 // isMochi: true のとき買ったレース数・見送りレース数を出す。
-// mochiTotal: 学習記録の summary.mochi（もち流の累計）。あれば累計行を出す。
+// mochiTotal: 学習記録の summary.mochi（厳選の累計）。あれば累計行を出す。
 function dailyResultsHtml(daily, modeLabel, isMochi, mochiTotal) {
   const pct1 = (h, f) => f ? ((h / f * 100).toFixed(1) + '%') : '—';
   const rec1 = (p, c) => c ? ((p / c * 100).toFixed(0) + '%') : '—';
@@ -1961,18 +1961,18 @@ function dailyResultsHtml(daily, modeLabel, isMochi, mochiTotal) {
   }).join('');
   const t = daily.total;
   const mochiLine = (isMochi && mochiTotal)
-    ? '<div class="text-xs text-violet-700 bg-violet-50 rounded px-2 py-1.5 mt-1">もち流の累計（導入後の学習記録 ' +
+    ? '<div class="text-xs text-violet-700 bg-violet-50 rounded px-2 py-1.5 mt-1">厳選の累計（導入後の学習記録 ' +
       mochiTotal.records + 'レース）：買った ' + mochiTotal.bought + 'レース・的中 ' +
       mochiTotal.hits + '（' + pct1(mochiTotal.hits, mochiTotal.bought) +
       '）・回収率 ' + rec1(mochiTotal.total_payout, mochiTotal.total_cost) + '</div>'
     : '';
-  // 本日の成績のタブ（2026-12-25）：一覧画面から確率順／もち流を切り替える。
+  // 本日の成績のタブ（2026-12-25）：一覧画面から確率順／厳選を切り替える。
   // レース詳細のトグルと同じ setBetsMode を呼ぶ（配線は renderDailyResults）。
   const probCls = isMochi ? 'bg-white text-slate-600 border border-slate-300' : 'bg-sky-600 text-white';
   const mochiCls = isMochi ? 'bg-sky-600 text-white' : 'bg-white text-slate-600 border border-slate-300';
   const modeToggle = '<span class="inline-flex rounded-full overflow-hidden text-[11px] font-bold shrink-0">' +
     '<button id="dailyProbBtn" class="px-2 py-0.5 ' + probCls + '">確率順</button>' +
-    '<button id="dailyMochiBtn" class="px-2 py-0.5 ' + mochiCls + '">もち流</button></span>';
+    '<button id="dailyMochiBtn" class="px-2 py-0.5 ' + mochiCls + '">厳選</button></span>';
   return '<div class="flex justify-between items-center gap-2"><h3 class="font-bold text-sm">📊 本日の成績（' + modeLabel + '）</h3>' + modeToggle + '</div>' +
     '<div class="text-[11px] text-slate-400 mb-1">買っていた場合の数字です。結果が出たレースだけ集計しています。</div>' +
     rowsHtml +
@@ -2072,10 +2072,10 @@ function renderDailyResults() {
   }));
   const daily = computeDailyResults(venueList, betsByKey);
   LAST_DAILY = daily;
-  // もち流の累計（2026-12-25）：学習記録の summary.mochi があれば表示する。
+  // 厳選の累計（2026-12-25）：学習記録の summary.mochi があれば表示する。
   const mochiTotal = (LEARNING && LEARNING.summary) ? LEARNING.summary.mochi : null;
   el.innerHTML = dailyResultsHtml(daily,
-    BETS_MODE === 'mochi' ? 'もち流（試験導入）' : '確率順',
+    BETS_MODE === 'mochi' ? '厳選（試験導入）' : '確率順',
     BETS_MODE === 'mochi', mochiTotal);
   // 本日の成績のタブ（2026-12-25）：レース詳細のトグルと同じ切り替え。
   const dp = document.getElementById('dailyProbBtn');
