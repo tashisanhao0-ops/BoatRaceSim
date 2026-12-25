@@ -1,6 +1,6 @@
 {
   "date": "2026-12-25",
-  "last_updated": "2026-12-25T14:00:08+09:00",
+  "last_updated": "2026-12-25T14:04:44+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -4735,15 +4735,35 @@
         }
       ],
       "weather": {
-        "temp": 9.0,
-        "condition": null,
-        "wind_speed": 1,
-        "wind_dir": "北西",
-        "wind_class": "head",
-        "water_temp": 9.0,
-        "wave": 1
+        "temp": 9,
+        "condition": "雨",
+        "wind_speed": 0,
+        "wind_dir": "無風",
+        "water_temp": 9,
+        "wave": 0
       },
-      "result": null,
+      "result": {
+        "finish": [
+          1,
+          4,
+          3,
+          5,
+          2,
+          6
+        ],
+        "payout": 790,
+        "trifecta": "1-4-3",
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 9,
+          "condition": "雨",
+          "wind_speed": 0,
+          "wind_dir": "無風",
+          "water_temp": 9,
+          "wave": 0,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -5408,7 +5428,7 @@
         "wave": 1
       },
       "result": null,
-      "prev_inside_win": false,
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": null,
@@ -5725,7 +5745,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": 0.5
         },
         {
           "waku": 3,
@@ -5979,7 +5999,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 6,
@@ -6069,7 +6089,15 @@
           "tilt": null
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 9.0,
+        "condition": null,
+        "wind_speed": 0,
+        "wind_dir": "無風",
+        "wind_class": null,
+        "water_temp": 9.0,
+        "wave": 0
+      },
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
