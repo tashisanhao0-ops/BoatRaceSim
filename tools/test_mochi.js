@@ -83,9 +83,10 @@ const chat = new Function(scenLabel[0] + '\n' + chatFns +
   '\n; return { mochiExplanation, cutBoatInfo };')();
 
 // ---- 本日の成績の純粋関数を読む ----
-const dailyFns = extractFunction(html, 'computeDailyResults') + '\n' +
+const dailyFns = extractFunction(html, 'isCancelledRace') + '\n' +
+  extractFunction(html, 'computeDailyResults') + '\n' +
   extractFunction(html, 'dailyResultsHtml');
-const daily = new Function(dailyFns + '\n; return { computeDailyResults, dailyResultsHtml };')();
+const daily = new Function(dailyFns + '\n; return { isCancelledRace, computeDailyResults, dailyResultsHtml };')();
 
 // ---- 合成レース・合成シム ----
 // 2連対率は 1・2 号艇が上位になるよう置く。フォーメーションの軸選びが 1・2 になる。
@@ -460,6 +461,39 @@ check('M10-4 本日の成績に確率順／厳選のタブがある（2026-12-25
   assert.ok(hMochi.includes('id="dailyProbBtn"'), '厳選表示でも確率順タブ');
   assert.ok(hMochi.includes('id="dailyMochiBtn"'), '厳選表示でも厳選タブ');
   assert.ok(hMochi.includes('本日の成績（厳選（試験導入））'), '見出しは厳選');
+});
+
+check('M10-5 中止レース：締切から120分以上結果が無いレースは中止になり、場は確定になる（2026-12-25）', () => {
+  // 大村 12/25 の再現：1〜4Rは結果あり、5〜12Rは結果なし・締切を過ぎている。
+  const deadlines = ['15:17', '15:53', '16:26', '16:55', '17:22', '17:51', '18:18', '18:46', '19:16', '19:48', '20:16', '20:45'];
+  const races = [];
+  for (let rno = 1; rno <= 12; rno++) {
+    races.push(rno <= 4
+      ? { rno: rno, deadline: deadlines[rno - 1], result: { finish: [1, 2, 3, 4, 5, 6], trifecta: '1-2-3', payout: 1000, kimarite: '逃げ' } }
+      : { rno: rno, deadline: deadlines[rno - 1], result: null });
+  }
+  const venues = [{ jcd: '24', name: '大村', races: races }];
+  const betsByKey = {};
+  for (let rno = 1; rno <= 4; rno++) {
+    betsByKey['24|' + rno] = { bets: [{ combo: '1-2-3', prob: 0.05, odds: null, ev: null, adjusted: false }],
+      total: 600, evRanked: false, mode: 'prob', formation: null };
+  }
+  // 23:00（12Rの締切20:45から135分後）なら5〜12Rは全て中止。
+  const now = new Date(2026, 11, 25, 23, 0, 0);
+  const d = daily.computeDailyResults(venues, betsByKey, '2026-12-25', now);
+  assert.strictEqual(d.rows[0].finished, 4, '結果ありは4レース');
+  assert.strictEqual(d.rows[0].cancelled, 8, '中止は8レース');
+  assert.strictEqual(d.rows[0].done, true, '結果4＋中止8＝12で確定');
+  assert.strictEqual(d.total.cancelled, 8);
+  const h = daily.dailyResultsHtml(d, '確率順');
+  assert.ok(h.includes('確定'), '確定と表示');
+  assert.ok(h.includes('中止 8'), '中止8と表示');
+  // 境界：締切から119分ではまだ中止にならない。120分で中止。
+  assert.strictEqual(daily.isCancelledRace({ deadline: '19:16', result: null }, '2026-12-25', new Date(2026, 11, 25, 21, 15, 0)), false, '119分ではまだ中止でない');
+  assert.strictEqual(daily.isCancelledRace({ deadline: '19:16', result: null }, '2026-12-25', new Date(2026, 11, 25, 21, 16, 0)), true, '120分で中止');
+  assert.strictEqual(daily.isCancelledRace({ deadline: '19:16', result: { trifecta: '1-2-3' } }, '2026-12-25', now), false, '結果があれば中止でない');
+  assert.strictEqual(daily.isCancelledRace({ result: null }, '2026-12-25', now), false, '締切が無ければ中止でない');
+  assert.strictEqual(daily.isCancelledRace({ deadline: '19:16', result: null }, null, now), false, '日付が無ければ中止でない');
 });
 
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);

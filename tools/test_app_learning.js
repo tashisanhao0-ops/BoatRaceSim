@@ -94,7 +94,7 @@ const mochiFns = (chatBlock[1].match(/const MOCHI_SCENARIO_LABEL = \{[\s\S]*?\};
    'cutBoatInfoFor', 'cutBoatInfo', 'mochiExplanation']
   .map(n => extractFunction(chatBlock[1], n)).join('\n');
 // 本日の成績（2026-12-23）：純粋関数を切り出してテストする。
-const dailyFns = extractFunction(html, 'computeDailyResults') + '\n' + extractFunction(html, 'dailyResultsHtml');
+const dailyFns = extractFunction(html, 'isCancelledRace') + '\n' + extractFunction(html, 'computeDailyResults') + '\n' + extractFunction(html, 'dailyResultsHtml');
 const uiPreamble = `
 const WAKU_COLOR = { 1: 'w1', 2: 'w2', 3: 'w3', 4: 'w4', 5: 'w5', 6: 'w6' };
 const NIGHTER_JCDS = { '01': 1, '07': 1, '12': 1, '15': 1, '19': 1, '20': 1, '24': 1 };
