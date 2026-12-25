@@ -1456,10 +1456,12 @@ function renderTabs() {
   el.innerHTML = DATA.races.map(race => {
     const s = SIMS[race.rno];
     const hit = s && race.result && s.bets.bets.some(b => b.combo === race.result.trifecta);
+    // 中止レース（2026-12-25）：結果が無いまま締切から120分以上経ったレース。
+    const cancelled = isCancelledRace(race, DATA.date, new Date());
     const badge = race.result
       ? (hit ? '<span class="text-[10px] bg-emerald-500 text-white px-1 rounded">的中</span>'
              : '<span class="text-[10px] bg-slate-400 text-white px-1 rounded">ハズレ</span>')
-      : '';
+      : (cancelled ? '<span class="text-[10px] bg-red-500 text-white px-1 rounded">中止</span>' : '');
     // 本命信頼度グレード（2026-12-18）：タブに小さく表示し、勝負レースを探しやすくする。
     const conf = s ? computeConfidence(s.sim) : null;
     const confTxt = conf
@@ -1635,6 +1637,9 @@ function renderRace() {
   const hit = res && bets.bets.some(b => b.combo === res.trifecta);
   // 出目確率（2026-12-24）：結果の3連単にシムが付けていた確率。sim が無ければ表示しない。
   const resProb = res ? resultProb(sim, res.trifecta) : null;
+  // 中止レース（2026-12-25）：結果が無いまま締切から120分以上経ったレースは
+  // 「結果はまだありません」ではなく中止と表示する。買っていた場合、舟券は返還される。
+  const cancelled = isCancelledRace(race, DATA.date, new Date());
   const resHtml = res
     ? '<div class="bg-white rounded-xl border p-3 mt-3 ' + (hit ? 'border-emerald-300' : 'border-slate-200') + '">' +
       '<div class="font-bold text-sm">結果：' + res.trifecta + '（3連単 ¥' + res.payout.toLocaleString() + '）' +
@@ -1643,6 +1648,8 @@ function renderRace() {
       '<div class="text-xs text-slate-500 mt-1">着順：' + res.finish.join(' - ') +
       ' ／ 決まり手：' + (res.kimarite || '未取得') +
       ' ／ 買い目' + bets.bets.length + '点（' + bets.total.toLocaleString() + '円）' + (hit ? ' → 払戻 ¥' + res.payout.toLocaleString() + '（買っていた場合）' : ' → 払戻 0円（買っていた場合）') + '</div></div>'
+    : cancelled
+    ? '<div class="bg-white rounded-xl border border-red-200 p-3 mt-3 text-sm text-red-700">このレースは中止になりました。結果はありません。買っていた場合、舟券は返還されます。</div>'
     : '<div class="bg-white rounded-xl border p-3 mt-3 text-sm text-slate-500">結果はまだありません。</div>';
 
   // 厳選の見立て（2026-12-25・試験導入）：買うレースは mochiExplanation
@@ -1924,11 +1931,27 @@ function venueCellHtml(v, data, nowMin, stale) {
 //   finished: 結果のあるレース数。computed: シム済み（betsByKey にある）
 //   確定レース数。done: 全12レースが終わり全て集計済み。
 //   collecting: 確定レースのうち未集計がある（バックグラウンド集計中）。
-function computeDailyResults(venueList, betsByKey) {
+// 中止レースの判定（2026-12-25）：結果が無く、締切から120分以上経ったレース。
+// 120分はポーリングの結果拾いの上限（update_race_data.py）と同じで、
+// それを過ぎても結果が無いレースは中止・順延かデータが来ないレース。
+// 結果が後から入れば result が付くため、中止表示は自動で消える。
+// dateStr はレースの日付（'2026-12-25'）。締切・日付が無ければ中止にしない。
+function isCancelledRace(race, dateStr, now) {
+  if (!race || race.result || !race.deadline || !dateStr || !now) return false;
+  const dm = race.deadline.match(/^(\d{1,2}):(\d{2})$/);
+  const dd = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!dm || !dd) return false;
+  const dl = new Date(+dd[1], +dd[2] - 1, +dd[3], +dm[1], +dm[2]);
+  return (now.getTime() - dl.getTime()) >= 120 * 60 * 1000;
+}
+function computeDailyResults(venueList, betsByKey, dateStr, now) {
   const rows = venueList.map(v => {
-    let finished = 0, computed = 0, hits = 0, cost = 0, payout = 0, bought = 0, skipped = 0;
+    let finished = 0, computed = 0, hits = 0, cost = 0, payout = 0, bought = 0, skipped = 0, cancelled = 0;
     (v.races || []).forEach(race => {
-      if (!race.result) return;
+      if (!race.result) {
+        if (isCancelledRace(race, dateStr, now)) cancelled++;
+        return;
+      }
       finished++;
       const b = betsByKey[v.jcd + '|' + race.rno];
       if (!b) return;
@@ -1945,15 +1968,16 @@ function computeDailyResults(venueList, betsByKey) {
     const total = (v.races || []).length;
     return { jcd: v.jcd, name: v.name, finished: finished, total: total,
       computed: computed, hits: hits, cost: cost, payout: payout,
-      bought: bought, skipped: skipped,
-      done: total > 0 && finished === total && computed === finished,
+      bought: bought, skipped: skipped, cancelled: cancelled,
+      done: total > 0 && finished + cancelled === total && computed === finished,
       collecting: computed < finished };
   });
   const t = rows.reduce((a, r) => ({
     finished: a.finished + r.finished, computed: a.computed + r.computed,
     hits: a.hits + r.hits, cost: a.cost + r.cost, payout: a.payout + r.payout,
     bought: a.bought + r.bought, skipped: a.skipped + r.skipped,
-  }), { finished: 0, computed: 0, hits: 0, cost: 0, payout: 0, bought: 0, skipped: 0 });
+    cancelled: a.cancelled + r.cancelled,
+  }), { finished: 0, computed: 0, hits: 0, cost: 0, payout: 0, bought: 0, skipped: 0, cancelled: 0 });
   return { rows: rows, total: t,
     done: rows.length > 0 && rows.every(r => r.done),
     collecting: rows.some(r => r.collecting) };
@@ -1968,14 +1992,15 @@ function dailyResultsHtml(daily, modeLabel, isMochi, mochiTotal) {
   const rowsHtml = daily.rows.map(r => {
     const status = r.done ? '<span class="text-emerald-600 font-bold">確定</span>'
       : (r.collecting ? '<span class="text-amber-600">集計中</span>'
-        : r.finished + '/' + r.total + ' 終了');
+        : r.finished + '/' + r.total + ' 終了' + (r.cancelled ? '・中止 ' + r.cancelled : ''));
     return '<div class="border-b border-slate-100 py-1.5 last:border-0">' +
       '<div class="flex justify-between text-xs"><span class="font-bold">' + r.name +
       '</span><span>' + status + '</span></div>' +
       '<div class="text-xs text-slate-600">的中 ' + r.hits + '/' + r.finished +
       '（' + pct1(r.hits, r.finished) + '）・コスト ¥' + r.cost.toLocaleString() +
       '・払戻 ¥' + r.payout.toLocaleString() + '・回収率 ' + rec1(r.payout, r.cost) +
-      (isMochi ? '・買った ' + r.bought + '・見送り ' + r.skipped : '') + '</div></div>';
+      (isMochi ? '・買った ' + r.bought + '・見送り ' + r.skipped : '') +
+      (r.cancelled ? '・中止 ' + r.cancelled : '') + '</div></div>';
   }).join('');
   const t = daily.total;
   const mochiLine = (isMochi && mochiTotal)
@@ -2000,6 +2025,7 @@ function dailyResultsHtml(daily, modeLabel, isMochi, mochiTotal) {
     '<div class="text-xs text-slate-600 mt-0.5">コスト ¥' + t.cost.toLocaleString() +
     '・払戻 ¥' + t.payout.toLocaleString() +
     (isMochi ? '・買った ' + t.bought + 'レース・見送り ' + t.skipped + 'レース' : '') +
+    (t.cancelled ? '・中止 ' + t.cancelled + 'レース' : '') +
     (daily.collecting ? '（集計中）' : '') + '</div>' + mochiLine;
 }
 
@@ -2088,7 +2114,8 @@ function renderDailyResults() {
     const b = DAILY_SIMS[dailySimKey(DATA.date, v.jcd, race.rno, BETS_MODE)];
     if (b) betsByKey[v.jcd + '|' + race.rno] = b;
   }));
-  const daily = computeDailyResults(venueList, betsByKey);
+  // 中止判定のため日付と現在時刻も渡す（2026-12-25）。
+  const daily = computeDailyResults(venueList, betsByKey, DATA.date, new Date());
   LAST_DAILY = daily;
   // 厳選の累計（2026-12-25）：学習記録の summary.mochi があれば表示する。
   const mochiTotal = (LEARNING && LEARNING.summary) ? LEARNING.summary.mochi : null;
