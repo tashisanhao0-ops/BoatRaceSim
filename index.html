@@ -1660,6 +1660,19 @@ function renderRace() {
         : '') + '</div>'
     : '';
 
+  // 厳選の結論を冒頭にも出す（2026-12-25）：見立ては買い目セクションの
+  // 下の方にあるため、レース詳細の冒頭（逃げ率の下）で買う／見送りだけ
+  // 先に読めるようにする。1〜2行の短い行にする。
+  const mochiTopLine = bets.mode === 'mochi'
+    ? '<div class="text-xs font-bold text-violet-800 bg-violet-50 border border-violet-200 rounded-lg px-2.5 py-1.5 mt-2">' +
+      (isSkip
+        ? '厳選：見送り — ' + (bets.skipReason || '条件に合わないため見送り。').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        : isFormation
+          ? '厳選：買う — フォーメーション ' + bets.formation.axis[0] + bets.formation.axis[1] + '-' + bets.formation.axis[0] + bets.formation.axis[1] + '-全 8点・800円'
+          : '厳選：買う — 確率順6点・600円（トップ ' + (displayBets[0] ? displayBets[0].combo + ' ' + pct(displayBets[0].prob) : '—') + '）') +
+      '</div>'
+    : '';
+
   document.getElementById('raceDetail').innerHTML =
     '<section class="bg-white rounded-xl border border-sky-100 p-3 mb-3">' +
       '<div class="flex items-center gap-2 flex-wrap">' +
@@ -1675,7 +1688,7 @@ function renderRace() {
       '</div>' +
       '<div class="text-xs text-slate-500 mt-2">逃げ率 ' + pct(sim.escapeRate) + '（1コース勝率の基準' + (VENUE_ESCAPE_BASE * 100).toFixed(1).replace(/\.0$/, '') + '%から調整）・' +
       '決まり手の内訳：逃げ ' + pct(scen.escape) + '／2差し ' + pct(scen.course2) + '／3まくり系 ' + pct(scen.course3) +
-      '／4まくり ' + pct(scen.course4) + '／5まくり差し ' + pct(scen.course5) + '／6 ' + pct(scen.course6) + '</div>' +
+      '／4まくり ' + pct(scen.course4) + '／5まくり差し ' + pct(scen.course5) + '／6 ' + pct(scen.course6) + '</div>' + mochiTopLine +
       '<button id="rerollBtn" class="mt-2 text-xs bg-sky-600 text-white px-3 py-1.5 rounded-full">🎲 もう一度回す（10,000回）</button>' +
       '<span class="text-[11px] text-slate-400 ml-2">試行回数 ' + sim.n.toLocaleString() + '回・シード ' + s.seed + '</span>' +
     '</section>' +
