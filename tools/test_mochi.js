@@ -1,24 +1,24 @@
 #!/usr/bin/env node
 /**
- * tools/test_mochi.js — もち流買い目モード M6（2026-12-25・試験導入）のテスト。
+ * tools/test_mochi.js — 厳選買い目モード M6（2026-12-25・試験導入）のテスト。
  *
  * 使い方: node tools/test_mochi.js
  *   repo ルート（~/workspace/boat-sim）から実行すること。
  *
  * 検証すること:
- *  M1 フォーメーション条件のレースはもち流でも 8点・800円（mode 'mochi'）。
+ *  M1 フォーメーション条件のレースは厳選でも 8点・800円（mode 'mochi'）。
  *  M2 top3sum 0.40〜0.45 のレースは確率順6点・600円（mode 'mochi'）。
  *  M3 top3sum < 0.40 のレースは見送り（bets []・total 0・skip: true・理由付き）。
  *  M4 top3sum >= 0.45 のレースは見送り（フォーメーションでない場合）。
  *  M5 境界値：top3sum ちょうど 0.40 は買う、ちょうど 0.45 は見送り。
- *  M6 もち流は確率順モードの買い目を変えない（generateBets 'prob' は従来通り）。
+ *  M6 厳選は確率順モードの買い目を変えない（generateBets 'prob' は従来通り）。
  *  M7 見送り理由の文面：低い方は「トップの〜しかなく」、高い方は
  *     「1発の配当が大きいレース」と入る。
  *  M8 展開説明 mochiExplanation：買うレースは①展開②軸の根拠③買い目の根拠
  *     ④切った艇の4要素、見送りレースは skipReason をそのまま返す。
  *  M9 学習記録：prediction.mochi（tier・買う/見送り・点数・掛け金・コスト・
  *     買い目）が同一レコードに入り、summary.mochi が累計を集計する。
- *  M10 本日の成績：もち流モードで買ったレース数・見送りレース数が出る。
+ *  M10 本日の成績：厳選モードで買ったレース数・見送りレース数が出る。
  *     確率順モードの表示は変わらない。
  *
  * 根拠：1,415レース（12/16-24）のバックテストで M6 は訓練99.4%・
@@ -163,8 +163,8 @@ function formationSim() {
     scores: scores, n: 10000 };
 }
 
-// ---- M1: フォーメーション条件のレースはもち流でも 8点・800円 ----
-check('M1 フォーメーション条件のレースはもち流でも 8点・800円', () => {
+// ---- M1: フォーメーション条件のレースは厳選でも 8点・800円 ----
+check('M1 フォーメーション条件のレースは厳選でも 8点・800円', () => {
   const bets = engine.generateBets(synthRace(), formationSim(), 'mochi');
   assert.strictEqual(bets.mode, 'mochi', `mode=${bets.mode}`);
   assert.strictEqual(bets.bets.length, 8, `bets=${bets.bets.length}`);
@@ -234,7 +234,7 @@ check('M5-2 top3sum ちょうど 0.45 は見送り', () => {
 });
 
 // ---- M6: 確率順モードは変わらない ----
-check('M6 確率順モードの買い目は従来通り（もち流の追加で変わらない）', () => {
+check('M6 確率順モードの買い目は従来通り（厳選の追加で変わらない）', () => {
   const sim = top3Sim(0.25, 0.12, 0.05);
   const bets = engine.generateBets(synthRace(), sim, 'prob');
   assert.strictEqual(bets.mode, 'prob');
@@ -403,7 +403,7 @@ function dailyBets(jcd, entries) {
   });
   return m;
 }
-check('M10-1 もち流モードで買ったレース数・見送りレース数が出る', () => {
+check('M10-1 厳選モードで買ったレース数・見送りレース数が出る', () => {
   const venues = [dailyVenue('18', '徳山', [
     { rno: 1, trifecta: '1-2-3', payout: 1500 },
     { rno: 2, trifecta: '1-2-4', payout: 2000 },
@@ -421,8 +421,8 @@ check('M10-1 もち流モードで買ったレース数・見送りレース数�
   assert.strictEqual(d.total.hits, 2, `hits=${d.total.hits}`);
   assert.strictEqual(d.total.cost, 1400, `cost=${d.total.cost}`);
   assert.strictEqual(d.total.payout, 37790, `payout=${d.total.payout}`);
-  const h = daily.dailyResultsHtml(d, 'もち流（試験導入）', true, null);
-  assert.ok(h.includes('本日の成績（もち流（試験導入））'), '見出しにもち流');
+  const h = daily.dailyResultsHtml(d, '厳選（試験導入）', true, null);
+  assert.ok(h.includes('本日の成績（厳選（試験導入））'), '見出しに厳選');
   assert.ok(h.includes('買った 2レース・見送り 1レース'), '買った・見送りの行');
   assert.ok(h.includes('買った 2・見送り 1'), '場別の行にも買った・見送り');
 });
@@ -436,15 +436,30 @@ check('M10-2 確率順モードの表示は変わらない（買った・見送�
   assert.ok(h.includes('本日の成績（確率順）'), '見出しは確率順');
   assert.ok(!h.includes('買った'), '確率順では買った・見送りの文言は出ない');
 });
-check('M10-3 もち流の累計（summary.mochi）があれば累計行が出る', () => {
+check('M10-3 厳選の累計（summary.mochi）があれば累計行が出る', () => {
   const venues = [dailyVenue('18', '徳山', [{ rno: 1, trifecta: '1-2-3', payout: 1500 }])];
   const betsByKey = { '18|1': { bets: [{ combo: '1-2-3', prob: 0.05, odds: null, ev: null, adjusted: false }],
     total: 600, evRanked: false, mode: 'mochi', formation: null } };
   const d = daily.computeDailyResults(venues, betsByKey);
-  const h = daily.dailyResultsHtml(d, 'もち流（試験導入）', true,
+  const h = daily.dailyResultsHtml(d, '厳選（試験導入）', true,
     { records: 100, bought: 11, hits: 4, total_cost: 7700, total_payout: 6900 });
-  assert.ok(h.includes('もち流の累計（導入後の学習記録 100レース）'), '累計行');
+  assert.ok(h.includes('厳選の累計（導入後の学習記録 100レース）'), '累計行');
   assert.ok(h.includes('買った 11レース・的中 4'), '累計の買った・的中');
+});
+
+check('M10-4 本日の成績に確率順／厳選のタブがある（2026-12-25）', () => {
+  const venues = [dailyVenue('18', '徳山', [{ rno: 1, trifecta: '1-2-3', payout: 1500 }])];
+  const betsByKey = { '18|1': { bets: [{ combo: '1-2-3', prob: 0.05, odds: null, ev: null, adjusted: false }],
+    total: 600, evRanked: false, mode: 'prob', formation: null } };
+  const d = daily.computeDailyResults(venues, betsByKey);
+  const hProb = daily.dailyResultsHtml(d, '確率順');
+  assert.ok(hProb.includes('id="dailyProbBtn"'), '確率順タブ');
+  assert.ok(hProb.includes('id="dailyMochiBtn"'), '厳選タブ');
+  assert.ok(hProb.includes('本日の成績（確率順）'), '見出しは確率順のまま');
+  const hMochi = daily.dailyResultsHtml(d, '厳選（試験導入）', true, null);
+  assert.ok(hMochi.includes('id="dailyProbBtn"'), '厳選表示でも確率順タブ');
+  assert.ok(hMochi.includes('id="dailyMochiBtn"'), '厳選表示でも厳選タブ');
+  assert.ok(hMochi.includes('本日の成績（厳選（試験導入））'), '見出しは厳選');
 });
 
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
