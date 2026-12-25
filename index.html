@@ -1427,6 +1427,10 @@ function setBetsMode(mode) {
     });
     renderTabs();
     renderRace();
+    // 本日の成績も即座に切り替える（2026-12-25：レース詳細のトグルを
+    // 押しても成績が古いモードのまま残るのを直す。未計算分は
+    // renderDailyResults がバックグラウンドで回す）。
+    renderDailyResults();
   }
 }
 
@@ -1962,7 +1966,14 @@ function dailyResultsHtml(daily, modeLabel, isMochi, mochiTotal) {
       mochiTotal.hits + '（' + pct1(mochiTotal.hits, mochiTotal.bought) +
       '）・回収率 ' + rec1(mochiTotal.total_payout, mochiTotal.total_cost) + '</div>'
     : '';
-  return '<h3 class="font-bold text-sm">📊 本日の成績（' + modeLabel + '）</h3>' +
+  // 本日の成績のタブ（2026-12-25）：一覧画面から確率順／もち流を切り替える。
+  // レース詳細のトグルと同じ setBetsMode を呼ぶ（配線は renderDailyResults）。
+  const probCls = isMochi ? 'bg-white text-slate-600 border border-slate-300' : 'bg-sky-600 text-white';
+  const mochiCls = isMochi ? 'bg-sky-600 text-white' : 'bg-white text-slate-600 border border-slate-300';
+  const modeToggle = '<span class="inline-flex rounded-full overflow-hidden text-[11px] font-bold shrink-0">' +
+    '<button id="dailyProbBtn" class="px-2 py-0.5 ' + probCls + '">確率順</button>' +
+    '<button id="dailyMochiBtn" class="px-2 py-0.5 ' + mochiCls + '">もち流</button></span>';
+  return '<div class="flex justify-between items-center gap-2"><h3 class="font-bold text-sm">📊 本日の成績（' + modeLabel + '）</h3>' + modeToggle + '</div>' +
     '<div class="text-[11px] text-slate-400 mb-1">買っていた場合の数字です。結果が出たレースだけ集計しています。</div>' +
     rowsHtml +
     '<div class="flex justify-between text-xs font-bold bg-sky-50 rounded px-2 py-1.5 mt-1"><span>全場合計</span><span>的中 ' +
@@ -2066,6 +2077,11 @@ function renderDailyResults() {
   el.innerHTML = dailyResultsHtml(daily,
     BETS_MODE === 'mochi' ? 'もち流（試験導入）' : '確率順',
     BETS_MODE === 'mochi', mochiTotal);
+  // 本日の成績のタブ（2026-12-25）：レース詳細のトグルと同じ切り替え。
+  const dp = document.getElementById('dailyProbBtn');
+  if (dp) dp.addEventListener('click', () => setBetsMode('prob'));
+  const dm = document.getElementById('dailyMochiBtn');
+  if (dm) dm.addEventListener('click', () => setBetsMode('mochi'));
   // まだ未計算の確定レースがあればバックグラウンドで回す。
   if (daily.collecting) ensureDailySims();
 }
