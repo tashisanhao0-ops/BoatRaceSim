@@ -9,7 +9,7 @@
  * 通常は 6点（600円）。フォーメーション条件を満たすレースは 8点（800円）
  * で、prediction.formation に formation: true と軸2艇を記録する。
  * cost は買い目の合計（600 または 800）を使う。
- * もち流（2026-12-25・試験導入）：同じシムで mode 'mochi' の買い目も計算し、
+ * 厳選（2026-12-25・試験導入）：同じシムで mode 'mochi' の買い目も計算し、
  * 同一レコードの prediction.mochi に残す（tier・買う/見送り・点数・掛け金・
  * コスト・買い目）。別レコード化はしない（既存集計を壊すため）。
  * summary には mochi の累計（買ったレース数・的中率・回収率）も入る。
@@ -171,7 +171,7 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
   const windClass = (race.weather && race.weather.wind_class) || null;
   const res = race.result;
   const hit = bets.bets.some(b => b.combo === res.trifecta);
-  // もち流（2026-12-25・試験導入）：同じシムで mode 'mochi' の買い目も計算する。
+  // 厳選（2026-12-25・試験導入）：同じシムで mode 'mochi' の買い目も計算する。
   // tier: 'formation'（8点）/ 'prob6'（6点）/ 'skip'（見送り）。
   const mochiBets = engine.generateBets(race, sim, 'mochi');
   const mochiTier = mochiBets.formation ? 'formation' : (mochiBets.skip ? 'skip' : 'prob6');
@@ -214,7 +214,7 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
       // 記録し、後日の分析で「どのモードの買い目か」が分かるようにする）。
       // 2026-12-22の較正レビューで既定を確率順に切り替えたため 'prob' を
       // 明示的に渡す。EV順は2026-12-25にトグルから外れた。学習記録は確率順で
-      // 取り、もち流は下の prediction.mochi に記録する。
+      // 取り、厳選は下の prediction.mochi に記録する。
       mode: bets.mode || 'prob',
       // 本命信頼度（2026-12-18）：top3sum・1号艇1着率・グレード。後日の分析で
       // グレード別の的中率を検証する。しきい値は333レースで較正（OPERATIONS.md §6）。
@@ -237,7 +237,7 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
         ? { formation: true, axis: bets.formation.axis,
             pairSum: round4(bets.formation.pairSum), ratio: round4(bets.formation.ratio) }
         : { formation: false },
-      // もち流（2026-12-25・試験導入）：mode 'mochi' の買い目を同一レコードに
+      // 厳選（2026-12-25・試験導入）：mode 'mochi' の買い目を同一レコードに
       // 記録する。tier: 'formation'（8点）/ 'prob6'（6点）/ 'skip'（見送り）。
       // 掛け金は100円/点フラット。見送りは cost 0・bets []・skip_reason 付き。
       mochi: {
@@ -316,8 +316,8 @@ function recomputeSummary(records) {
     const bk = byKimarite[km];
     bk.hit_rate = bk.races ? round4(bk.hits / bk.races) : 0;
   }
-  // もち流の累計（2026-12-25・試験導入）：prediction.mochi があるレコードだけ
-  // 集計する。導入前のレコードには無いため、records は「もち流を記録した
+  // 厳選の累計（2026-12-25・試験導入）：prediction.mochi があるレコードだけ
+  // 集計する。導入前のレコードには無いため、records は「厳選を記録した
   // レコード数」で、bought が実際に買ったレース数。
   const mochiRecs = records.filter(r => r.prediction && r.prediction.mochi);
   const mochiBought = mochiRecs.filter(r => r.prediction.mochi.buy);

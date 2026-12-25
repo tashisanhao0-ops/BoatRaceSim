@@ -85,7 +85,7 @@ const underEvFn = extractFunction(html, 'isUnderEv100');
 // 出目確率（2026-12-24）：renderRace が結果ボックスで resultProb を呼ぶため、
 // テスト環境にも入れる。
 const resultProbFn = extractFunction(html, 'resultProb');
-// もち流の見立て（2026-12-25）：renderRace が mochiExplanation を呼ぶため、
+// 厳選の見立て（2026-12-25）：renderRace が mochiExplanation を呼ぶため、
 // テスト環境にも切り出す（isUnderEv100・resultProb と同じ方法）。
 const chatBlock = html.match(/\/\*__MOCHI_CHAT_START__\*\/([\s\S]*?)\/\*__MOCHI_CHAT_END__\*\//);
 if (!chatBlock) throw new Error('mochi chat block not found');
@@ -533,9 +533,9 @@ check('T12d 確率0の出目は「出目確率 0.0%」と表示される', () =>
   assert.ok(captured.raceDetail.includes('🎯 的中！'), '的中マークは残る');
 });
 
-// --- T13: もち流表示（2026-12-25・試験導入） ---
-// 買うレースは「もち流（試験導入）」ラベル＋見立てボックス、見送りレースは
-// 「見送り」バッジ＋合計0円＋見送り理由。トグルは確率順／もち流（EV順なし）。
+// --- T13: 厳選表示（2026-12-25・試験導入） ---
+// 買うレースは「厳選（試験導入）」ラベル＋見立てボックス、見送りレースは
+// 「見送り」バッジ＋合計0円＋見送り理由。トグルは確率順／厳選（EV順なし）。
 function mochiBuyBets() {
   const combos = ['1-2-3', '1-2-4', '1-3-2', '2-1-3', '3-1-2', '4-1-2'];
   return { bets: combos.map(c => ({ combo: c, prob: 0.05, odds: null, ev: null, adjusted: false })),
@@ -543,14 +543,14 @@ function mochiBuyBets() {
 }
 function mochiSkipBets() {
   return { bets: [], total: 0, evRanked: false, mode: 'mochi', formation: null,
-    skip: true, skipReason: 'トップの1-2-3が15.0%しかなく、上位3つの合計も0.300と低い。1号艇の1着率60.0%で逃げが決まりにくいレース。もち流は見送り。' };
+    skip: true, skipReason: 'トップの1-2-3が15.0%しかなく、上位3つの合計も0.300と低い。1号艇の1着率60.0%で逃げが決まりにくいレース。厳選は見送り。' };
 }
-check('T13a もち流で買うレースはラベル・見立てボックス・合計600円が出る', () => {
+check('T13a 厳選で買うレースはラベル・見立てボックス・合計600円が出る', () => {
   const simsM = { 2: { sim: sim2, bets: mochiBuyBets(), seed: seed2 } };
   app.setRace(data2, simsM, 2);
   app.renderRace();
-  assert.ok(captured.raceDetail.includes('もち流（試験導入）'), 'もち流ラベル');
-  assert.ok(captured.raceDetail.includes('もち流の見立て（試験導入）'), '見立てボックス');
+  assert.ok(captured.raceDetail.includes('厳選（試験導入）'), '厳選ラベル');
+  assert.ok(captured.raceDetail.includes('厳選の見立て（試験導入）'), '見立てボックス');
   assert.ok(captured.raceDetail.includes('【展開】'), '展開');
   assert.ok(captured.raceDetail.includes('【軸の根拠】'), '軸の根拠');
   assert.ok(captured.raceDetail.includes('【買い目】'), '買い目の根拠');
@@ -558,7 +558,7 @@ check('T13a もち流で買うレースはラベル・見立てボックス・�
   assert.ok(captured.raceDetail.includes('合計 600円（6点×100円）'), '合計600円');
   assert.ok(!captured.raceDetail.includes('見送り'), '見送りの文言は出ない');
 });
-check('T13b もち流で見送りのレースは見送りバッジ・合計0円・理由が出る', () => {
+check('T13b 厳選で見送りのレースは見送りバッジ・合計0円・理由が出る', () => {
   const simsM = { 2: { sim: sim2, bets: mochiSkipBets(), seed: seed2 } };
   app.setRace(data2, simsM, 2);
   app.renderRace();
@@ -577,13 +577,13 @@ check('T13c 見送ったレースで万馬券が出たら取りこぼしの注�
   assert.ok(captured.raceDetail.includes('見送ったレースで万馬券が出た形'), '万馬券の注記');
   assert.ok(captured.raceDetail.includes('見送りは「当たらないから」ではなく「条件に合わないから」'), '見送りの意味');
 });
-check('T13d トグルは確率順／もち流で、EV順のボタンは無い', () => {
+check('T13d トグルは確率順／厳選で、EV順のボタンは無い', () => {
   const simsM = { 2: { sim: sim2, bets: mochiBuyBets(), seed: seed2 } };
   app.setRace(data2, simsM, 2);
   app.renderRace();
   assert.ok(captured.raceDetail.includes('id="modeProbBtn"'), '確率順ボタン');
-  assert.ok(captured.raceDetail.includes('id="modeMochiBtn"'), 'もち流ボタン');
-  assert.ok(captured.raceDetail.includes('>もち流</button>'), 'もち流の表示');
+  assert.ok(captured.raceDetail.includes('id="modeMochiBtn"'), '厳選ボタン');
+  assert.ok(captured.raceDetail.includes('>厳選</button>'), '厳選の表示');
   assert.ok(!captured.raceDetail.includes('modeEvBtn'), 'EV順ボタンは無い');
   assert.ok(!captured.raceDetail.includes('EV順'), 'EV順の文言は無い');
 });
