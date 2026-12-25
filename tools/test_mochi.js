@@ -463,7 +463,7 @@ check('M10-4 本日の成績に確率順／厳選のタブがある（2026-12-25
   assert.ok(hMochi.includes('本日の成績（厳選（試験導入））'), '見出しは厳選');
 });
 
-check('M10-5 中止レース：締切から120分以上結果が無いレースは中止になり、場は確定になる（2026-12-25）', () => {
+check('M10-5 中止レース：締切から60分以上結果が無いレースは中止になり、場は確定になる（2026-12-25）', () => {
   // 大村 12/25 の再現：1〜4Rは結果あり、5〜12Rは結果なし・締切を過ぎている。
   const deadlines = ['15:17', '15:53', '16:26', '16:55', '17:22', '17:51', '18:18', '18:46', '19:16', '19:48', '20:16', '20:45'];
   const races = [];
@@ -488,9 +488,9 @@ check('M10-5 中止レース：締切から120分以上結果が無いレース�
   const h = daily.dailyResultsHtml(d, '確率順');
   assert.ok(h.includes('確定'), '確定と表示');
   assert.ok(h.includes('中止 8'), '中止8と表示');
-  // 境界：締切から119分ではまだ中止にならない。120分で中止。
-  assert.strictEqual(daily.isCancelledRace({ deadline: '19:16', result: null }, '2026-12-25', new Date(2026, 11, 25, 21, 15, 0)), false, '119分ではまだ中止でない');
-  assert.strictEqual(daily.isCancelledRace({ deadline: '19:16', result: null }, '2026-12-25', new Date(2026, 11, 25, 21, 16, 0)), true, '120分で中止');
+  // 境界：締切から59分ではまだ中止にならない。60分で中止。
+  assert.strictEqual(daily.isCancelledRace({ deadline: '19:16', result: null }, '2026-12-25', new Date(2026, 11, 25, 20, 15, 0)), false, '59分ではまだ中止でない');
+  assert.strictEqual(daily.isCancelledRace({ deadline: '19:16', result: null }, '2026-12-25', new Date(2026, 11, 25, 20, 16, 0)), true, '60分で中止');
   assert.strictEqual(daily.isCancelledRace({ deadline: '19:16', result: { trifecta: '1-2-3' } }, '2026-12-25', now), false, '結果があれば中止でない');
   assert.strictEqual(daily.isCancelledRace({ result: null }, '2026-12-25', now), false, '締切が無ければ中止でない');
   assert.strictEqual(daily.isCancelledRace({ deadline: '19:16', result: null }, null, now), false, '日付が無ければ中止でない');
