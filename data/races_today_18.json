@@ -1,6 +1,6 @@
 {
   "date": "2026-12-26",
-  "last_updated": "2026-12-26T10:04:01+09:00",
+  "last_updated": "2026-12-26T10:07:09+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -1733,7 +1733,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.07,
           "exhibition_f": false,
           "tilt": null
         },
@@ -1792,8 +1792,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.08,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -1851,8 +1851,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.14,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -1910,8 +1910,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.13,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -1962,8 +1962,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.06,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -2014,8 +2014,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.11,
+          "exhibition_f": true,
           "tilt": null
         }
       ],
@@ -2644,7 +2644,7 @@
           "5-6-4": 686.5,
           "6-5-4": 1029.0
         },
-        "updated_at": "2026-12-26T09:52:46+09:00"
+        "updated_at": "2026-12-26T10:04:18+09:00"
       }
     },
     {
