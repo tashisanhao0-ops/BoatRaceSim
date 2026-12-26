@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T17:38:00+09:00",
+  "generated_at": "2026-12-26T17:40:00+09:00",
   "date": "2026-12-26",
   "mode": "beforeinfo",
   "venues": {
@@ -338,6 +338,11 @@
             "status": "no_exhibition",
             "http_status": 200,
             "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "8": {
@@ -646,16 +651,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "beforeinfo": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "展示取得済みのためスキップ"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         }
       }
@@ -789,11 +784,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "6": {
@@ -1244,8 +1234,8 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-26T17:38:00+09:00",
-    "last_success_at": "2026-12-26T17:38:00+09:00",
+    "last_poll_at": "2026-12-26T17:40:00+09:00",
+    "last_success_at": "2026-12-26T17:40:00+09:00",
     "last_exhibition_at": "2026-12-26T17:38:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
@@ -1256,24 +1246,13 @@
         "deadline": "17:55"
       },
       {
-        "jcd": "12",
-        "rno": 12,
-        "deadline": "17:40"
-      },
-      {
         "jcd": "24",
         "rno": 6,
         "deadline": "17:46"
       }
     ],
-    "exhibition_fetched": [
-      {
-        "jcd": "12",
-        "rno": 12,
-        "deadline": "17:40"
-      }
-    ],
-    "next_deadline_at": "2026-12-26T17:40:00+09:00",
+    "exhibition_fetched": [],
+    "next_deadline_at": "2026-12-26T17:46:00+09:00",
     "poll_expected_end_at": "2026-12-26T18:18:06+09:00"
   },
   "updated_races": 156
