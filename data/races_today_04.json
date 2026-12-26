@@ -1,6 +1,6 @@
 {
   "date": "2026-12-26",
-  "last_updated": "2026-12-26T13:48:26+09:00",
+  "last_updated": "2026-12-26T13:51:25+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -2196,9 +2196,9 @@
         1,
         2,
         3,
-        4,
         5,
-        6
+        6,
+        4
       ],
       "boats": [
         {
@@ -2220,7 +2220,7 @@
           "boat_quinella": 26.26,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.11,
           "exhibition_f": false,
           "tilt": 0.5
         },
@@ -2243,7 +2243,7 @@
           "boat_quinella": 37.25,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.08,
           "exhibition_f": false,
           "tilt": null
         },
@@ -2266,7 +2266,7 @@
           "boat_quinella": 45.13,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.11,
           "exhibition_f": false,
           "tilt": null
         },
@@ -2289,8 +2289,8 @@
           "boat_quinella": 34.48,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.03,
+          "exhibition_f": true,
           "tilt": 3.0
         },
         {
@@ -2312,7 +2312,7 @@
           "boat_quinella": 42.11,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.26,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -2335,7 +2335,7 @@
           "boat_quinella": 22.34,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.19,
           "exhibition_f": false,
           "tilt": null
         }
