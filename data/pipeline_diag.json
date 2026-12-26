@@ -1206,7 +1206,7 @@
   "poll_heartbeat": {
     "last_poll_at": "2026-12-26T20:54:00+09:00",
     "last_success_at": "2026-12-26T20:54:00+09:00",
-    "last_exhibition_at": "2026-12-26T20:36:00+09:00",
+    "last_exhibition_at": "2026-12-26T20:34:01+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [],
