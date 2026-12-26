@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-26",
-  "last_updated": "2026-12-26T13:31:42+09:00",
+  "date": "2026-12-27",
+  "last_updated": "2026-12-27T04:24:36+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -887,14 +887,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": null,
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -1194,14 +1187,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": null,
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -1515,14 +1501,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "雨",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -1531,7 +1510,7 @@
     },
     {
       "rno": 6,
-      "deadline": "11:03",
+      "deadline": "11:05",
       "distance": 1800,
       "grade": "予選",
       "fixed_entry": false,
@@ -1829,14 +1808,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "雨",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -1845,7 +1817,7 @@
     },
     {
       "rno": 7,
-      "deadline": "11:35",
+      "deadline": "11:36",
       "distance": 1800,
       "grade": "予選",
       "fixed_entry": false,
@@ -2136,14 +2108,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "雨",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -2152,7 +2117,7 @@
     },
     {
       "rno": 8,
-      "deadline": "12:06",
+      "deadline": "12:08",
       "distance": 1800,
       "grade": "予選",
       "fixed_entry": false,
@@ -2450,14 +2415,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "雨",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -2764,14 +2722,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "雨",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -3064,14 +3015,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "雨",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -3080,7 +3024,7 @@
     },
     {
       "rno": 11,
-      "deadline": "13:49",
+      "deadline": "13:47",
       "distance": 1800,
       "grade": "予選・企画",
       "fixed_entry": false,
@@ -3378,14 +3322,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "雨",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -3394,7 +3331,7 @@
     },
     {
       "rno": 12,
-      "deadline": "14:27",
+      "deadline": "14:28",
       "distance": 1800,
       "grade": "予選・企画",
       "fixed_entry": false,
@@ -3698,9 +3635,9 @@
     "jcd": "10",
     "name": "三国",
     "title": "マンスリーBOATRACE杯・3日目",
-    "grade": "一般",
+    "grade": "",
     "day": "3日目",
-    "nighter": "M",
+    "nighter": "",
     "tide_times": null
   }
 }
