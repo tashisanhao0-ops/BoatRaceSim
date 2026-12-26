@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T16:26:11+09:00",
+  "generated_at": "2026-12-26T16:28:00+09:00",
   "date": "2026-12-26",
   "mode": "beforeinfo",
   "venues": {
@@ -317,11 +317,6 @@
             "status": "ok",
             "http_status": null,
             "reason": "展示取得済みのためスキップ"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "5": {
@@ -336,6 +331,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "7": {
@@ -560,11 +560,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "no_data",
-            "http_status": null,
-            "reason": "未確定（Open API に結果なし）"
           }
         }
       }
@@ -647,11 +642,6 @@
             "status": "ok",
             "http_status": null,
             "reason": "展示取得済みのためスキップ"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "11": {
@@ -659,11 +649,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "12": {
@@ -1249,9 +1234,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-26T16:26:11+09:00",
-    "last_success_at": "2026-12-26T16:26:11+09:00",
-    "last_exhibition_at": "2026-12-26T16:26:11+09:00",
+    "last_poll_at": "2026-12-26T16:28:00+09:00",
+    "last_success_at": "2026-12-26T16:28:00+09:00",
+    "last_exhibition_at": "2026-12-26T16:28:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
