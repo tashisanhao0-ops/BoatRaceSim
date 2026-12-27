@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T17:26:00+09:00",
+  "generated_at": "2026-12-27T17:28:01+09:00",
   "date": "2026-12-27",
   "mode": "beforeinfo",
   "venues": {
@@ -56,8 +56,13 @@
           },
           "beforeinfo": {
             "status": "ok",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
+            "http_status": null,
+            "reason": "展示取得済みのためスキップ"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "7": {
@@ -513,11 +518,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "beforeinfo": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "展示取得済みのためスキップ"
           }
         },
         "7": {
@@ -1002,6 +1002,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "9": {
@@ -1266,6 +1271,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "no_exhibition",
+            "http_status": 200,
+            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
           }
         },
         "7": {
@@ -1507,9 +1517,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-27T17:26:00+09:00",
-    "last_success_at": "2026-12-27T17:26:00+09:00",
-    "last_exhibition_at": "2026-12-27T17:26:00+09:00",
+    "last_poll_at": "2026-12-27T17:28:01+09:00",
+    "last_success_at": "2026-12-27T17:28:01+09:00",
+    "last_exhibition_at": "2026-12-27T17:28:01+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
@@ -1517,11 +1527,6 @@
         "jcd": "01",
         "rno": 6,
         "deadline": "17:37"
-      },
-      {
-        "jcd": "07",
-        "rno": 6,
-        "deadline": "17:27"
       },
       {
         "jcd": "12",
@@ -1532,6 +1537,11 @@
         "jcd": "15",
         "rno": 6,
         "deadline": "17:32"
+      },
+      {
+        "jcd": "20",
+        "rno": 6,
+        "deadline": "17:47"
       },
       {
         "jcd": "24",
@@ -1546,11 +1556,6 @@
         "deadline": "17:37"
       },
       {
-        "jcd": "07",
-        "rno": 6,
-        "deadline": "17:27"
-      },
-      {
         "jcd": "12",
         "rno": 12,
         "deadline": "17:40"
@@ -1561,7 +1566,7 @@
         "deadline": "17:32"
       }
     ],
-    "next_deadline_at": "2026-12-27T17:27:00+09:00",
+    "next_deadline_at": "2026-12-27T17:32:00+09:00",
     "poll_expected_end_at": "2026-12-27T18:05:00+09:00"
   },
   "updated_races": 192
