@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T18:00:01+09:00",
+  "generated_at": "2026-12-27T18:02:00+09:00",
   "date": "2026-12-27",
   "mode": "beforeinfo",
   "venues": {
@@ -537,6 +537,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "no_exhibition",
+            "http_status": 200,
+            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
           }
         },
         "9": {
@@ -985,6 +990,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "no_data",
+            "http_status": null,
+            "reason": "未確定（Open API に結果なし）"
           }
         },
         "8": {
@@ -1265,9 +1275,9 @@
             "reason": "既存JSONを土台にした（racelist未取得）"
           },
           "beforeinfo": {
-            "status": "no_exhibition",
+            "status": "ok",
             "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）"
+            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
           }
         },
         "8": {
@@ -1507,9 +1517,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-27T18:00:01+09:00",
-    "last_success_at": "2026-12-27T18:00:01+09:00",
-    "last_exhibition_at": "2026-12-27T18:00:01+09:00",
+    "last_poll_at": "2026-12-27T18:02:00+09:00",
+    "last_success_at": "2026-12-27T18:02:00+09:00",
+    "last_exhibition_at": "2026-12-27T18:02:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
@@ -1517,6 +1527,11 @@
         "jcd": "01",
         "rno": 7,
         "deadline": "18:04"
+      },
+      {
+        "jcd": "07",
+        "rno": 8,
+        "deadline": "18:22"
       },
       {
         "jcd": "20",
@@ -1534,6 +1549,11 @@
         "jcd": "01",
         "rno": 7,
         "deadline": "18:04"
+      },
+      {
+        "jcd": "20",
+        "rno": 7,
+        "deadline": "18:16"
       },
       {
         "jcd": "24",
