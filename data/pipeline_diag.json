@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T14:33:36+09:00",
+  "generated_at": "2026-12-27T14:35:51+09:00",
   "date": "2026-12-27",
   "mode": "beforeinfo",
   "venues": {
@@ -13,6 +13,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "2": {
@@ -184,11 +189,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "12": {
@@ -278,11 +278,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "11": {
@@ -374,6 +369,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "11": {
@@ -381,6 +381,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "12": {
@@ -458,11 +463,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "10": {
@@ -487,11 +487,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "12": {
@@ -660,11 +655,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "10": {
@@ -856,13 +846,8 @@
           },
           "beforeinfo": {
             "status": "ok",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）"
-          },
-          "odds": {
-            "status": "ok",
             "http_status": null,
-            "reason": "120通り"
+            "reason": "展示取得済みのためスキップ"
           }
         },
         "8": {
@@ -968,16 +953,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "beforeinfo": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "展示取得済みのためスキップ"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "10": {
@@ -1277,11 +1252,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         }
       }
@@ -1436,11 +1406,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "9": {
@@ -1453,6 +1418,11 @@
             "status": "ok",
             "http_status": null,
             "reason": "展示取得済みのためスキップ"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "10": {
@@ -1460,6 +1430,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "11": {
@@ -1572,9 +1547,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-27T14:33:36+09:00",
-    "last_success_at": "2026-12-27T14:33:36+09:00",
-    "last_exhibition_at": "2026-12-27T14:33:36+09:00",
+    "last_poll_at": "2026-12-27T14:35:51+09:00",
+    "last_success_at": "2026-12-27T14:35:51+09:00",
+    "last_exhibition_at": "2026-12-27T14:35:51+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
@@ -1599,11 +1574,6 @@
         "deadline": "14:48"
       },
       {
-        "jcd": "13",
-        "rno": 9,
-        "deadline": "14:35"
-      },
-      {
         "jcd": "22",
         "rno": 9,
         "deadline": "14:44"
@@ -1626,17 +1596,12 @@
         "deadline": "14:48"
       },
       {
-        "jcd": "13",
-        "rno": 9,
-        "deadline": "14:35"
-      },
-      {
         "jcd": "22",
         "rno": 9,
         "deadline": "14:44"
       }
     ],
-    "next_deadline_at": "2026-12-27T14:35:00+09:00",
+    "next_deadline_at": "2026-12-27T14:37:00+09:00",
     "poll_expected_end_at": "2026-12-27T16:20:24+09:00"
   },
   "updated_races": 192
