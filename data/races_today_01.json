@@ -1,6 +1,6 @@
 {
   "date": "2026-12-27",
-  "last_updated": "2026-12-27T15:08:02+09:00",
+  "last_updated": "2026-12-27T15:11:35+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -41,7 +41,7 @@
           "boat_no": 60,
           "boat_quinella": 25.0,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.84,
           "exhibition_st": 0.16,
           "exhibition_f": false,
           "tilt": null
@@ -64,7 +64,7 @@
           "boat_no": 75,
           "boat_quinella": 33.33,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.68,
           "exhibition_st": 0.06,
           "exhibition_f": false,
           "tilt": null
@@ -87,7 +87,7 @@
           "boat_no": 54,
           "boat_quinella": 0.0,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.91,
           "exhibition_st": 0.26,
           "exhibition_f": false,
           "tilt": null
@@ -110,7 +110,7 @@
           "boat_no": 12,
           "boat_quinella": 40.0,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.72,
           "exhibition_st": 0.21,
           "exhibition_f": false,
           "tilt": -0.5
@@ -133,7 +133,7 @@
           "boat_no": 56,
           "boat_quinella": 25.0,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.68,
           "exhibition_st": 0.06,
           "exhibition_f": false,
           "tilt": -0.5
@@ -156,7 +156,7 @@
           "boat_no": 30,
           "boat_quinella": 10.0,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.75,
           "exhibition_st": 0.12,
           "exhibition_f": false,
           "tilt": null
@@ -585,7 +585,7 @@
           "5-6-4": 288.0,
           "6-5-4": 257.7
         },
-        "updated_at": "2026-12-27T14:59:56+09:00"
+        "updated_at": "2026-12-27T15:11:19+09:00"
       }
     },
     {
