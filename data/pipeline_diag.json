@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-28T07:19:20+09:00",
+  "generated_at": "2026-12-28T07:22:00+09:00",
   "date": "2026-12-28",
   "mode": "beforeinfo",
   "venues": {
     "01": {
       "name": "桐生",
-      "title": "",
+      "title": "第5回ドラキリュウナイトカップ・2日目",
       "status": "ok",
       "races": {
         "1": {
@@ -96,7 +96,7 @@
     },
     "02": {
       "name": "戸田",
-      "title": "",
+      "title": "第45回ゴールドカップ・デイリースポーツ杯・2日目",
       "status": "ok",
       "races": {
         "1": {
@@ -187,7 +187,7 @@
     },
     "03": {
       "name": "江戸川",
-      "title": "",
+      "title": "第49回京葉賞 トータリゼータエンジニアリング杯・4日目",
       "status": "ok",
       "races": {
         "1": {
@@ -278,7 +278,7 @@
     },
     "04": {
       "name": "平和島",
-      "title": "",
+      "title": "BTS横浜開設19周年記念・3日目",
       "status": "ok",
       "races": {
         "1": {
@@ -369,8 +369,94 @@
     },
     "05": {
       "name": "多摩川",
-      "status": "aborted_403",
-      "races": {}
+      "title": "第41回多摩川カップ・3日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "07": {
       "name": "蒲郡",
@@ -425,15 +511,15 @@
   },
   "aborted_403": true,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-28T07:19:20+09:00",
-    "last_success_at": "2026-12-28T07:19:20+09:00",
+    "last_poll_at": "2026-12-28T07:22:00+09:00",
+    "last_success_at": "2026-12-28T07:22:00+09:00",
     "last_exhibition_at": "2026-12-27T20:44:01+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [],
     "exhibition_fetched": [],
-    "next_deadline_at": "2026-12-28T10:45:00+09:00",
+    "next_deadline_at": "2026-12-28T10:31:00+09:00",
     "poll_expected_end_at": "2026-12-28T08:05:00+09:00"
   },
-  "updated_races": 48
+  "updated_races": 60
 }
