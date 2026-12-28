@@ -1,6 +1,6 @@
 {
   "generated": "tools/calibrate.py（M4）",
-  "races_n": 1919,
+  "races_n": 2099,
   "by_venue": {
     "15 丸亀": {
       "races": 101,
@@ -11,20 +11,20 @@
       "recovery_rate": 0.9997
     },
     "03 江戸川": {
-      "races": 72,
+      "races": 84,
       "hits": 15,
-      "total_cost": 44600,
+      "total_cost": 51800,
       "total_payout": 52620,
-      "hit_rate": 0.2083,
-      "recovery_rate": 1.1798
+      "hit_rate": 0.1786,
+      "recovery_rate": 1.0158
     },
     "05 多摩川": {
-      "races": 84,
-      "hits": 22,
-      "total_cost": 50800,
-      "total_payout": 31250,
-      "hit_rate": 0.2619,
-      "recovery_rate": 0.6152
+      "races": 96,
+      "hits": 25,
+      "total_cost": 58000,
+      "total_payout": 33490,
+      "hit_rate": 0.2604,
+      "recovery_rate": 0.5774
     },
     "06 浜名湖": {
       "races": 96,
@@ -43,12 +43,12 @@
       "recovery_rate": 0.8279
     },
     "10 三国": {
-      "races": 84,
-      "hits": 15,
-      "total_cost": 51600,
-      "total_payout": 19120,
-      "hit_rate": 0.1786,
-      "recovery_rate": 0.3705
+      "races": 96,
+      "hits": 18,
+      "total_cost": 59200,
+      "total_payout": 22240,
+      "hit_rate": 0.1875,
+      "recovery_rate": 0.3757
     },
     "11 びわこ": {
       "races": 84,
@@ -59,12 +59,12 @@
       "recovery_rate": 0.5184
     },
     "12 住之江": {
-      "races": 36,
-      "hits": 8,
-      "total_cost": 21600,
-      "total_payout": 24450,
-      "hit_rate": 0.2222,
-      "recovery_rate": 1.1319
+      "races": 48,
+      "hits": 9,
+      "total_cost": 28800,
+      "total_payout": 29570,
+      "hit_rate": 0.1875,
+      "recovery_rate": 1.0267
     },
     "13 尼崎": {
       "races": 132,
@@ -75,60 +75,60 @@
       "recovery_rate": 0.5372
     },
     "14 鳴門": {
-      "races": 60,
-      "hits": 8,
-      "total_cost": 37800,
-      "total_payout": 11230,
-      "hit_rate": 0.1333,
-      "recovery_rate": 0.2971
+      "races": 72,
+      "hits": 9,
+      "total_cost": 45000,
+      "total_payout": 15580,
+      "hit_rate": 0.125,
+      "recovery_rate": 0.3462
     },
     "17 宮島": {
-      "races": 96,
-      "hits": 24,
-      "total_cost": 58600,
-      "total_payout": 43960,
-      "hit_rate": 0.25,
-      "recovery_rate": 0.7502
+      "races": 108,
+      "hits": 26,
+      "total_cost": 66000,
+      "total_payout": 44890,
+      "hit_rate": 0.2407,
+      "recovery_rate": 0.6802
     },
     "18 徳山": {
-      "races": 84,
-      "hits": 23,
-      "total_cost": 50600,
-      "total_payout": 55730,
-      "hit_rate": 0.2738,
-      "recovery_rate": 1.1014
+      "races": 96,
+      "hits": 25,
+      "total_cost": 57800,
+      "total_payout": 62810,
+      "hit_rate": 0.2604,
+      "recovery_rate": 1.0867
     },
     "22 福岡": {
-      "races": 72,
-      "hits": 20,
-      "total_cost": 43800,
-      "total_payout": 39640,
-      "hit_rate": 0.2778,
-      "recovery_rate": 0.905
+      "races": 84,
+      "hits": 23,
+      "total_cost": 51000,
+      "total_payout": 41080,
+      "hit_rate": 0.2738,
+      "recovery_rate": 0.8055
     },
     "24 大村": {
-      "races": 100,
-      "hits": 32,
-      "total_cost": 60000,
-      "total_payout": 42450,
-      "hit_rate": 0.32,
-      "recovery_rate": 0.7075
+      "races": 112,
+      "hits": 35,
+      "total_cost": 67200,
+      "total_payout": 45160,
+      "hit_rate": 0.3125,
+      "recovery_rate": 0.672
     },
     "07 蒲郡": {
-      "races": 108,
-      "hits": 10,
-      "total_cost": 65200,
-      "total_payout": 15690,
-      "hit_rate": 0.0926,
-      "recovery_rate": 0.2406
+      "races": 120,
+      "hits": 15,
+      "total_cost": 72400,
+      "total_payout": 25490,
+      "hit_rate": 0.125,
+      "recovery_rate": 0.3521
     },
     "16 児島": {
-      "races": 72,
-      "hits": 15,
-      "total_cost": 45800,
-      "total_payout": 18600,
-      "hit_rate": 0.2083,
-      "recovery_rate": 0.4061
+      "races": 84,
+      "hits": 17,
+      "total_cost": 53000,
+      "total_payout": 20620,
+      "hit_rate": 0.2024,
+      "recovery_rate": 0.3891
     },
     "21 芦屋": {
       "races": 71,
@@ -139,12 +139,12 @@
       "recovery_rate": 0.421
     },
     "02 戸田": {
-      "races": 84,
-      "hits": 19,
-      "total_cost": 55000,
-      "total_payout": 41620,
-      "hit_rate": 0.2262,
-      "recovery_rate": 0.7567
+      "races": 96,
+      "hits": 21,
+      "total_cost": 62400,
+      "total_payout": 44910,
+      "hit_rate": 0.2188,
+      "recovery_rate": 0.7197
     },
     "09 津": {
       "races": 84,
@@ -171,229 +171,229 @@
       "recovery_rate": 0.5949
     },
     "01 桐生": {
-      "races": 60,
-      "hits": 15,
-      "total_cost": 38000,
-      "total_payout": 28600,
+      "races": 72,
+      "hits": 18,
+      "total_cost": 45600,
+      "total_payout": 32710,
       "hit_rate": 0.25,
-      "recovery_rate": 0.7526
+      "recovery_rate": 0.7173
     },
     "20 若松": {
-      "races": 52,
-      "hits": 15,
-      "total_cost": 31800,
-      "total_payout": 15050,
-      "hit_rate": 0.2885,
-      "recovery_rate": 0.4733
+      "races": 64,
+      "hits": 22,
+      "total_cost": 39000,
+      "total_payout": 23240,
+      "hit_rate": 0.3438,
+      "recovery_rate": 0.5959
     },
     "04 平和島": {
-      "races": 24,
-      "hits": 9,
-      "total_cost": 15200,
-      "total_payout": 20890,
-      "hit_rate": 0.375,
-      "recovery_rate": 1.3743
+      "races": 36,
+      "hits": 12,
+      "total_cost": 22800,
+      "total_payout": 23770,
+      "hit_rate": 0.3333,
+      "recovery_rate": 1.0425
     }
   },
   "by_kimarite": {
     "抜き": {
-      "races": 107,
-      "hits": 16,
-      "hit_rate": 0.1495
+      "races": 115,
+      "hits": 18,
+      "hit_rate": 0.1565
     },
     "逃げ": {
-      "races": 1069,
-      "hits": 341,
-      "hit_rate": 0.319
+      "races": 1158,
+      "hits": 372,
+      "hit_rate": 0.3212
     },
     "差し": {
-      "races": 225,
-      "hits": 19,
-      "hit_rate": 0.0844
+      "races": 254,
+      "hits": 22,
+      "hit_rate": 0.0866
     },
     "まくり差し": {
-      "races": 227,
-      "hits": 29,
-      "hit_rate": 0.1278
+      "races": 241,
+      "hits": 30,
+      "hit_rate": 0.1245
     },
     "まくり": {
-      "races": 281,
-      "hits": 42,
-      "hit_rate": 0.1495
+      "races": 319,
+      "hits": 45,
+      "hit_rate": 0.1411
     },
     "恵まれ": {
-      "races": 10,
+      "races": 12,
       "hits": 0,
       "hit_rate": 0.0
     }
   },
   "loss_types": {
-    "軸は絡んだが勝てず": 278,
-    "的中": 447,
-    "軸が飛んだ": 198,
-    "勝ち馬が予想外": 237,
-    "軸1着・ヒモ外れ": 759
+    "軸は絡んだが勝てず": 305,
+    "的中": 487,
+    "軸が飛んだ": 224,
+    "勝ち馬が予想外": 264,
+    "軸1着・ヒモ外れ": 819
   },
   "trifecta": {
-    "hits": 447,
-    "hit_rate": 0.2329
+    "hits": 487,
+    "hit_rate": 0.232
   },
   "recovery": {
-    "total_cost": 1176800,
-    "total_payout": 839110,
-    "recovery_rate": 0.713,
+    "total_cost": 1286400,
+    "total_payout": 896390,
+    "recovery_rate": 0.6968,
     "note": "nが小さい間の回収率は偶然のブレが大きく、期待値ではない。"
   },
   "calibration_curve": [
     {
       "band": "0-10%",
-      "n_boats": 6245,
-      "wins": 295,
-      "mean_pred": 0.0482,
-      "actual_win_rate": 0.0472,
-      "gap": -0.0009
+      "n_boats": 6829,
+      "wins": 326,
+      "mean_pred": 0.0484,
+      "actual_win_rate": 0.0477,
+      "gap": -0.0006
     },
     {
       "band": "10-20%",
-      "n_boats": 2994,
-      "wins": 413,
+      "n_boats": 3266,
+      "wins": 456,
       "mean_pred": 0.1391,
-      "actual_win_rate": 0.1379,
-      "gap": -0.0012
+      "actual_win_rate": 0.1396,
+      "gap": 0.0006
     },
     {
       "band": "20-30%",
-      "n_boats": 442,
-      "wins": 124,
-      "mean_pred": 0.2348,
-      "actual_win_rate": 0.2805,
-      "gap": 0.0457
+      "n_boats": 492,
+      "wins": 141,
+      "mean_pred": 0.2343,
+      "actual_win_rate": 0.2866,
+      "gap": 0.0523
     },
     {
       "band": "30-40%",
-      "n_boats": 188,
-      "wins": 67,
-      "mean_pred": 0.3502,
-      "actual_win_rate": 0.3564,
-      "gap": 0.0062
+      "n_boats": 216,
+      "wins": 75,
+      "mean_pred": 0.3495,
+      "actual_win_rate": 0.3472,
+      "gap": -0.0022
     },
     {
       "band": "40-50%",
-      "n_boats": 320,
-      "wins": 143,
-      "mean_pred": 0.4539,
-      "actual_win_rate": 0.4469,
-      "gap": -0.0071
+      "n_boats": 345,
+      "wins": 149,
+      "mean_pred": 0.4543,
+      "actual_win_rate": 0.4319,
+      "gap": -0.0224
     },
     {
       "band": "50%以上",
-      "n_boats": 1325,
-      "wins": 877,
-      "mean_pred": 0.6693,
-      "actual_win_rate": 0.6619,
-      "gap": -0.0074
+      "n_boats": 1446,
+      "wins": 952,
+      "mean_pred": 0.6688,
+      "actual_win_rate": 0.6584,
+      "gap": -0.0104
     }
   ],
   "by_waku": [
     {
       "waku": 1,
-      "n_races": 1919,
-      "mean_pred_win": 0.583,
-      "actual_wins": 1105,
-      "actual_win_rate": 0.5758
+      "n_races": 2099,
+      "mean_pred_win": 0.5819,
+      "actual_wins": 1197,
+      "actual_win_rate": 0.5703
     },
     {
       "waku": 2,
-      "n_races": 1919,
-      "mean_pred_win": 0.125,
-      "actual_wins": 264,
-      "actual_win_rate": 0.1376
+      "n_races": 2099,
+      "mean_pred_win": 0.1253,
+      "actual_wins": 288,
+      "actual_win_rate": 0.1372
     },
     {
       "waku": 3,
-      "n_races": 1919,
-      "mean_pred_win": 0.1189,
-      "actual_wins": 229,
-      "actual_win_rate": 0.1193
+      "n_races": 2099,
+      "mean_pred_win": 0.1191,
+      "actual_wins": 255,
+      "actual_win_rate": 0.1215
     },
     {
       "waku": 4,
-      "n_races": 1919,
-      "mean_pred_win": 0.0964,
-      "actual_wins": 159,
-      "actual_win_rate": 0.0829
+      "n_races": 2099,
+      "mean_pred_win": 0.0967,
+      "actual_wins": 183,
+      "actual_win_rate": 0.0872
     },
     {
       "waku": 5,
-      "n_races": 1919,
-      "mean_pred_win": 0.0551,
-      "actual_wins": 111,
-      "actual_win_rate": 0.0578
+      "n_races": 2099,
+      "mean_pred_win": 0.0554,
+      "actual_wins": 121,
+      "actual_win_rate": 0.0576
     },
     {
       "waku": 6,
-      "n_races": 1919,
-      "mean_pred_win": 0.0215,
-      "actual_wins": 51,
-      "actual_win_rate": 0.0266
+      "n_races": 2099,
+      "mean_pred_win": 0.0216,
+      "actual_wins": 55,
+      "actual_win_rate": 0.0262
     }
   ],
   "boat1_bands": {
     "by_motor": [
       {
         "band": "モーター2連率 30%未満",
-        "n_races": 728,
-        "mean_pred_1win": 0.5356,
-        "actual_1win_rate": 0.5824,
-        "gap": 0.0468
+        "n_races": 789,
+        "mean_pred_1win": 0.5325,
+        "actual_1win_rate": 0.5754,
+        "gap": 0.0429
       },
       {
         "band": "30〜40%",
-        "n_races": 851,
-        "mean_pred_1win": 0.602,
-        "actual_1win_rate": 0.5535,
-        "gap": -0.0485
+        "n_races": 929,
+        "mean_pred_1win": 0.6028,
+        "actual_1win_rate": 0.5522,
+        "gap": -0.0506
       },
       {
         "band": "40%以上",
-        "n_races": 340,
-        "mean_pred_1win": 0.6372,
-        "actual_1win_rate": 0.6176,
-        "gap": -0.0195
+        "n_races": 381,
+        "mean_pred_1win": 0.6333,
+        "actual_1win_rate": 0.6037,
+        "gap": -0.0296
       }
     ],
     "by_pred_1win": [
       {
         "band": "予測1着率 40%未満",
-        "n_races": 274,
-        "mean_pred_1win": 0.3168,
-        "actual_1win_rate": 0.3102,
-        "gap": -0.0066
+        "n_races": 308,
+        "mean_pred_1win": 0.3172,
+        "actual_1win_rate": 0.3117,
+        "gap": -0.0055
       },
       {
         "band": "40〜50%",
-        "n_races": 320,
-        "mean_pred_1win": 0.4539,
-        "actual_1win_rate": 0.4469,
-        "gap": -0.0071
+        "n_races": 345,
+        "mean_pred_1win": 0.4543,
+        "actual_1win_rate": 0.4319,
+        "gap": -0.0224
       },
       {
         "band": "50〜60%",
-        "n_races": 384,
-        "mean_pred_1win": 0.5485,
-        "actual_1win_rate": 0.5781,
-        "gap": 0.0297
+        "n_races": 420,
+        "mean_pred_1win": 0.5484,
+        "actual_1win_rate": 0.5714,
+        "gap": 0.023
       },
       {
         "band": "60%以上",
-        "n_races": 941,
-        "mean_pred_1win": 0.7186,
-        "actual_1win_rate": 0.6961,
-        "gap": -0.0225
+        "n_races": 1026,
+        "mean_pred_1win": 0.7181,
+        "actual_1win_rate": 0.694,
+        "gap": -0.0241
       }
     ]
   },
-  "brier_score_win_prob": 0.0982,
+  "brier_score_win_prob": 0.0989,
   "sufficiency": {
     "sufficient": true,
     "verdict": "較正可能（目標レース数に到達）",
