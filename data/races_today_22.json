@@ -1,6 +1,6 @@
 {
   "date": "2026-12-28",
-  "last_updated": "2026-12-28T15:24:30+09:00",
+  "last_updated": "2026-12-28T16:16:17+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -5023,15 +5023,35 @@
         }
       ],
       "weather": {
-        "temp": 6.0,
-        "condition": null,
-        "wind_speed": 2,
-        "wind_dir": "南",
-        "wind_class": "cross",
-        "water_temp": 14.0,
-        "wave": 2
+        "temp": 7,
+        "condition": "雨",
+        "wind_speed": 3,
+        "wind_dir": "北北東",
+        "water_temp": 14,
+        "wave": 3
       },
-      "result": null,
+      "result": {
+        "finish": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          5
+        ],
+        "payout": 320,
+        "trifecta": "1-2-3",
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 7,
+          "condition": "雨",
+          "wind_speed": 3,
+          "wind_dir": "北北東",
+          "water_temp": 14,
+          "wave": 3,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -5539,9 +5559,37 @@
           "tilt": null
         }
       ],
-      "weather": null,
-      "result": null,
-      "prev_inside_win": false,
+      "weather": {
+        "temp": 7,
+        "condition": "雨",
+        "wind_speed": 2,
+        "wind_dir": "北北東",
+        "water_temp": 14,
+        "wave": 2
+      },
+      "result": {
+        "finish": [
+          1,
+          2,
+          5,
+          3,
+          4,
+          6
+        ],
+        "payout": 490,
+        "trifecta": "1-2-5",
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 7,
+          "condition": "雨",
+          "wind_speed": 2,
+          "wind_dir": "北北東",
+          "water_temp": 14,
+          "wave": 2,
+          "_asof": ""
+        }
+      },
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": "toward_low",
@@ -5740,8 +5788,8 @@
               "finish": 2
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.82,
+          "exhibition_st": 0.17,
           "exhibition_f": false,
           "tilt": null
         },
@@ -5799,8 +5847,8 @@
               "finish": 1
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.86,
+          "exhibition_st": 0.19,
           "exhibition_f": false,
           "tilt": null
         },
@@ -5858,8 +5906,8 @@
               "finish": 3
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.81,
+          "exhibition_st": 0.06,
           "exhibition_f": false,
           "tilt": null
         },
@@ -5910,9 +5958,9 @@
               "finish": 5
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_time": 6.75,
+          "exhibition_st": 0.01,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -5969,10 +6017,10 @@
               "finish": 1
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
+          "exhibition_time": 6.89,
+          "exhibition_st": 0.13,
+          "exhibition_f": true,
+          "tilt": -0.5
         },
         {
           "waku": 6,
@@ -6028,18 +6076,151 @@
               "finish": 1
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_time": 6.76,
+          "exhibition_st": 0.07,
+          "exhibition_f": true,
           "tilt": null
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 7.0,
+        "condition": null,
+        "wind_speed": 2,
+        "wind_dir": "南",
+        "wind_class": "cross",
+        "water_temp": 14.0,
+        "wave": 2
+      },
       "result": null,
-      "prev_inside_win": false,
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": "toward_low"
+      "tide": "toward_low",
+      "odds": {
+        "trifecta": {
+          "1-2-3": 6.5,
+          "2-1-3": 35.8,
+          "3-1-2": 38.4,
+          "4-1-2": 57.1,
+          "5-1-2": 103.8,
+          "6-1-2": 538.1,
+          "1-2-4": 11.6,
+          "2-1-4": 48.9,
+          "3-1-4": 42.2,
+          "4-1-3": 72.3,
+          "5-1-3": 218.7,
+          "6-1-3": 542.4,
+          "1-2-5": 19.7,
+          "2-1-5": 83.9,
+          "3-1-5": 63.6,
+          "4-1-5": 109.0,
+          "5-1-4": 258.8,
+          "6-1-4": 678.1,
+          "1-2-6": 39.0,
+          "2-1-6": 135.0,
+          "3-1-6": 103.3,
+          "4-1-6": 97.2,
+          "5-1-6": 274.5,
+          "6-1-5": 788.5,
+          "1-3-2": 9.5,
+          "2-3-1": 79.5,
+          "3-2-1": 101.5,
+          "4-2-1": 112.0,
+          "5-2-1": 316.8,
+          "6-2-1": 807.2,
+          "1-3-4": 10.3,
+          "2-3-4": 138.9,
+          "3-2-4": 195.9,
+          "4-2-3": 315.4,
+          "5-2-3": 645.8,
+          "6-2-3": 1093.0,
+          "1-3-5": 25.2,
+          "2-3-5": 345.9,
+          "3-2-5": 236.2,
+          "4-2-5": 281.3,
+          "5-2-4": 600.0,
+          "6-2-4": 1169.0,
+          "1-3-6": 42.1,
+          "2-3-6": 349.5,
+          "3-2-6": 253.9,
+          "4-2-6": 282.5,
+          "5-2-6": 797.7,
+          "6-2-5": 1149.0,
+          "1-4-2": 15.7,
+          "2-4-1": 113.7,
+          "3-4-1": 65.6,
+          "4-3-1": 132.7,
+          "5-3-1": 376.7,
+          "6-3-1": 1189.0,
+          "1-4-3": 19.6,
+          "2-4-3": 218.7,
+          "3-4-2": 146.4,
+          "4-3-2": 304.0,
+          "5-3-2": 713.8,
+          "6-3-2": 1614.0,
+          "1-4-5": 28.0,
+          "2-4-5": 403.6,
+          "3-4-5": 198.2,
+          "4-3-5": 324.4,
+          "5-3-4": 622.1,
+          "6-3-4": 916.3,
+          "1-4-6": 37.7,
+          "2-4-6": 464.4,
+          "3-4-6": 180.3,
+          "4-3-6": 214.5,
+          "5-3-6": 982.7,
+          "6-3-5": 1653.0,
+          "1-5-2": 30.2,
+          "2-5-1": 281.3,
+          "3-5-1": 179.8,
+          "4-5-1": 175.2,
+          "5-4-1": 421.1,
+          "6-4-1": 904.1,
+          "1-5-3": 46.5,
+          "2-5-3": 551.3,
+          "3-5-2": 265.9,
+          "4-5-2": 233.8,
+          "5-4-2": 517.6,
+          "6-4-2": 1356.0,
+          "1-5-4": 61.7,
+          "2-5-4": 579.5,
+          "3-5-4": 351.3,
+          "4-5-3": 374.6,
+          "5-4-3": 645.8,
+          "6-4-3": 1043.0,
+          "1-5-6": 100.0,
+          "2-5-6": 770.5,
+          "3-5-6": 443.2,
+          "4-5-6": 228.3,
+          "5-4-6": 605.4,
+          "6-4-5": 892.2,
+          "1-6-2": 116.5,
+          "2-6-1": 434.6,
+          "3-6-1": 335.6,
+          "4-6-1": 198.2,
+          "5-6-1": 729.1,
+          "6-5-1": 1383.0,
+          "1-6-3": 164.5,
+          "2-6-3": 869.3,
+          "3-6-2": 600.0,
+          "4-6-2": 340.7,
+          "5-6-2": 1304.0,
+          "6-5-2": 1412.0,
+          "1-6-4": 121.9,
+          "2-6-4": 678.1,
+          "3-6-4": 423.8,
+          "4-6-3": 364.5,
+          "5-6-3": 1093.0,
+          "6-5-3": 1832.0,
+          "1-6-5": 172.9,
+          "2-6-5": 916.3,
+          "3-6-5": 652.0,
+          "4-6-5": 305.4,
+          "5-6-4": 904.1,
+          "6-5-4": 458.1
+        },
+        "updated_at": "2026-12-28T16:13:20+09:00"
+      }
     }
   ],
   "source": "boatrace.jp 公式出走表・直前情報・結果（直前情報は race.boatcast.jp のTSVを主経路とし、取れない場合は公式HTMLにフォールバック）。カード類のデータは使っていない。",

@@ -1,6 +1,6 @@
 {
   "date": "2026-12-28",
-  "last_updated": "2026-12-28T15:22:35+09:00",
+  "last_updated": "2026-12-28T16:13:51+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -3956,15 +3956,35 @@
         }
       ],
       "weather": {
-        "temp": 8.0,
+        "temp": 8,
         "condition": "晴",
         "wind_speed": 1,
-        "wind_dir": "南",
-        "wind_class": "cross",
-        "water_temp": 7.0,
+        "wind_dir": "西北西",
+        "water_temp": 7,
         "wave": 1
       },
-      "result": null,
+      "result": {
+        "finish": [
+          5,
+          4,
+          2,
+          1,
+          6,
+          3
+        ],
+        "payout": 46150,
+        "trifecta": "5-4-2",
+        "kimarite": "まくり差し",
+        "weather": {
+          "temp": 8,
+          "condition": "晴",
+          "wind_speed": 1,
+          "wind_dir": "西北西",
+          "water_temp": 7,
+          "wave": 1,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -4311,10 +4331,38 @@
           "tilt": null
         }
       ],
-      "weather": null,
-      "result": null,
+      "weather": {
+        "temp": 8,
+        "condition": "晴",
+        "wind_speed": 0,
+        "wind_dir": "無風",
+        "water_temp": 7,
+        "wave": 0
+      },
+      "result": {
+        "finish": [
+          1,
+          6,
+          3,
+          2,
+          5,
+          4
+        ],
+        "payout": 1370,
+        "trifecta": "1-6-3",
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 8,
+          "condition": "晴",
+          "wind_speed": 0,
+          "wind_dir": "無風",
+          "water_temp": 7,
+          "wave": 0,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": false,
-      "prev_big_payout": false,
+      "prev_big_payout": true,
       "night_temp_drop": false,
       "tide": null,
       "odds": {
