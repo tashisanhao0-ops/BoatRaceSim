@@ -1,6 +1,6 @@
 {
   "date": "2026-12-29",
-  "last_updated": "2026-12-29T15:39:02+09:00",
+  "last_updated": "2026-12-29T15:42:38+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -6343,9 +6343,9 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.15,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": 1.0
         },
         {
           "waku": 2,
@@ -6409,9 +6409,9 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.29,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": 1.0
         },
         {
           "waku": 3,
@@ -6475,9 +6475,9 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.22,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": 0.5
         },
         {
           "waku": 4,
@@ -6541,7 +6541,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.24,
           "exhibition_f": false,
           "tilt": null
         },
@@ -6607,7 +6607,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.28,
           "exhibition_f": false,
           "tilt": null
         },
@@ -6673,12 +6673,20 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.22,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": 1.0
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 12.0,
+        "condition": "晴",
+        "wind_speed": 5,
+        "wind_dir": "北",
+        "wind_class": "head",
+        "water_temp": 17.0,
+        "wave": 1
+      },
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
