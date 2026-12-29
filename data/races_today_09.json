@@ -1,6 +1,6 @@
 {
   "date": "2026-12-29",
-  "last_updated": "2026-12-29T13:59:32+09:00",
+  "last_updated": "2026-12-29T14:03:06+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -2534,7 +2534,7 @@
           "boat_quinella": 33.33,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.12,
           "exhibition_f": false,
           "tilt": null
         },
@@ -2557,7 +2557,7 @@
           "boat_quinella": 82.35,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.4,
           "exhibition_f": false,
           "tilt": null
         },
@@ -2580,7 +2580,7 @@
           "boat_quinella": 25.0,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.1,
           "exhibition_f": false,
           "tilt": null
         },
@@ -2603,7 +2603,7 @@
           "boat_quinella": 26.32,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.19,
           "exhibition_f": false,
           "tilt": null
         },
@@ -2626,7 +2626,7 @@
           "boat_quinella": 66.67,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.19,
           "exhibition_f": false,
           "tilt": null
         },
@@ -2649,12 +2649,20 @@
           "boat_quinella": 44.44,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.16,
           "exhibition_f": false,
           "tilt": null
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 10.0,
+        "condition": "晴",
+        "wind_speed": 3,
+        "wind_dir": "北西",
+        "wind_class": "head",
+        "water_temp": 7.0,
+        "wave": 5
+      },
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
