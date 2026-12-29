@@ -1270,6 +1270,16 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "展示取得済みのためスキップ"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "9": {
@@ -1696,6 +1706,11 @@
         "deadline": "18:58"
       },
       {
+        "jcd": "20",
+        "rno": 8,
+        "deadline": "18:46"
+      },
+      {
         "jcd": "24",
         "rno": 8,
         "deadline": "18:40"
@@ -1706,6 +1721,11 @@
         "jcd": "07",
         "rno": 9,
         "deadline": "18:52"
+      },
+      {
+        "jcd": "20",
+        "rno": 8,
+        "deadline": "18:46"
       },
       {
         "jcd": "24",
