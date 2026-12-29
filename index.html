@@ -1994,11 +1994,14 @@ function dailyResultsHtml(daily, modeLabel, isMochi, mochiTotal) {
     const status = r.done ? '<span class="text-emerald-600 font-bold">確定</span>'
       : (r.collecting ? '<span class="text-amber-600">集計中</span>'
         : r.finished + '/' + r.total + ' 終了' + (r.cancelled ? '・中止 ' + r.cancelled : ''));
+    // 厳選（2026-12-28）：的中率は買ったレース分母にする（見送りは分母に入れない）。
+    // 確率順は全レース買うので分母は終了レース数のまま。
+    const hitDen = isMochi ? r.bought : r.finished;
     return '<div class="border-b border-slate-100 py-1.5 last:border-0">' +
       '<div class="flex justify-between text-xs"><span class="font-bold">' + r.name +
       '</span><span>' + status + '</span></div>' +
-      '<div class="text-xs text-slate-600">的中 ' + r.hits + '/' + r.finished +
-      '（' + pct1(r.hits, r.finished) + '）・コスト ¥' + r.cost.toLocaleString() +
+      '<div class="text-xs text-slate-600">的中 ' + r.hits + '/' + hitDen +
+      '（' + pct1(r.hits, hitDen) + '）・コスト ¥' + r.cost.toLocaleString() +
       '・払戻 ¥' + r.payout.toLocaleString() + '・回収率 ' + rec1(r.payout, r.cost) +
       (isMochi ? '・買った ' + r.bought + '・見送り ' + r.skipped : '') +
       (r.cancelled ? '・中止 ' + r.cancelled : '') + '</div></div>';
@@ -2017,11 +2020,14 @@ function dailyResultsHtml(daily, modeLabel, isMochi, mochiTotal) {
   const modeToggle = '<span class="inline-flex rounded-full overflow-hidden text-[11px] font-bold shrink-0">' +
     '<button id="dailyProbBtn" class="px-2 py-0.5 ' + probCls + '">確率順</button>' +
     '<button id="dailyMochiBtn" class="px-2 py-0.5 ' + mochiCls + '">厳選</button></span>';
+  // 厳選（2026-12-28）：全場合計の的中率も買ったレース分母にする。
+  const totalHitDen = isMochi ? t.bought : t.finished;
   return '<div class="flex justify-between items-center gap-2"><h3 class="font-bold text-sm">📊 本日の成績（' + modeLabel + '）</h3>' + modeToggle + '</div>' +
-    '<div class="text-[11px] text-slate-400 mb-1">買っていた場合の数字です。結果が出たレースだけ集計しています。</div>' +
+    '<div class="text-[11px] text-slate-400 mb-1">買っていた場合の数字です。結果が出たレースだけ集計しています。' +
+    (isMochi ? '厳選の的中率は買ったレース分母です。' : '') + '</div>' +
     rowsHtml +
     '<div class="flex justify-between text-xs font-bold bg-sky-50 rounded px-2 py-1.5 mt-1"><span>全場合計</span><span>的中 ' +
-    t.hits + '/' + t.finished + '（' + pct1(t.hits, t.finished) + '）・回収率 ' +
+    t.hits + '/' + totalHitDen + '（' + pct1(t.hits, totalHitDen) + '）・回収率 ' +
     rec1(t.payout, t.cost) + '</span></div>' +
     '<div class="text-xs text-slate-600 mt-0.5">コスト ¥' + t.cost.toLocaleString() +
     '・払戻 ¥' + t.payout.toLocaleString() +
