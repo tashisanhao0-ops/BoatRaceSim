@@ -426,6 +426,9 @@ check('M10-1 厳選モードで買ったレース数・見送りレース数が�
   assert.ok(h.includes('本日の成績（厳選（試験導入））'), '見出しに厳選');
   assert.ok(h.includes('買った 2レース・見送り 1レース'), '買った・見送りの行');
   assert.ok(h.includes('買った 2・見送り 1'), '場別の行にも買った・見送り');
+  // 厳選の的中率は買ったレース分母（2026-12-28）：3終了・2買った・2的中 → 2/2（100.0%）
+  assert.ok(h.includes('的中 2/2（100.0%）'), '厳選は買った分母の的中率');
+  assert.ok(!h.includes('的中 2/3'), '厳選は終了レース分母ではない');
 });
 check('M10-2 確率順モードの表示は変わらない（買った・見送りの文言なし）', () => {
   const venues = [dailyVenue('18', '徳山', [{ rno: 1, trifecta: '1-2-3', payout: 1500 }])];
@@ -436,6 +439,26 @@ check('M10-2 確率順モードの表示は変わらない（買った・見送�
   const h = daily.dailyResultsHtml(d, '確率順');
   assert.ok(h.includes('本日の成績（確率順）'), '見出しは確率順');
   assert.ok(!h.includes('買った'), '確率順では買った・見送りの文言は出ない');
+});
+check('M10-6 厳選は買った分母・確率順は終了分母（2026-12-28）', () => {
+  const venues = [dailyVenue('18', '徳山', [
+    { rno: 1, trifecta: '1-2-3', payout: 1500 },
+    { rno: 2, trifecta: '1-2-4', payout: 2000 },
+    { rno: 3, trifecta: '1-2-5', payout: 36290 },
+  ])];
+  const betsByKey = Object.assign({},
+    dailyBets('18', [
+      { rno: 1, combos: ['1-2-3'], total: 600 },
+      { rno: 2, combos: [], total: 0 },
+      { rno: 3, combos: [], total: 0 },
+    ]));
+  const d = daily.computeDailyResults(venues, betsByKey);
+  assert.strictEqual(d.total.bought, 1, '買ったのは1レース');
+  assert.strictEqual(d.total.hits, 1, '的中は1');
+  const hMochi = daily.dailyResultsHtml(d, '厳選（試験導入）', true, null);
+  assert.ok(hMochi.includes('的中 1/1（100.0%）'), '厳選は買った分母 1/1');
+  const hProb = daily.dailyResultsHtml(d, '確率順');
+  assert.ok(hProb.includes('的中 1/3（33.3%）'), '確率順は終了分母 1/3のまま');
 });
 check('M10-3 厳選の累計（summary.mochi）があれば累計行が出る', () => {
   const venues = [dailyVenue('18', '徳山', [{ rno: 1, trifecta: '1-2-3', payout: 1500 }])];
