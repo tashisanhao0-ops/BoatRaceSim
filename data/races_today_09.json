@@ -1,6 +1,6 @@
 {
   "date": "2026-12-29",
-  "last_updated": "2026-12-29T10:46:09+09:00",
+  "last_updated": "2026-12-29T10:49:52+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -335,7 +335,7 @@
           "boat_no": 61,
           "boat_quinella": 10.0,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.71,
           "exhibition_st": 0.15,
           "exhibition_f": false,
           "tilt": 0.5
@@ -358,7 +358,7 @@
           "boat_no": 67,
           "boat_quinella": 66.67,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.7,
           "exhibition_st": 0.15,
           "exhibition_f": false,
           "tilt": null
@@ -381,7 +381,7 @@
           "boat_no": 70,
           "boat_quinella": 33.33,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.71,
           "exhibition_st": 0.25,
           "exhibition_f": false,
           "tilt": null
@@ -404,7 +404,7 @@
           "boat_no": 41,
           "boat_quinella": 46.15,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.71,
           "exhibition_st": 0.13,
           "exhibition_f": false,
           "tilt": null
@@ -427,7 +427,7 @@
           "boat_no": 60,
           "boat_quinella": 82.35,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.72,
           "exhibition_st": 0.15,
           "exhibition_f": false,
           "tilt": null
@@ -450,7 +450,7 @@
           "boat_no": 40,
           "boat_quinella": 21.43,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.67,
           "exhibition_st": 0.11,
           "exhibition_f": false,
           "tilt": null
