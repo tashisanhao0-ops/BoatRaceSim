@@ -1,6 +1,6 @@
 {
   "date": "2026-12-29",
-  "last_updated": "2026-12-29T09:53:42+09:00",
+  "last_updated": "2026-12-29T09:56:59+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -352,8 +352,36 @@
           "tilt": null
         }
       ],
-      "weather": null,
-      "result": null,
+      "weather": {
+        "temp": 6,
+        "condition": "晴",
+        "wind_speed": 0,
+        "wind_dir": "無風",
+        "water_temp": 8,
+        "wave": 1
+      },
+      "result": {
+        "finish": [
+          1,
+          3,
+          2,
+          4,
+          6,
+          5
+        ],
+        "payout": 2440,
+        "trifecta": "1-3-2",
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 6,
+          "condition": "晴",
+          "wind_speed": 0,
+          "wind_dir": "無風",
+          "water_temp": 8,
+          "wave": 1,
+          "_asof": ""
+        }
+      },
       "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -524,7 +552,7 @@
         "wave": 1
       },
       "result": null,
-      "prev_inside_win": false,
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": null,
@@ -690,7 +718,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 2,
@@ -713,7 +741,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 3,
@@ -736,7 +764,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 4,
@@ -759,7 +787,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 5,
@@ -805,7 +833,7 @@
           "exhibition_time": null,
           "exhibition_st": null,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         }
       ],
       "weather": {
@@ -945,7 +973,7 @@
           "5-6-4": 164.9,
           "6-5-4": 232.1
         },
-        "updated_at": "2026-12-29T09:50:23+09:00"
+        "updated_at": "2026-12-29T09:53:51+09:00"
       }
     },
     {
