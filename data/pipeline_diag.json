@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T12:29:46+09:00",
+  "generated_at": "2026-12-30T12:30:38+09:00",
   "date": "2026-12-30",
   "mode": "beforeinfo",
   "venues": {
@@ -161,11 +161,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "8": {
@@ -762,16 +757,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "beforeinfo": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "展示取得済みのためスキップ"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "3": {
@@ -791,11 +776,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "5": {
@@ -1626,11 +1606,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "11": {
@@ -1652,9 +1627,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-30T12:29:46+09:00",
-    "last_success_at": "2026-12-30T12:29:46+09:00",
-    "last_exhibition_at": "2026-12-30T12:29:46+09:00",
+    "last_poll_at": "2026-12-30T12:30:38+09:00",
+    "last_success_at": "2026-12-30T12:30:38+09:00",
+    "last_exhibition_at": "2026-12-30T12:30:38+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
@@ -1682,11 +1657,6 @@
         "jcd": "06",
         "rno": 5,
         "deadline": "12:36"
-      },
-      {
-        "jcd": "12",
-        "rno": 2,
-        "deadline": "12:30"
       },
       {
         "jcd": "16",
@@ -1721,11 +1691,6 @@
         "deadline": "12:36"
       },
       {
-        "jcd": "12",
-        "rno": 2,
-        "deadline": "12:30"
-      },
-      {
         "jcd": "21",
         "rno": 9,
         "deadline": "12:42"
@@ -1736,7 +1701,7 @@
         "deadline": "12:45"
       }
     ],
-    "next_deadline_at": "2026-12-30T12:30:00+09:00",
+    "next_deadline_at": "2026-12-30T12:33:00+09:00",
     "poll_expected_end_at": "2026-12-30T13:05:00+09:00"
   },
   "updated_races": 192
