@@ -1059,6 +1059,147 @@ def fetch_beforeinfo(jcd, date, rno, state):
 
 
 # ---------------------------------------------------------------------------
+# パース・取得：オリジナル展示（boatcast bc_oriten、2026-12-31・P1）
+# 取得＋記録だけ。シムのスコア化はしない（次のステップ）。
+# ---------------------------------------------------------------------------
+
+def _norm_oriten_item(name):
+    """オリ展の項目名を正規化する（「直　線」→「直線」、「一　周」→「一周」）。
+
+    ファイルの項目名には全角スペースが入ることがある（直　線・一　周）。
+    学習記録のキーとして使うため空白を除く。半周ラップ・まわり足はそのまま。
+    """
+    return norm_text(str(name)).replace(" ", "")
+
+
+def parse_oriten_tsv(text):
+    """boatcast のオリジナル展示 TSV（bc_oriten）をパースする。
+
+    形式（2026-12-31 桐生1Rで実物確認）:
+        data=
+        1\\t3
+        半周ラップ\\tまわり足\\t直　線
+        1\\t野田　　昇吾\\t18.21\\t4.81\\t7.43
+        ...（6艇分）
+    1行目はステータス行「<status>\\t<項目数>」。status "1"＝計測あり、
+    "2"＝計測できず（水面状況や再展示などで計測不可）。2行目が項目名。
+    項目は場によって違う（桐生は半周ラップ／まわり足／直線、多くは
+    一周／まわり足／直線、住之江・徳山は一周／まわり足の2項目）。
+    項目名はファイルのものをそのまま（正規化だけして）使うため、
+    場ごとの対応表は持たない。計測できなかった艇の値は「-」→ None。
+
+    戻り値: {"status": "1", "items": [項目名...],
+              "boats": {waku: {"name": 氏名, "values": {項目名: 値}}}}
+    status "2" の場合は {"status": "2", "items": [], "boats": {}}。
+    ファイル無し・形式が読めない場合は None。
+    """
+    if not text:
+        return None
+    lines = text.replace("\r\n", "\n").split("\n")
+    try:
+        di = lines.index("data=")
+    except ValueError:
+        return None
+    body = lines[di + 1:]
+    if len(body) < 2:
+        return None
+    status_fields = body[0].split("\t")
+    status = (status_fields[0] or "").strip()
+    if status == "2":
+        # 計測できず（ファイルはある）。「無い」と区別して記録する。
+        return {"status": "2", "items": [], "boats": {}}
+    if status != "1":
+        return None
+    try:
+        n_items = int((status_fields[1] or "0").strip())
+    except ValueError:
+        return None
+    if n_items <= 0:
+        return None
+    items = [_norm_oriten_item(f) for f in body[1].split("\t")[:n_items]]
+    items = [it for it in items if it]
+    if len(items) != n_items:
+        return None
+    boats = {}
+    for line in body[2:2 + 6]:
+        if not line.strip():
+            continue
+        f = line.split("\t")
+        if len(f) < 2 + n_items:
+            continue
+        waku = parse_int(f[0])
+        if not waku:
+            continue
+        values = {}
+        for i, item in enumerate(items):
+            values[item] = parse_float(f[2 + i])
+        boats[waku] = {"name": norm_text(f[1]), "values": values}
+    if not boats:
+        return None
+    return {"status": "1", "items": items, "boats": boats}
+
+
+def fetch_oriten(jcd, date, rno, state):
+    """オリジナル展示 TSV（bc_oriten）を1レース分取得する。
+
+    URL: {BASE_BOATCAST}/txt/{jcd}/bc_oriten_{YYYYMMDD}_{jcd}_{RR}.txt
+    （2026-12-31 に boatcast の OriginalDisplayData.js から確認。
+    /hp_txt/ ではなく /txt/{jcd}/ 配下。/hp_txt/ の bc_j_oriten は存在しない）。
+
+    取得できない場合（ファイル無し＝403、未公開、計測不可の前の段階）は
+    None を返す。オリ展は任意項目のため、失敗しても例外を投げない。
+    【重要】fetch_text は使わない。fetch_text は 403 を連続カウントに
+    入れ、5回連続でポーリング全体を打ち切る。オリ展が無い場（大村など）
+    や未公開のレースでは毎回 403 になるため、fetch_text 経由だと
+    ポーリングが止まってしまう。ここでは requests.get を直接呼び、
+    state（連続403カウント・打ち切りフラグ）には一切触らない。
+    """
+    if state is not None and getattr(state, "aborted", False):
+        # 403連続で打ち切り済みの場合は取りに行かない（無駄な取得をしない）。
+        return None
+    hd = date.strftime("%Y%m%d")
+    rr = f"{rno:02d}"
+    url = f"{BASE_BOATCAST}/txt/{jcd}/bc_oriten_{hd}_{jcd}_{rr}.txt"
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=20)
+        if resp.status_code != 200:
+            return None
+        raw = resp.content
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            text = raw.decode("shift_jis", errors="replace")
+        return parse_oriten_tsv(text)
+    except Exception:  # noqa: BLE001 - オリ展は任意項目のため握る
+        return None
+
+
+def apply_oriten(race, parsed):
+    """パース済みのオリ展をレースJSONに反映する。
+
+    race["oriten_status"] に "1"（計測あり）／"2"（計測できず）を入れ、
+    race["oriten_items"] に項目名を入れる。各艇には b["oriten"] として
+    {項目名: 値} を入れる。氏名が食い違う艇は枠ずれの恐れがあるため
+    その艇だけ更新しない（tkz と同じ守り）。parsed が None の場合は
+    何もせず False を返す。戻り値：反映したかどうか。
+    """
+    if parsed is None:
+        return False
+    race["oriten_status"] = parsed["status"]
+    race["oriten_items"] = list(parsed.get("items") or [])
+    if parsed["status"] != "1":
+        return True
+    pb = parsed.get("boats", {})
+    for b in race.get("boats", []):
+        p = pb.get(b["waku"], {})
+        if p.get("name") and p["name"] != b["name"]:
+            continue
+        if p.get("values"):
+            b["oriten"] = dict(p["values"])
+    return True
+
+
+# ---------------------------------------------------------------------------
 # パース・取得：3連単オッズ（2026-12-17、修正6件目）
 # ---------------------------------------------------------------------------
 
@@ -2154,8 +2295,22 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
                 # 窓内の毎 tick（最大10回）で取り直すのは無駄。
                 # diag は ok とし、main() のハートビート集計では
                 # exhibition_fetched に入る（展示データが最新であることの証拠）。
-                diag(rno, "beforeinfo", "ok",
-                     reason="展示取得済みのためスキップ")
+                # ただしオリ展だけまだ無い場合は、オリ展だけ取りに行く。
+                # オリ展は展示タイムと同時刻に出るとは限らず、展示が揃った
+                # tick ではまだ未公開のことがあるため。オリ展の取得は
+                # fetch_oriten（任意項目・失敗してもポーリングを止めない）。
+                if race.get("oriten_status") is None:
+                    op = fetch_oriten(jcd, date, rno, state)
+                    if op is not None:
+                        apply_oriten(race, op)
+                        diag(rno, "beforeinfo", "ok",
+                             reason="展示取得済みのためスキップ・オリ展のみ追加取得")
+                    else:
+                        diag(rno, "beforeinfo", "ok",
+                             reason="展示取得済みのためスキップ（オリ展なし）")
+                else:
+                    diag(rno, "beforeinfo", "ok",
+                         reason="展示取得済みのためスキップ")
                 continue
             try:
                 parsed, source, status = fetch_beforeinfo(jcd, date, rno, state)
@@ -2187,6 +2342,24 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
                         w.pop("_asof", None)
                         race["weather"] = w
                 sanitize_exhibition(race)
+                # オリジナル展示（2026-12-31・P1）：取得＋記録だけ（スコア化なし）。
+                # 直前情報の取得に成功した tick で一緒に取る。失敗（ファイル無し・
+                # 未公開・計測できず）は None になり、前回値を保持して進む。
+                # fetch_oriten は 403 を連続カウントに入れないため、オリ展が
+                # 無い場でもポーリングを止めない。
+                oriten_note = "・オリ展なし"
+                op = fetch_oriten(jcd, date, rno, state)
+                if op is not None:
+                    apply_oriten(race, op)
+                    if op.get("status") == "1":
+                        oriten_note = ("・オリ展あり（" +
+                                       "/".join(op.get("items") or []) + "）")
+                    else:
+                        oriten_note = "・オリ展計測できず"
+                elif race.get("oriten_status") == "1":
+                    oriten_note = "・オリ展あり（前回値）"
+                elif race.get("oriten_status") == "2":
+                    oriten_note = "・オリ展計測できず（前回値）"
                 # sanitize 後に数え直す（範囲外で null に戻された艇があれば除外）。
                 # アプリは全艇分の展示タイムが揃ったときだけ展示スコアを使う
                 # （scoreBoat は times.length === 6 を要求する）ため、部分的な
@@ -2201,7 +2374,8 @@ def update_venue(jcd, date, mode, state, out_dir, holding=None, now_jst=None):
                      "ok" if (n_boats > 0 and n_filled == n_boats)
                      else "no_exhibition",
                      http_status=status,
-                     reason=f"via {source}（展示タイム取得 {n_filled}/{n_boats}艇）")
+                     reason=f"via {source}（展示タイム取得 {n_filled}/{n_boats}艇）"
+                            f"{oriten_note}")
             except FetchAborted as e:
                 diag(rno, "beforeinfo", "aborted", reason=str(e))
                 break
