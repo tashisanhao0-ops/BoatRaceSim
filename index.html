@@ -338,17 +338,79 @@ function escapeProb(race, scores) {
   if (race.fixed_entry) p += 0.15; // 進入固定は堅い（丸亀8Rは1コース73〜78%）
   return clamp(p, 0.10, 0.90);
 }
-// 2・3着の展開調整は見送り（2026-12-18）。学習データ333レースの分析から
-// restAdjustments()（1号艇の2着残り＋8/+6、引き波ペナルティ、カド連動、
-// 2号艇の壁、展示±2、1マーク到達順ボーナス）を実装してバックテストしたが、
-// Dec 16-17（324レース）では的中率・回収率が改善する組み合わせがあったものの
-// （1号艇の2着残り＋展示：79的中・24.38%・回収率101.26%）、M1受け入れテスト
-// （Dec 15丸亀9レース）のR2（1-5-2）が外れて1/9→0/9になった。M1の1/9は
-// 受け入れ基準で、0/9になる変更は過去の前例（到達順で逃げ率を調整する版）でも
-// 外されている。R2の1-5-2は確率8番手で買い目6点の境界にあり、2・3着の
-// 並べ替えへのいかなる変更でも押し出されてしまう。2・3着の改善には、
-// 一律のボーナスではなく確率的なモデル（試行ごとに引き波で沈むか残るかを
-// 抽選する）や、M1とは別の較正方法が必要。将来課題としてOPERATIONS.mdに記録。
+// 2・3着の条件付き補正（2026-12-31・試験導入）。2026-12-18に見送った
+// restAdjustments()（一律ボーナス加算）は M1 が 1/9→0/9 になったため外した
+// が、2026-12-31 の分析（12,923レース＋学習記録2,507レース）で 2連率・
+// 3連率のボーナス加算は勝率との相関0.962で追加情報にならないこと、問題は
+// 「順位の付け方」であることが分かった。そこで生の条件付きテーブルをそのまま
+// 使うのではなく、シムの各艇の基本確率（スコア）に「1着のコースによる
+// 補正係数」をかける方式にした。係数は実測の条件付き分布 ÷ モデルの含意分布
+// （2026-12-15〜30・2,458レースの再実行で測定）で、残り艇の平均が1になる
+// よう正規化したもの。実測／一様分布ではない（モデルが既に内側を好む分を
+// 二重に数えないため）。決まり手は逃げ／非逃げに粗く分けず、1着コースを
+// 主軸にした（場別差は24場でほぼ無いため場別テーブルは作らない。1着6コース
+// は実測n=206・12月はn=37と不安定なため、5コース行と統合した）。
+// 2着は重み exp((スコア-85)/6) × f2 で抽選、3着は同じく exp((スコア-85)/6)
+// × f3 で抽選する（温度6は従来のノイズσ=6と対応）。4着以下は従来通り
+// スコア＋ノイズの降順。1着の決まり方・逃げ率・事故率は変えない。
+// 受け入れは test_2nd3rd.js（A・B・C・D）で、M1（1/9）は別途維持する。
+// 2着の補正係数 f2：キー＝1着コース、値＝候補コース→係数。
+var COND2_FACTOR = {
+  1: { 2: 1.29, 3: 1.55, 4: 1.15, 5: 0.74, 6: 0.28 },
+  2: { 1: 1.85, 3: 1.16, 4: 1.00, 5: 0.62, 6: 0.37 },
+  3: { 1: 1.51, 2: 1.08, 4: 1.20, 5: 0.78, 6: 0.44 },
+  4: { 1: 1.02, 2: 0.90, 3: 0.82, 5: 1.44, 6: 0.82 },
+  5: { 1: 1.31, 2: 0.84, 3: 0.77, 4: 1.19, 6: 0.90 },
+  6: { 1: 1.31, 2: 0.84, 3: 0.77, 4: 1.19, 5: 0.90 }
+};
+// 3着の補正係数 f3：1着1コースの場合のみテーブルあり。キー＝2着コース、
+// 値＝候補コース→係数。1着が1コース以外は補正なし（=1）。
+var COND3_FACTOR = {
+  2: { 3: 1.40, 4: 1.10, 5: 0.86, 6: 0.63 },
+  3: { 2: 1.05, 4: 1.27, 5: 0.94, 6: 0.73 },
+  4: { 2: 1.04, 3: 1.18, 5: 0.93, 6: 0.85 },
+  5: { 2: 1.04, 3: 1.10, 4: 0.97, 6: 0.89 },
+  6: { 2: 0.95, 3: 0.90, 4: 1.19, 5: 0.95 }
+};
+function condFactor2(winCourse, candCourse) {
+  const row = COND2_FACTOR[winCourse];
+  if (!row) return 1;
+  const f = row[candCourse];
+  return (typeof f === 'number') ? f : 1;
+}
+function condFactor3(winCourse, secondCourse, candCourse) {
+  if (winCourse !== 1) return 1;
+  const row = COND3_FACTOR[secondCourse];
+  if (!row) return 1;
+  const f = row[candCourse];
+  return (typeof f === 'number') ? f : 1;
+}
+function weightedPick(items, weights, rng) {
+  let tot = 0;
+  for (let i = 0; i < weights.length; i++) tot += weights[i];
+  let r = rng.random() * tot;
+  for (let i = 0; i < items.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return items[i];
+  }
+  return items[items.length - 1];
+}
+// 1着決定後の残り艇の順位付け。2着・3着は重み付き抽選、4着以下は
+// スコア＋ノイズの降順。rest は {waku, s}（s はスコア＋既存の+3ボーナス）。
+// コースは艇番ではなく実際のコース（entry）で見る。
+function orderRest(race, winWaku, rest, rng) {
+  const winCourse = courseOf(race, winWaku);
+  const w2 = rest.map(e => Math.exp((e.s - 85) / 6) * condFactor2(winCourse, courseOf(race, e.waku)));
+  const second = weightedPick(rest, w2, rng);
+  const rest2 = rest.filter(e => e !== second);
+  const secondCourse = courseOf(race, second.waku);
+  const w3 = rest2.map(e => Math.exp((e.s - 85) / 6) * condFactor3(winCourse, secondCourse, courseOf(race, e.waku)));
+  const third = weightedPick(rest2, w3, rng);
+  const rest3 = rest2.filter(e => e !== third);
+  rest3.forEach(e => { e.s += rng.normal() * 6; });
+  rest3.sort((a, b) => b.s - a.s);
+  return [winWaku, second.waku, third.waku].concat(rest3.map(e => e.waku));
+}
 function trial(race, scores, rng) {
   // 1. STをサンプリング（平均ST中心、σ=0.05。展示F・F2は分散を広げ、F2は平均+0.02）
   const stSample = {};
@@ -416,9 +478,9 @@ function trial(race, scores, rng) {
   if (rng.random() < pEsc) {
     scenario = 'escape';
     const rest = race.boats.filter(b => b.waku !== 1).map(b => ({
-      waku: b.waku, s: scores[b.waku].total + rng.normal() * 6 + (b.waku === 2 ? 3 : 0)
-    })).sort((x, y) => y.s - x.s).map(x => x.waku);
-    order = [1].concat(rest);
+      waku: b.waku, s: scores[b.waku].total + (b.waku === 2 ? 3 : 0)
+    }));
+    order = orderRest(race, 1, rest, rng);
   } else {
     // 逃げ失敗：コース別重み（2年分実測 §6-2。勝ちコース別のnを逃げ失敗時で
     // 条件付けしたもの）×選手力で抽選。旧：丸亀のコース別勝率を正規化
@@ -473,9 +535,9 @@ function trial(race, scores, rng) {
     for (const x of weights) { r -= x.w; if (r <= 0) { winWaku = x.waku; break; } }
     scenario = 'course' + courseOf(race, winWaku); // シナリオもコース基準
     const rest = race.boats.filter(b => b.waku !== winWaku).map(b => ({
-      waku: b.waku, s: scores[b.waku].total + rng.normal() * 6 + (b.waku === 1 ? 3 : 0)
-    })).sort((x, y) => y.s - x.s).map(x => x.waku);
-    order = [winWaku].concat(rest);
+      waku: b.waku, s: scores[b.waku].total + (b.waku === 1 ? 3 : 0)
+    }));
+    order = orderRest(race, winWaku, rest, rng);
   }
   // 4. 事故率1.5%（該当艇を着外＝6着へ）
   if (rng.random() < 0.015) {
