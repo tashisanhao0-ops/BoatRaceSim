@@ -412,5 +412,72 @@ check('T10-2 オリ展が無いレースは null のまま・落ちない', () =
   }
 });
 
+// ---- T11: オッズ乖離の記録（2026-12-31・P2） ----
+resetTmp();
+const withOdds = JSON.parse(JSON.stringify(raceFile));
+withOdds.date = '2026-12-16';
+withOdds.races = withOdds.races.slice(0, 2);
+// 1レース目に全120通りのオッズ（25.0倍・締切直前スナップショット）を入れる。
+// 2レース目はオッズ無し。
+const allCombos = [];
+for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) for (let c = 1; c <= 6; c++) {
+  if (a !== b && b !== c && a !== c) allCombos.push(`${a}-${b}-${c}`);
+}
+const oddsMap = {};
+for (const k of allCombos) oddsMap[k] = 25.0;
+withOdds.races[0].odds = { trifecta: oddsMap, updated_at: '2026-12-16T14:20:00+09:00' };
+writeJson(path.join(TMP, 'data/races_today_15.json'), withOdds);
+fs.copyFileSync(path.join(ROOT, 'data/venues.json'), path.join(TMP, 'data/venues.json'));
+fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(TMP, 'index.html'));
+writeJson(path.join(TMP, 'data/boat_learning.json'), { version: 1, records: [], summary: null });
+const out11 = runRecorder(['--date', '2026-12-16']);
+console.log(out11.trim().split('\n')[0]);
+const learned11 = JSON.parse(fs.readFileSync(path.join(TMP, 'data/boat_learning.json'), 'utf8'));
+check('T11-1 オッズありの買い目は odds・expected（確率×オッズ）が入る', () => {
+  assert.strictEqual(learned11.records.length, 2);
+  for (const b of learned11.records[0].prediction.bets) {
+    assert.strictEqual(b.odds, 25, `${b.combo} odds=${b.odds}`);
+    // expected = round4(prob * 25)。prob は round4 済みの値から再計算する。
+    assert.ok(Math.abs(b.expected - Math.round(b.prob * 25 * 10000) / 10000) < 1e-9,
+      `${b.combo} expected=${b.expected} prob=${b.prob}`);
+    assert.ok(b.expected > 0, `${b.combo} expected=${b.expected}`);
+  }
+});
+check('T11-2 オッズ乖離の要約（mean_ev・max_ev・mean_log_div）が入る', () => {
+  const d = learned11.records[0].prediction.odds_divergence;
+  assert.strictEqual(d.bets_with_odds, 6);
+  assert.strictEqual(d.odds_updated_at, '2026-12-16T14:20:00+09:00');
+  const evs = learned11.records[0].prediction.bets.map(b => b.expected);
+  assert.ok(Math.abs(d.mean_ev - Math.round(evs.reduce((s, v) => s + v, 0) / 6 * 10000) / 10000) < 1e-9,
+    `mean_ev=${d.mean_ev}`);
+  assert.strictEqual(d.max_ev, Math.max.apply(null, evs));
+  const meanLog = evs.reduce((s, v) => s + Math.log(v), 0) / 6;
+  assert.ok(Math.abs(d.mean_log_div - Math.round(meanLog * 10000) / 10000) < 1e-9,
+    `mean_log_div=${d.mean_log_div}`);
+});
+check('T11-3 オッズ無しのレースは odds・expected・乖離要約が null のまま・落ちない', () => {
+  for (const b of learned11.records[1].prediction.bets) {
+    assert.strictEqual(b.odds, null, `${b.combo} odds`);
+    assert.strictEqual(b.expected, null, `${b.combo} expected`);
+  }
+  const d = learned11.records[1].prediction.odds_divergence;
+  assert.strictEqual(d.bets_with_odds, 0);
+  assert.strictEqual(d.odds_updated_at, null);
+  assert.strictEqual(d.mean_ev, null);
+  assert.strictEqual(d.max_ev, null);
+  assert.strictEqual(d.mean_log_div, null);
+});
+check('T11-4 既存レコード（M1・オッズ無し）の bets は expected null のまま', () => {
+  // M1 の9レースはオッズが無いフィクスチャのため、全て null。
+  for (const rec of learned.records) {
+    for (const b of rec.prediction.bets) {
+      assert.strictEqual(b.expected, null, `${rec.rno}R ${b.combo} expected`);
+      assert.strictEqual(b.odds, null, `${rec.rno}R ${b.combo} odds`);
+    }
+    assert.strictEqual(rec.prediction.odds_divergence.bets_with_odds, 0,
+      `${rec.rno}R bets_with_odds`);
+  }
+});
+
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
