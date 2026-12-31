@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "last_updated": "2026-12-31T09:57:58+09:00",
+  "last_updated": "2026-12-31T10:06:13+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -1797,9 +1797,9 @@
       "entry": [
         1,
         2,
+        5,
         3,
         4,
-        5,
         6
       ],
       "boats": [
@@ -1851,7 +1851,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.16,
           "exhibition_f": false,
           "tilt": null
         },
@@ -1910,7 +1910,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.11,
           "exhibition_f": false,
           "tilt": null
         },
@@ -1969,9 +1969,9 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.14,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 4,
@@ -2021,9 +2021,9 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.04,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 5,
@@ -2080,9 +2080,9 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.1,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5
         },
         {
           "waku": 6,
@@ -2139,12 +2139,20 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.04,
+          "exhibition_f": true,
           "tilt": null
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 10.0,
+        "condition": null,
+        "wind_speed": 1,
+        "wind_dir": "東",
+        "wind_class": "head",
+        "water_temp": 13.0,
+        "wave": 1
+      },
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -2768,7 +2776,7 @@
           "5-6-4": 386.6,
           "6-5-4": 883.7
         },
-        "updated_at": "2026-12-31T09:54:11+09:00"
+        "updated_at": "2026-12-31T10:04:40+09:00"
       }
     },
     {
