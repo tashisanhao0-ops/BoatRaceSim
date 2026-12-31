@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "last_updated": "2026-12-31T16:04:43+09:00",
+  "last_updated": "2026-12-31T22:02:25+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -504,7 +504,15 @@
           "water_temp": 17,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.23,
+          0.4,
+          0.37,
+          0.27,
+          0.19,
+          0.29
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -1146,7 +1154,15 @@
           "water_temp": 17,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.36,
+          0.21,
+          0.13,
+          0.11,
+          0.14,
+          0.25
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -1795,7 +1811,15 @@
           "water_temp": 17,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.21,
+          0.21,
+          0.15,
+          0.14,
+          0.23,
+          0.25
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": true,
@@ -2451,7 +2475,15 @@
           "water_temp": 17,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.13,
+          0.15,
+          0.23,
+          0.13,
+          0.19,
+          0.23
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -3100,7 +3132,15 @@
           "water_temp": 17,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.1,
+          null,
+          0.14,
+          0.16,
+          0.13,
+          0.16
+        ]
       },
       "prev_inside_win": true,
       "prev_big_payout": false,
@@ -3675,7 +3715,15 @@
           "water_temp": 17,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.07,
+          0.11,
+          0.08,
+          0.15,
+          0.14,
+          0.26
+        ]
       },
       "prev_inside_win": true,
       "prev_big_payout": false,
@@ -4310,7 +4358,15 @@
           "water_temp": 17,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.18,
+          0.23,
+          0.23,
+          0.15,
+          0.13,
+          0.14
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -4931,7 +4987,15 @@
           "water_temp": 17,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.15,
+          0.19,
+          0.2,
+          0.16,
+          0.15,
+          0.24
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -5587,7 +5651,15 @@
           "water_temp": 17,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.33,
+          0.17,
+          0.16,
+          0.13,
+          0.14,
+          0.24
+        ]
       },
       "prev_inside_win": true,
       "prev_big_payout": false,
@@ -6271,7 +6343,15 @@
           "water_temp": 17,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.14,
+          0.1,
+          0.19,
+          0.13,
+          0.14,
+          0.15
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -6955,7 +7035,15 @@
           "water_temp": 17,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.23,
+          0.17,
+          0.18,
+          0.14,
+          null,
+          0.26
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -7545,15 +7633,44 @@
         }
       ],
       "weather": {
-        "temp": 8.0,
-        "condition": null,
-        "wind_speed": 3,
-        "wind_dir": "北",
-        "wind_class": "head",
-        "water_temp": 17.0,
-        "wave": 2
+        "temp": 8,
+        "condition": "曇り",
+        "wind_speed": 1,
+        "wind_dir": "西",
+        "water_temp": 17,
+        "wave": 3,
+        "wind_class": "head"
       },
-      "result": null,
+      "result": {
+        "finish": [
+          4,
+          6,
+          1,
+          5,
+          2,
+          3
+        ],
+        "payout": 6920,
+        "trifecta": "4-6-1",
+        "kimarite": "まくり",
+        "weather": {
+          "temp": 8,
+          "condition": "曇り",
+          "wind_speed": 1,
+          "wind_dir": "西",
+          "water_temp": 17,
+          "wave": 3,
+          "_asof": ""
+        },
+        "start_times": [
+          0.22,
+          0.21,
+          0.24,
+          0.2,
+          0.2,
+          0.17
+        ]
+      },
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,

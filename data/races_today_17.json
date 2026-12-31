@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "last_updated": "2026-12-31T15:45:26+09:00",
+  "last_updated": "2026-12-31T22:06:01+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -190,7 +190,15 @@
           "water_temp": 13,
           "wave": 1,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.07,
+          0.07,
+          0.11,
+          0.15,
+          0.14,
+          0.12
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -504,7 +512,15 @@
           "water_temp": 13,
           "wave": 1,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          -0.01,
+          0.02,
+          0.07,
+          0.08,
+          0.11,
+          0.1
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": true,
@@ -818,7 +834,15 @@
           "water_temp": 13,
           "wave": 1,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.2,
+          0.15,
+          0.14,
+          0.17,
+          0.23,
+          0.15
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -1132,7 +1156,15 @@
           "water_temp": 13,
           "wave": 1,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.07,
+          0.13,
+          0.08,
+          0.09,
+          0.16,
+          0.18
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -1446,7 +1478,15 @@
           "water_temp": 13,
           "wave": 1,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.05,
+          0.07,
+          0.11,
+          0.09,
+          0.08,
+          0.12
+        ]
       },
       "prev_inside_win": true,
       "prev_big_payout": false,
@@ -1760,7 +1800,15 @@
           "water_temp": 13,
           "wave": 5,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.02,
+          0,
+          -0.02,
+          0.02,
+          0.07,
+          0.06
+        ]
       },
       "prev_inside_win": true,
       "prev_big_payout": false,
@@ -2074,7 +2122,15 @@
           "water_temp": 13,
           "wave": 4,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.16,
+          0.13,
+          0.18,
+          0.1,
+          0.19,
+          0.2
+        ]
       },
       "prev_inside_win": true,
       "prev_big_payout": false,
@@ -2388,7 +2444,15 @@
           "water_temp": 13,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.15,
+          0.07,
+          0.1,
+          0.12,
+          0.12,
+          0.12
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -2702,7 +2766,15 @@
           "water_temp": 13,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.1,
+          0.16,
+          0.15,
+          0.09,
+          0.07,
+          0.05
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -3016,7 +3088,15 @@
           "water_temp": 13,
           "wave": 3,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.13,
+          0.22,
+          0.23,
+          0.19,
+          0.23,
+          0.23
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -3330,7 +3410,15 @@
           "water_temp": 13,
           "wave": 2,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.09,
+          0.17,
+          0.14,
+          0.21,
+          0.2,
+          0.15
+        ]
       },
       "prev_inside_win": true,
       "prev_big_payout": false,
@@ -3644,7 +3732,15 @@
           "water_temp": 13,
           "wave": 1,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.2,
+          0.21,
+          0.19,
+          0.13,
+          0.16,
+          0.14
+        ]
       },
       "prev_inside_win": true,
       "prev_big_payout": false,

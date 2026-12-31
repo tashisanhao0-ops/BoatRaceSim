@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "last_updated": "2026-12-31T20:54:07+09:00",
+  "last_updated": "2026-12-31T22:05:13+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -252,7 +252,15 @@
           "water_temp": 13,
           "wave": 1,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.27,
+          0.39,
+          0.28,
+          0.16,
+          0.27,
+          0.09
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -620,7 +628,15 @@
           "water_temp": 13,
           "wave": 1,
           "_asof": ""
-        }
+        },
+        "start_times": [
+          0.03,
+          0.04,
+          0.06,
+          0.06,
+          0.19,
+          0.23
+        ]
       },
       "prev_inside_win": false,
       "prev_big_payout": true,
@@ -990,15 +1006,44 @@
         }
       ],
       "weather": {
-        "temp": 8.0,
-        "condition": null,
+        "temp": 8,
+        "condition": "雨",
         "wind_speed": 1,
-        "wind_dir": "北東",
-        "wind_class": "cross",
-        "water_temp": 13.0,
-        "wave": 1
+        "wind_dir": "北",
+        "water_temp": 13,
+        "wave": 1,
+        "wind_class": "cross"
       },
-      "result": null,
+      "result": {
+        "finish": [
+          2,
+          3,
+          4,
+          5,
+          1,
+          6
+        ],
+        "payout": 5940,
+        "trifecta": "2-3-4",
+        "kimarite": "まくり",
+        "weather": {
+          "temp": 8,
+          "condition": "雨",
+          "wind_speed": 1,
+          "wind_dir": "北",
+          "water_temp": 13,
+          "wave": 1,
+          "_asof": ""
+        },
+        "start_times": [
+          0.16,
+          0.11,
+          0.1,
+          0.15,
+          0.17,
+          0.19
+        ]
+      },
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -1359,8 +1404,44 @@
           "tilt": null
         }
       ],
-      "weather": null,
-      "result": null,
+      "weather": {
+        "temp": 8,
+        "condition": "雨",
+        "wind_speed": 1,
+        "wind_dir": "北西",
+        "water_temp": 13,
+        "wave": 1
+      },
+      "result": {
+        "finish": [
+          2,
+          1,
+          5,
+          6,
+          3,
+          4
+        ],
+        "payout": 11030,
+        "trifecta": "2-1-5",
+        "kimarite": "差し",
+        "weather": {
+          "temp": 8,
+          "condition": "雨",
+          "wind_speed": 1,
+          "wind_dir": "北西",
+          "water_temp": 13,
+          "wave": 1,
+          "_asof": ""
+        },
+        "start_times": [
+          0.09,
+          0.09,
+          0.11,
+          0.08,
+          0.13,
+          0.12
+        ]
+      },
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
@@ -1714,10 +1795,46 @@
           "tilt": null
         }
       ],
-      "weather": null,
-      "result": null,
+      "weather": {
+        "temp": 8,
+        "condition": "雨",
+        "wind_speed": 0,
+        "wind_dir": "無風",
+        "water_temp": 13,
+        "wave": 0
+      },
+      "result": {
+        "finish": [
+          1,
+          4,
+          3,
+          2,
+          6,
+          5
+        ],
+        "payout": 950,
+        "trifecta": "1-4-3",
+        "kimarite": "逃げ",
+        "weather": {
+          "temp": 8,
+          "condition": "雨",
+          "wind_speed": 0,
+          "wind_dir": "無風",
+          "water_temp": 13,
+          "wave": 0,
+          "_asof": ""
+        },
+        "start_times": [
+          0.1,
+          0.08,
+          0.22,
+          0.19,
+          0.23,
+          0.25
+        ]
+      },
       "prev_inside_win": false,
-      "prev_big_payout": false,
+      "prev_big_payout": true,
       "night_temp_drop": false,
       "tide": "toward_low"
     },
@@ -1958,9 +2075,45 @@
           "tilt": null
         }
       ],
-      "weather": null,
-      "result": null,
-      "prev_inside_win": false,
+      "weather": {
+        "temp": 8,
+        "condition": "雨",
+        "wind_speed": 1,
+        "wind_dir": "北",
+        "water_temp": 13,
+        "wave": 1
+      },
+      "result": {
+        "finish": [
+          4,
+          1,
+          2,
+          3,
+          5,
+          6
+        ],
+        "payout": 910,
+        "trifecta": "4-1-2",
+        "kimarite": "抜き",
+        "weather": {
+          "temp": 8,
+          "condition": "雨",
+          "wind_speed": 1,
+          "wind_dir": "北",
+          "water_temp": 13,
+          "wave": 1,
+          "_asof": ""
+        },
+        "start_times": [
+          0.17,
+          0.21,
+          0.22,
+          0.22,
+          0.14,
+          0.17
+        ]
+      },
+      "prev_inside_win": true,
       "prev_big_payout": false,
       "night_temp_drop": false,
       "tide": "toward_low"
