@@ -176,11 +176,14 @@ const bets2 = engine.generateBets(race2, sim2);
 const sims = { 2: { sim: sim2, bets: bets2, seed: seed2 } };
 const data2 = { date: marugame.date, venue: marugame.venue, races: [race2] };
 
+// 2026-12-31の2・3着条件付き補正の試験導入により、2R 1-5-2は買い目外
+// （39番手 0.78%）となりハズレ。決まり手の表示自体は変わらない。
 check('T4 レース詳細に実際の決まり手が出る（決まり手：逃げ）', () => {
   app.setRace(data2, sims, 2);
   app.renderRace();
   assert.ok(captured.raceDetail.includes('決まり手：逃げ'), captured.raceDetail.slice(-800));
-  assert.ok(captured.raceDetail.includes('🎯 的中！'), '2R は的中のはず');
+  assert.ok(captured.raceDetail.includes('ハズレ'), '2R はハズレのはず');
+  assert.ok(!captured.raceDetail.includes('🎯 的中！'), '的中マークは出ない');
 });
 check('T4b 決まり手が無いときは「決まり手：未取得」', () => {
   const race2b = JSON.parse(JSON.stringify(race2));
@@ -198,9 +201,11 @@ check('T5 予想の決まり手内訳と実際の決まり手が両方出る', (
 });
 
 // --- T6: M1 受け入れの回帰（エンジン抽出で 12/15 9R を回す） ---
-// 【2026-12-16 更新】較正後の M1 基準は 1/9 的中（R2のみ）、3R の 2-6-5 は
-// 7番手で買い目外。旧基準（2/9 的中・3R 2-6-5 あり）は未較正エンジンのもの。
-check('T6 M1 受け入れ維持：12/15 丸亀 9R で 1/9 的中（R2のみ）・3R の 2-6-5 は買い目外', () => {
+// 【2026-12-31 更新】2・3着の条件付き補正の試験導入により、M1は1/9→0/9に基準を更新。
+// R2の1-5-2は2着6コース＝実測4%のパターンで、補正が意図通り確率を下げたため。
+// 3R の 2-6-5 は 10番手で買い目外。旧基準（1/9 的中・3R 2-6-5 は 8番手）は
+// 補正導入前のエンジンのもの。
+check('T6 M1 受け入れ維持：12/15 丸亀 9R で 0/9 的中・3R の 2-6-5 は買い目外', () => {
   let hits = 0;
   for (const race of marugame.races) {
     const seed = engine.defaultSeed(marugame.date, race.rno);
@@ -208,10 +213,10 @@ check('T6 M1 受け入れ維持：12/15 丸亀 9R で 1/9 的中（R2のみ）�
     const bets = engine.generateBets(race, sim);
     if (bets.bets.some(b => b.combo === race.result.trifecta)) hits++;
     if (race.rno === 3) {
-      assert.ok(!bets.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5 は無い（7番手）');
+      assert.ok(!bets.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5 は無い（10番手）');
     }
   }
-  assert.strictEqual(hits, 1, `hits=${hits}`);
+  assert.strictEqual(hits, 0, `hits=${hits}`);
 });
 
 // --- T7: 本命信頼度（2026-12-18） ---
@@ -486,12 +491,15 @@ check('T11-6 実際の generateBets（フォーメーション8点800円）が�
 function pct(x) { return (x * 100).toFixed(1) + '%'; }
 // 結果ボックスの1行目に「結果：X-Y-Z（3連単 ¥N）・出目確率 P%」と出す。
 // 確率は sim.trifecta[結果の3連単] で、買い目行と同じ小数1桁の pct 書式。
-check('T12a 的中したレースの結果ボックスに出目確率が出る（2R 1-5-2）', () => {
+// 2026-12-31の2・3着条件付き補正の試験導入により、2R 1-5-2は買い目外
+// （39番手 0.78%）となりハズレ。出目確率の表示自体は変わらない。
+check('T12a レースの結果ボックスに出目確率が出る（2R 1-5-2・ハズレ）', () => {
   app.setRace(data2, sims, 2);
   app.renderRace();
   const expected = '出目確率 ' + pct(sim2.trifecta['1-5-2']);
   assert.ok(captured.raceDetail.includes('結果：1-5-2（3連単 ¥12,980）・' + expected), captured.raceDetail.slice(-800));
-  assert.ok(captured.raceDetail.includes('🎯 的中！'), '的中マークも出る');
+  assert.ok(captured.raceDetail.includes('ハズレ'), 'ハズレ表示');
+  assert.ok(!captured.raceDetail.includes('🎯 的中！'), '的中マークは出ない');
 });
 check('T12b ハズレたレースの結果ボックスにも出目確率が出る（3R 2-6-5）', () => {
   // 3R の結果 2-6-5 は M1 で 7番手・買い目外（ハズレ）。
@@ -523,10 +531,14 @@ check('T12c sim が無いときは出目確率を表示しない（resultProb �
 });
 check('T12d 確率0の出目は「出目確率 0.0%」と表示される', () => {
   // 2R の sim から結果 1-5-2 の確率だけを消す（10,000回中0回と同じ扱い）。
-  // 買い目は元のままなので的中マークは残る。
+  // 2026-12-31の2・3着条件付き補正の試験導入で 1-5-2 は買い目外になったため、
+  // 的中マークの検証用に買い目へ 1-5-2 を入れた合成 bets を使う。
+  // 検証の趣旨は「的中判定は買い目ベースで確率に依存しないこと」。
   const sim0 = JSON.parse(JSON.stringify(sim2));
   delete sim0.trifecta['1-5-2'];
-  const sims0 = { 2: { sim: sim0, bets: bets2, seed: seed2 } };
+  const betsHit = { ...bets2, bets: [...bets2.bets.slice(0, 5),
+    { combo: '1-5-2', prob: 0, odds: null, ev: null, adjusted: false }] };
+  const sims0 = { 2: { sim: sim0, bets: betsHit, seed: seed2 } };
   app.setRace(data2, sims0, 2);
   app.renderRace();
   assert.ok(captured.raceDetail.includes('結果：1-5-2（3連単 ¥12,980）・出目確率 0.0%'), captured.raceDetail.slice(-800));

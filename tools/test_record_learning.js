@@ -7,11 +7,16 @@
  *
  * 検証すること:
  *  T1 M1 再現: 空の学習ファイルに 12/15 丸亀 9R を追記すると、買い目・
- *     1着率・的中が M1 の 9レコードと完全一致する（1/9 的中、R2 のみ。
- *     3R の 2-6-5 は買い目外で 8番手 5.24%。ST差lookup 1/4化後の基準）。
+ *     1着率・的中が現行エンジンの出力と完全一致する（0/9 的中。
+ *     3R の 2-6-5 は買い目外で 10番手 3.24%。2026-12-31 の 2・3着条件付き
+ *     補正の試験導入後の基準。R2 の 1-5-2 は 2着6コース＝実測4%のパターンで
+ *     補正が意図通り確率を下げたため買い目外）。
  *     これが M1 受け入れの維持条件。エンジン文字列・決まり手・結果の
  *     天気は M1 が手入力のため比較対象外。決まり手はフィクスチャに
  *     公式値を補完済みのため、再現レコードの kimarite も入る。
+ *     比較対象は保存済みの学習データ（data/boat_learning.json）ではなく
+ *     ライブエンジン。保存済みデータは補正導入前のエンジンで記録された
+ *     もので、2連対率・3連対率・買い目が全レースで変わっているため。
  *  T2 重複排除: 同じ日をもう一度回しても追加 0 件。
  *  T3 summary: 全体・場別・決まり手別・負け方別の集計が正しい。
  *  T4 負け方分類: 定義どおりの分類になること（1R は「軸は絡んだが勝てず」、
@@ -54,6 +59,20 @@ function check(name, fn) {
   }
 }
 
+// ---- エンジン（T1-2 の比較用。recorder と同じ defaultSeed・10,000回で回す。
+//      逃げ率基準は venues.json の丸亀 1コース勝率。recorder の venueEscapeBase
+//      と同じ判定（n>=100 なら venues.json の値、丸亀は 0.5629）） ----
+function loadEngine() {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const m = html.match(/\/\*__SIM_ENGINE_START__\*\/([\s\S]*?)\/\*__SIM_ENGINE_END__\*\//);
+  if (!m) throw new Error('sim engine block not found in index.html');
+  const factory = new Function(m[1] +
+    '; return { simulateRace, generateBets, defaultSeed,' +
+    ' setBase: function (v) { VENUE_ESCAPE_BASE = v; } };');
+  return factory();
+}
+function round4(x) { return Math.round(x * 10000) / 10000; }
+
 // ---- T1: M1 再現 ----
 resetTmp();
 // 12/15 のレースファイル（丸亀 9R、結果・決まり手つき）を per-venue ファイルとして置く。
@@ -67,32 +86,51 @@ writeJson(path.join(TMP, 'data/boat_learning.json'), { version: 1, records: [], 
 const out1 = runRecorder(['--date', '2026-12-15']);
 console.log(out1.trim());
 const learned = JSON.parse(fs.readFileSync(path.join(TMP, 'data/boat_learning.json'), 'utf8'));
-const m1 = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/boat_learning.json'), 'utf8'));
 
 check('T1-1 9件追記される', () => {
   assert.strictEqual(learned.records.length, 9);
 });
-check('T1-2 買い目・1着率・的中が M1 と完全一致（1/9 的中、R2 のみ）', () => {
-  assert.strictEqual(learned.records.filter(r => r.hit).length, 1);
+// 2026-12-31の2・3着条件付き補正の試験導入により、M1は1/9→0/9に基準を更新。
+// R2の1-5-2は2着6コース＝実測4%のパターンで、補正が意図通り確率を下げたため買い目外。
+// 保存済みの学習データ（data/boat_learning.json）は補正導入前のエンジンで記録された
+// もののため比較対象には使えない。代わりにライブエンジン（recorder と同じシード・
+// 10,000回・逃げ率基準）で期待値を計算し、recorder の出力と完全一致することを検証する。
+check('T1-2 買い目・1着率・的中が現行エンジンと完全一致（0/9 的中）', () => {
+  const engine = loadEngine();
+  const venues = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/venues.json'), 'utf8'));
+  const mv = venues.venues.find(x => x.jcd === '15');
+  engine.setBase(mv.course['1'].win_rate);
+  assert.strictEqual(learned.records.filter(r => r.hit).length, 0);
   for (const rec of learned.records) {
-    const m = m1.records.find(x => x.rno === rec.rno);
-    assert.ok(m, `M1 に ${rec.rno}R が無い`);
-    assert.deepStrictEqual(rec.prediction.bets.map(b => b.combo), m.prediction.bets.map(b => b.combo), `${rec.rno}R の買い目`);
-    assert.deepStrictEqual(rec.prediction.win_prob, m.prediction.win_prob, `${rec.rno}R の 1着率`);
-    assert.deepStrictEqual(rec.prediction.quinella_prob, m.prediction.quinella_prob, `${rec.rno}R の 2連対率`);
-    assert.deepStrictEqual(rec.prediction.trio_prob, m.prediction.trio_prob, `${rec.rno}R の 3連対率`);
-    assert.strictEqual(rec.prediction.escape_rate, m.prediction.escape_rate, `${rec.rno}R の逃げ率`);
-    assert.deepStrictEqual(rec.prediction.scenario, m.prediction.scenario, `${rec.rno}R のシナリオ`);
-    assert.strictEqual(rec.hit, m.hit, `${rec.rno}R の的中`);
-    assert.strictEqual(rec.payout_received, m.payout_received, `${rec.rno}R の払戻`);
+    const race = raceFile.races.find(r => r.rno === rec.rno);
+    assert.ok(race, `${rec.rno}R がフィクスチャに無い`);
+    const seed = engine.defaultSeed(raceFile.date, race.rno);
+    const sim = engine.simulateRace(race, 10000, seed);
+    const bets = engine.generateBets(race, sim, 'prob');
+    assert.deepStrictEqual(rec.prediction.bets.map(b => b.combo), bets.bets.map(b => b.combo), `${rec.rno}R の買い目`);
+    const winProb = {}, quinProb = {}, trioProb = {};
+    for (const w of ['1', '2', '3', '4', '5', '6']) {
+      winProb[w] = round4(sim.probs[w].win);
+      quinProb[w] = round4(sim.probs[w].quinella);
+      trioProb[w] = round4(sim.probs[w].trio);
+    }
+    assert.deepStrictEqual(rec.prediction.win_prob, winProb, `${rec.rno}R の 1着率`);
+    assert.deepStrictEqual(rec.prediction.quinella_prob, quinProb, `${rec.rno}R の 2連対率`);
+    assert.deepStrictEqual(rec.prediction.trio_prob, trioProb, `${rec.rno}R の 3連対率`);
+    assert.strictEqual(rec.prediction.escape_rate, round4(sim.escapeRate), `${rec.rno}R の逃げ率`);
+    const scenario = {};
+    for (const k of Object.keys(sim.scenario)) scenario[k] = round4(sim.scenario[k]);
+    assert.deepStrictEqual(rec.prediction.scenario, scenario, `${rec.rno}R のシナリオ`);
+    assert.strictEqual(rec.hit, bets.bets.some(b => b.combo === race.result.trifecta), `${rec.rno}R の的中`);
+    assert.strictEqual(rec.payout_received, rec.hit ? race.result.payout : 0, `${rec.rno}R の払戻`);
     assert.strictEqual(rec.cost, 600);
     assert.strictEqual(rec.data_source, 'auto');
   }
   const r3 = learned.records.find(r => r.rno === 3);
-  assert.ok(!r3.prediction.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5 は無い（8番手）');
+  assert.ok(!r3.prediction.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5 は無い（10番手）');
   const r2 = learned.records.find(r => r.rno === 2);
-  assert.ok(r2.hit, '2R は的中');
-  assert.ok(r2.prediction.bets.some(b => b.combo === '1-5-2'), '2R の買い目に 1-5-2');
+  assert.ok(!r2.hit, '2R はハズレ');
+  assert.ok(!r2.prediction.bets.some(b => b.combo === '1-5-2'), '2R の買い目に 1-5-2 は無い（39番手）');
 });
 
 // ---- T2: 重複排除 ----
@@ -105,29 +143,31 @@ check('T2 2回目は追加 0 件', () => {
 });
 
 // ---- T3: summary ----
-check('T3-1 全体集計（9レース・1的中・回収 12980/5400）', () => {
+// 2026-12-31の2・3着条件付き補正の試験導入により、M1は1/9→0/9に基準を更新。
+// R2の1-5-2は買い目外となり、全体・場別・決まり手別・負け方別の集計も変わる。
+check('T3-1 全体集計（9レース・0的中・回収 0/5400）', () => {
   const s = learned.summary;
   assert.strictEqual(s.races, 9);
-  assert.strictEqual(s.hits, 1);
-  assert.strictEqual(s.hit_rate, 0.1111);
+  assert.strictEqual(s.hits, 0);
+  assert.strictEqual(s.hit_rate, 0);
   assert.strictEqual(s.total_cost, 5400);
-  assert.strictEqual(s.total_payout, 12980);
-  assert.strictEqual(s.recovery_rate, 2.4037);
+  assert.strictEqual(s.total_payout, 0);
+  assert.strictEqual(s.recovery_rate, 0);
   assert.strictEqual(s.course1_win_actual, 1);
 });
-check('T3-2 場別集計（丸亀 9レース・1的中）', () => {
+check('T3-2 場別集計（丸亀 9レース・0的中）', () => {
   const bv = learned.summary.by_venue['15'];
   assert.ok(bv, '丸亀の場別集計がある');
   assert.strictEqual(bv.venue, '丸亀');
   assert.strictEqual(bv.races, 9);
-  assert.strictEqual(bv.hits, 1);
-  assert.strictEqual(bv.hit_rate, 0.1111);
-  assert.strictEqual(bv.recovery_rate, 2.4037);
+  assert.strictEqual(bv.hits, 0);
+  assert.strictEqual(bv.hit_rate, 0);
+  assert.strictEqual(bv.recovery_rate, 0);
 });
 check('T3-3 決まり手別（フィクスチャに公式の決まり手つき）', () => {
   assert.deepStrictEqual(learned.summary.by_kimarite, {
     '抜き': { races: 2, hits: 0, hit_rate: 0 },
-    '逃げ': { races: 1, hits: 1, hit_rate: 1 },
+    '逃げ': { races: 1, hits: 0, hit_rate: 0 },
     '差し': { races: 2, hits: 0, hit_rate: 0 },
     'まくり差し': { races: 1, hits: 0, hit_rate: 0 },
     'まくり': { races: 3, hits: 0, hit_rate: 0 },
@@ -136,7 +176,13 @@ check('T3-3 決まり手別（フィクスチャに公式の決まり手つき�
 check('T3-4 負け方別の合計が 9 件', () => {
   const total = Object.values(learned.summary.loss_types).reduce((a, b) => a + b, 0);
   assert.strictEqual(total, 9);
-  assert.strictEqual(learned.summary.loss_types['的中'], 1);
+  assert.strictEqual(learned.summary.loss_types['的中'], undefined);
+  assert.deepStrictEqual(learned.summary.loss_types, {
+    '軸は絡んだが勝てず': 4,
+    '軸1着・ヒモ外れ': 1,
+    '軸が飛んだ': 3,
+    '勝ち馬が予想外': 1,
+  });
 });
 
 // ---- T4: 負け方分類の spot check ----
@@ -158,7 +204,8 @@ resetTmp();
 const synth = JSON.parse(JSON.stringify(raceFile));
 synth.date = '2026-12-16';
 synth.venue = { jcd: '15', name: '丸亀', title: '第19回マンスリーBOATRACE杯・4日目', grade: '一般', day: '4日目', nighter: true };
-// 1R: 逃げで的中させる（結果を買い目に合わせる）、2R: 差しでハズレ、3R: まくりでハズレ
+// 1R: 逃げで的中させる（結果を買い目に合わせる）、2R: 差しでハズレ、
+// 3R: まくりで的中（2026-12-31の2・3着条件付き補正の試験導入で買い目に入るようになった）
 synth.races = synth.races.slice(0, 3);
 synth.races[0].result = { finish: [1, 3, 6, 2, 4, 5], trifecta: '1-3-6', payout: 1130, kimarite: '逃げ' };
 synth.races[1].result = { finish: [2, 1, 5, 3, 4, 6], trifecta: '2-1-5', payout: 3000, kimarite: '差し' };
@@ -178,7 +225,9 @@ check('T5-1 決まり手別のレース数・的中率', () => {
   assert.strictEqual(bk['差し'].races, 1);
   assert.strictEqual(bk['差し'].hits, 0);
   assert.strictEqual(bk['まくり'].races, 1);
-  assert.strictEqual(bk['まくり'].hits, 0);
+  // 2026-12-31の2・3着条件付き補正の試験導入で、3R の 4-2-6 が買い目に入り的中。
+  assert.strictEqual(bk['まくり'].hits, 1);
+  assert.strictEqual(bk['まくり'].hit_rate, 1);
 });
 check('T5-2 決まり手がレコードに入る', () => {
   assert.strictEqual(learned5.records[0].result.kimarite, '逃げ');

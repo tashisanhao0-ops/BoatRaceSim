@@ -83,9 +83,11 @@ check('T3 toward_low で 3〜5コースの 1着率合計が上がる', () => {
   assert.ok(sum(rLow) > sum(rNull), 'low > null');
 });
 
-// 【2026-12-16 更新】較正後の M1 基準は 1/9 的中（R2のみ）、3R の 2-6-5 は
-// 7番手で買い目外。旧基準（2/9 的中・3R 2-6-5 あり）は未較正エンジンのもの。
-check('T4 M1 受け入れ維持：tide=null で 12/15 丸亀 9R が 1/9 的中（R2のみ）・3R 2-6-5 は買い目外', () => {
+// 【2026-12-31 更新】2・3着の条件付き補正の試験導入により、M1は1/9→0/9に基準を更新。
+// R2の1-5-2は2着6コース＝実測4%のパターンで、補正が意図通り確率を下げたため。
+// 3R の 2-6-5 は 10番手で買い目外。旧基準（1/9 的中・3R 2-6-5 は 8番手）は
+// 補正導入前のエンジンのもの。
+check('T4 M1 受け入れ維持：tide=null で 12/15 丸亀 9R が 0/9 的中・3R 2-6-5 は買い目外', () => {
   let hits = 0;
   for (const race of raceFile.races) {
     const r = JSON.parse(JSON.stringify(race));
@@ -94,9 +96,9 @@ check('T4 M1 受け入れ維持：tide=null で 12/15 丸亀 9R が 1/9 的中�
     const sim = engine.simulateRace(r, 10000, seed);
     const bets = engine.generateBets(r, sim);
     if (bets.bets.some(b => b.combo === race.result.trifecta)) hits++;
-    if (race.rno === 3) assert.ok(!bets.bets.some(b => b.combo === '2-6-5'), '3R 2-6-5 は買い目外（7番手）');
+    if (race.rno === 3) assert.ok(!bets.bets.some(b => b.combo === '2-6-5'), '3R 2-6-5 は買い目外（10番手）');
   }
-  assert.strictEqual(hits, 1, `hits=${hits}`);
+  assert.strictEqual(hits, 0, `hits=${hits}`);
 });
 
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
