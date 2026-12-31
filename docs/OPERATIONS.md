@@ -206,7 +206,7 @@ python3 update_race_data.py --mode results --date 2026-12-15 --jcd 15
 3. 実際の 3連単と照合して的中/ハズレ＋払戻を出す。`data_source` は `"auto"`。
 4. 重複排除：`(date, jcd, rno)` で既存レコードと突き合わせ、同じレースを二度追記しない。結果が無いレースは飛ばす（でっち上げない）。展示が無いレースはアプリと同じく中立で計算する。
 5. 各レコードに「負け方」`loss_type` を付ける（レコード自身のフィールドから導ける分類）。定義は下の通り。
-6. `summary` を再計算する：全体（レース数・的中数・的中率・コスト・払戻・回収率・1コース実績勝率）に加え、場別集計（`by_venue`：jcd ごとに venue 名・races・hits・hit_rate・recovery_rate・loss_types）、決まり手別集計（`by_kimarite`：決まり手ごとのレース数・的中数・的中率）、負け方別集計（`loss_types`）を入れる。
+6. `summary` を再計算する：全体（レース数・的中数・的中率・コスト・払戻・回収率・1コース実績勝率）に加え、場別集計（`by_venue`：jcd ごとに venue 名・races・hits・hit_rate・recovery_rate・loss_types）、決まり手別集計（`by_kimarite`：決まり手ごとのレース数・的中数・的中率）、番組種別別集計（`by_program`：番組種別ごとのレース数・的中数・的中率・回収率・1コース勝率・厳選の内訳）、負け方別集計（`loss_types`）を入れる。
 
 **負け方（`loss_type`）の定義**（優先順位：的中 → 勝ち馬が予想外 → 軸1着・ヒモ外れ → 軸は絡んだが勝てず → 軸が飛んだ）：
 
@@ -228,7 +228,9 @@ python3 update_race_data.py --mode results --date 2026-12-15 --jcd 15
 
 **手動で追記する場合**：`node tools/record_learning.js --date YYYY-MM-DD` でその日分を追記できる（`--dry-run` で書き込まずに確認）。M3 バックフィルの `data/results/` は結果のみで出走表・展示が無いため、学習の種には使えない（別途の宿題）。
 
-**オッズ乖離の記録（2026-12-31・P2）**：`prediction.bets` の各買い目に `odds`（3連単オッズ、無ければ null）と `expected`（EV = 確率×オッズ、無ければ null）を記録する。従来は `expected: null` をハードコードして捨てていたのが原因（`generateBets` は odds・ev を付けていた）。`prediction.odds_divergence` にレース単位の要約（`bets_with_odds`・`odds_updated_at`・`mean_ev`・`max_ev`・`mean_log_div` = ln(EV) の平均）も入る。オッズは締切60分前〜締切のスナップショット（締切後は更新されない）。既存レコードの `expected` は null のまま（後入れしない）。今夜 22:00 の記録から入る。
+**番組種別（2026-12-31・P2・9番）**：各レコードに `program`（優勝戦／準優勝戦／予選選抜／予選／企画／不明）を記録する。`grade`（出走表タイトル由来）はそのまま残し、`program` は `normalizeProgram(grade)` で正規化したもの（「（進入固定）」は除く、「予選・企画」は企画に寄せる）。`summary.by_program` に番組種別ごとのレース数・的中率・回収率・1コース勝率・厳選の内訳が出る。`program` が無い古いレコードは `grade` から正規化して寄せる。データ源は出走表タイトル（boatrace.jp 出走表 HTML、boatcast 開催一覧JSON `RaceTitleAll` で補強）で、結果取得（Open API・結果ページ）は `race.grade` に触らないため上書きされない。Open API の `subtitle` にも同じ番組名があり、照合用に使える（`tools/backfill_results.py` の `grade_from_subtitle`）。
+- 注意：2026-12-31以前の判定は「準優勝戦」を「優勝戦」に誤分類していた（「準優勝戦」が「優勝戦」を部分文字列に含むため）。`grade_from_title`・`tools/parse_raceresult.py`・`tools/backfill_results.py` の3箇所を準優優先の順序に直した。既存の学習記録（2,507件）の `grade` は誤分類のまま残るため、過去分の正しい集計は Open API subtitle との照合による（分析ファイル参照）。今夜 22:00 の記録から正しい `program` が入る。
+- 集計結果（2,507 レース、2026-12-15〜12-30、Open API subtitle との照合。詳細は `~/workspace/goals/ai/hidden_files/boatrace-program-distinction-2026-12-31.md`）：優勝戦は n=36・的中率 30.6%・回収率 316.6%だが払戻の 75% は 12/17 浜名湖12R の 52,050 円の 1 発で、それを除くと 77.8%。準優勝戦は n=112・的中率 25.9%・回収率 39.3%と、的中率は全体（23.0%）より高いのに回収率が極端に低い（1コース勝率 78.6% で堅く、払戻が小さい。最高払戻 3,590 円）。予選 n=1,198・回収率 73.3%、企画 n=1,157・回収率 64.0%。シムの 1コース予測は優勝戦・準優勝戦で実績を 6〜7pt 過小評価しているが、n が小さく 1 発依存のため、シムへの反映はしない。まず記録と集計の分離まで。`prediction.bets` の各買い目に `odds`（3連単オッズ、無ければ null）と `expected`（EV = 確率×オッズ、無ければ null）を記録する。従来は `expected: null` をハードコードして捨てていたのが原因（`generateBets` は odds・ev を付けていた）。`prediction.odds_divergence` にレース単位の要約（`bets_with_odds`・`odds_updated_at`・`mean_ev`・`max_ev`・`mean_log_div` = ln(EV) の平均）も入る。オッズは締切60分前〜締切のスナップショット（締切後は更新されない）。既存レコードの `expected` は null のまま（後入れしない）。今夜 22:00 の記録から入る。
 - 集計結果（2,507 レース・オッズ付き 13,323 点、2026-12-31）：EV 帯別の的中率は <1 が 6.69%・1–2 が 5.45%・2–3 が 3.95%・3–5 が 2.62%・≥5 が 1.33% と単調に下がる。シム確率帯で統制しても EV が高い買い目ほど的中率は低く、的中率は市場含意確率（1/オッズ）にほぼ一致する。**乖離に買い目の補助指標としての予測力はない。市場が正しく、シムが間違っている。** EV≥5 の回収率 88.3% は 1 発依存で、的中率の優位ではない。買い目への反映はしない。詳細は `~/workspace/goals/ai/hidden_files/boatrace-odds-divergence-2026-12-31.md`。
 - 副次的な発見：シムの 3連単確率は全帯で実際の的中率を 2〜3.7 倍に過大評価している（上位6点の平均シム確率 10.31% に対し実際の的中率 3.69%。シム確率 20% 以上の買い目でも的中率 9.11% に対し市場含意 9.61%）。3連単分布の較正（縮小）は次の改善候補。今回は実装しない。
 
