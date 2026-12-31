@@ -164,15 +164,42 @@ function formationSim() {
     scores: scores, n: 10000 };
 }
 
-// ---- M1: フォーメーション条件のレースは厳選でも 8点・800円 ----
-check('M1 フォーメーション条件のレースは厳選でも 8点・800円', () => {
+// ---- M1: (B) 2026-12-31 フォーメーション条件のレースは厳選では見送り ----
+// フォーメーション枠は訓練・テスト・本番のどの期間でも回収率100%を
+// 超えたことがないため、厳選では買わない。確率順モードでは従来通り8点・800円。
+check('M1 フォーメーション条件のレースは厳選では見送り（0点・0円）', () => {
   const bets = engine.generateBets(synthRace(), formationSim(), 'mochi');
   assert.strictEqual(bets.mode, 'mochi', `mode=${bets.mode}`);
+  assert.deepStrictEqual(bets.bets, []);
+  assert.strictEqual(bets.total, 0, `total=${bets.total}`);
+  assert.strictEqual(bets.formation, null);
+  assert.strictEqual(bets.skip, true, 'skip が true のはず');
+  assert.ok(bets.skipReason, 'skipReason が無いはずがない');
+  assert.ok(bets.skipReason.includes('フォーメーション'), `skipReason=${bets.skipReason}`);
+  assert.ok(bets.skipReason.includes('見送り'), `skipReason=${bets.skipReason}`);
+});
+check('M1b 確率順モードではフォーメーションが従来通り8点・800円', () => {
+  const bets = engine.generateBets(synthRace(), formationSim(), 'prob');
+  assert.strictEqual(bets.mode, 'prob', `mode=${bets.mode}`);
   assert.strictEqual(bets.bets.length, 8, `bets=${bets.bets.length}`);
   assert.strictEqual(bets.total, 800, `total=${bets.total}`);
   assert.ok(bets.formation, 'formation が付くはず');
   assert.deepStrictEqual(bets.formation.axis, ['1', '2']);
   assert.strictEqual(bets.skip, undefined, 'skip は無いはず');
+});
+check('M1c (A) 本命信頼度Aのレースは厳選では見送り', () => {
+  // top3sum 0.50・1号艇1着率 0.60 → グレードA。フォーメーションは発動しない
+  //（ratio が低いため）。top3sum帯だけ見れば見送りだが、理由はグレードA。
+  const sim = top3Sim(0.25, 0.15, 0.10);
+  const conf = engine.computeConfidence(sim);
+  assert.strictEqual(conf.grade, 'A', `grade=${conf.grade}`);
+  assert.strictEqual(engine.detectFormation(sim), null, 'フォーメーションは発動しないはず');
+  const bets = engine.generateBets(synthRace(), sim, 'mochi');
+  assert.deepStrictEqual(bets.bets, []);
+  assert.strictEqual(bets.total, 0);
+  assert.strictEqual(bets.skip, true);
+  assert.ok(bets.skipReason.includes('本命信頼度A'), `skipReason=${bets.skipReason}`);
+  assert.ok(bets.skipReason.includes('見送り'), `skipReason=${bets.skipReason}`);
 });
 
 // ---- M2: top3sum 0.40〜0.45 は確率順6点・600円 ----
@@ -180,6 +207,7 @@ check('M2 top3sum 0.42 のレースは確率順6点・600円', () => {
   const sim = top3Sim(0.25, 0.12, 0.05); // 合計 0.42
   const conf = engine.computeConfidence(sim);
   assert.ok(Math.abs(conf.top3sum - 0.42) < 1e-9, `top3sum=${conf.top3sum}`);
+  assert.notStrictEqual(conf.grade, 'A', `grade=${conf.grade}（Aでなければ買う）`);
   assert.strictEqual(engine.detectFormation(sim), null, 'フォーメーションは発動しないはず');
   const bets = engine.generateBets(synthRace(), sim, 'mochi');
   assert.strictEqual(bets.mode, 'mochi');
@@ -258,11 +286,33 @@ check('M7-1 低い方（top3sum < 0.40）は「トップの〜しかなく」', 
 });
 check('M7-2 高い方（top3sum >= 0.45）は「1発の配当が大きいレース」', () => {
   const sim = top3Sim(0.25, 0.15, 0.10);
+  // top3Sim は1号艇1着率0.60のためそのままだとグレードAになる。
+  // ここではグレードAでない高い方の文面を確認するため1着率を0.50に下げる。
+  sim.probs['1'].win = 0.50;
   const conf = engine.computeConfidence(sim);
+  assert.strictEqual(conf.grade, 'B', `grade=${conf.grade}`);
   const reason = engine.mochiSkipReason(sim, conf);
   assert.ok(reason.includes('トップの1-2-3が25.0%だが'), `reason=${reason}`);
   assert.ok(reason.includes('上位3つの3連単の確率合計は0.500と高い'), `reason=${reason}`);
   assert.ok(reason.includes('1発の配当が大きいレース'), `reason=${reason}`);
+});
+check('M7-3 フォーメーション条件は「フォーメーション枠は見送り」', () => {
+  const sim = formationSim();
+  const conf = engine.computeConfidence(sim);
+  const formation = engine.detectFormation(sim);
+  assert.ok(formation, 'フォーメーション条件のはず');
+  const reason = engine.mochiSkipReason(sim, conf, formation);
+  assert.ok(reason.includes('フォーメーション'), `reason=${reason}`);
+  assert.ok(reason.includes('1・2着確率合計50.0%'), `reason=${reason}`);
+  assert.ok(reason.includes('見送り'), `reason=${reason}`);
+});
+check('M7-4 グレードAは「本命信頼度A」で見送り', () => {
+  const sim = top3Sim(0.25, 0.15, 0.10);
+  const conf = engine.computeConfidence(sim);
+  assert.strictEqual(conf.grade, 'A', `grade=${conf.grade}`);
+  const reason = engine.mochiSkipReason(sim, conf);
+  assert.ok(reason.includes('本命信頼度A'), `reason=${reason}`);
+  assert.ok(reason.includes('見送り'), `reason=${reason}`);
 });
 
 // ---- M8: 展開説明 ----
@@ -281,14 +331,20 @@ check('M8-1 買うレースの展開説明は4要素（展開・軸の根拠・�
   assert.ok(text.includes('【切った艇】'), text);
 });
 check('M8-2 フォーメーションのレースの展開説明はフォーメーションの根拠を書く', () => {
+  // 2026-12-31の見直しで厳選ではフォーメーション条件は見送りになるため、
+  // フォーメーションの展開説明は確率順モードで確認する（説明の文面自体は不変）。
   const race = synthRace();
   const sim = formationSim();
-  const bets = engine.generateBets(race, sim, 'mochi');
+  const bets = engine.generateBets(race, sim, 'prob');
   const conf = engine.computeConfidence(sim);
   const text = chat.mochiExplanation(race, sim, bets, conf);
   assert.ok(text.includes('フォーメーション（8点800円）'), text);
   assert.ok(text.includes('1・2着確率合計50.0%'), text);
   assert.ok(text.includes('【切った艇】なし'), text);
+  // 厳選では同じレースが見送りになり、見立ては skipReason そのままになる。
+  const mochiBets = engine.generateBets(race, sim, 'mochi');
+  assert.strictEqual(mochiBets.skip, true);
+  assert.strictEqual(chat.mochiExplanation(race, sim, mochiBets, conf), mochiBets.skipReason);
 });
 check('M8-3 見送りレースの展開説明は skipReason をそのまま返す', () => {
   const race = synthRace();
@@ -349,28 +405,39 @@ check('M9-2 見送りレースの prediction.mochi（tier skip・0点・0円・�
   assert.strictEqual(m.hit, false, '見送りは的中にならない');
   assert.strictEqual(m.payout_received, 0);
 });
-check('M9-3 フォーメーションのレースの prediction.mochi（tier formation・8点・800円）', () => {
+check('M9-3 フォーメーションのレースの prediction.mochi（tier skip・見送り）', () => {
+  // 2026-12-31の見直し：厳選ではフォーメーション条件は見送りになる。
+  // tier 'formation' は厳選では出なくなる（record_learning.js の tier 判定
+  // 自体は変えていない。mochiBets.formation が null になるため skip になる）。
   const rec = recordRace(formationSim(), '1-2-3', 1500);
   const m = rec.prediction.mochi;
-  assert.strictEqual(m.tier, 'formation', `tier=${m.tier}`);
-  assert.strictEqual(m.buy, true);
-  assert.strictEqual(m.points, 8);
-  assert.strictEqual(m.cost, 800);
+  assert.strictEqual(m.tier, 'skip', `tier=${m.tier}`);
+  assert.strictEqual(m.buy, false);
+  assert.strictEqual(m.points, 0);
+  assert.strictEqual(m.cost, 0);
+  assert.deepStrictEqual(m.bets, []);
+  assert.ok(m.skip_reason && m.skip_reason.includes('フォーメーション'), `skip_reason=${m.skip_reason}`);
+  assert.strictEqual(m.hit, false, '見送りは的中にならない');
+  assert.strictEqual(m.payout_received, 0);
+  // 確率順の記録はフォーメーション8点のままで変わらない。
+  assert.strictEqual(rec.prediction.formation.formation, true, '確率順の formation 記録は残る');
+  assert.strictEqual(rec.cost, 800);
+  assert.strictEqual(rec.hit, true);
 });
 check('M9-4 summary.mochi が買ったレースだけ集計する', () => {
   const recs = [
     recordRace(top3Sim(0.25, 0.12, 0.05), '1-2-3', 1500), // prob6・的中
     recordRace(top3Sim(0.15, 0.10, 0.05), '1-2-3', 1500), // skip
-    recordRace(formationSim(), '1-2-3', 2000), // formation・的中
+    recordRace(formationSim(), '1-2-3', 2000), // 旧 formation → 新ルールでは skip
   ];
   const s = RECORDER.recomputeSummary(recs);
   assert.ok(s.mochi, 'summary.mochi が無いはずがない');
   assert.strictEqual(s.mochi.records, 3);
-  assert.strictEqual(s.mochi.bought, 2, `bought=${s.mochi.bought}`);
-  assert.strictEqual(s.mochi.hits, 2);
+  assert.strictEqual(s.mochi.bought, 1, `bought=${s.mochi.bought}`);
+  assert.strictEqual(s.mochi.hits, 1);
   assert.ok(Math.abs(s.mochi.hit_rate - 1.0) < 1e-9, `hit_rate=${s.mochi.hit_rate}`);
-  assert.strictEqual(s.mochi.total_cost, 1400, `cost=${s.mochi.total_cost}`);
-  assert.strictEqual(s.mochi.total_payout, 3500, `payout=${s.mochi.total_payout}`);
+  assert.strictEqual(s.mochi.total_cost, 600, `cost=${s.mochi.total_cost}`);
+  assert.strictEqual(s.mochi.total_payout, 1500, `payout=${s.mochi.total_payout}`);
   assert.ok(Math.abs(s.mochi.recovery_rate - 2.5) < 1e-9, `recovery=${s.mochi.recovery_rate}`);
   // 既存のサマリ（確率順）は変わらない。
   assert.strictEqual(s.races, 3);
