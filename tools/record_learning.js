@@ -207,6 +207,28 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
   }
   const res = race.result;
   const hit = bets.bets.some(b => b.combo === res.trifecta);
+  // オッズ乖離（2026-12-31・P2）：generateBets は各買い目に odds・ev
+  // （期待値 = 確率 × オッズ）を付けているのに、記録側が expected: null を
+  // ハードコードして捨てていたのが原因。オッズと期待値をそのまま残す。
+  // 乖離の定義：市場含意確率 q = 1/odds、シム確率 p、EV = p/q。
+  // EV>1 はシムが市場より高く見積もっている買い目。記録だけ。買い目への
+  // 反映はしない。オッズは締切60分前〜締切のスナップショット（締切後は
+  // 更新されないため、22:00時点の値が締切直前の市場そのもの）。
+  const oddsUpdatedAt = (race.odds && race.odds.updated_at) || null;
+  const betEvs = bets.bets
+    .map(b => (typeof b.ev === 'number' ? b.ev : null))
+    .filter(v => v != null);
+  const logEvs = betEvs.filter(v => v > 0);
+  const oddsDivergence = {
+    bets_with_odds: betEvs.length,
+    odds_updated_at: oddsUpdatedAt,
+    mean_ev: betEvs.length
+      ? round4(betEvs.reduce((s, v) => s + v, 0) / betEvs.length) : null,
+    max_ev: betEvs.length ? round4(Math.max.apply(null, betEvs)) : null,
+    // log乖離 d = ln(p/q) = ln(EV) の平均。EV の幾何平均に相当。
+    mean_log_div: logEvs.length
+      ? round4(logEvs.reduce((s, v) => s + Math.log(v), 0) / logEvs.length) : null,
+  };
   // 厳選（2026-12-25・試験導入）：同じシムで mode 'mochi' の買い目も計算する。
   // tier: 'formation'（8点）/ 'prob6'（6点）/ 'skip'（見送り）。
   const mochiBets = engine.generateBets(race, sim, 'mochi');
@@ -297,7 +319,13 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
       escape_rate: round4(sim.escapeRate),
       scenario: scenario,
       bets: bets.bets.map(b => ({ combo: b.combo, prob: round4(b.prob),
-        expected: null, adjusted: !!b.adjusted })),
+        odds: (typeof b.odds === 'number' ? round4(b.odds) : null),
+        expected: (typeof b.ev === 'number' ? round4(b.ev) : null),
+        adjusted: !!b.adjusted })),
+      // オッズ乖離（2026-12-31・P2）：買い目ごとの EV とレース単位の要約。
+      // 乖離と的中率・回収率の関係は別途集計した（2026-12-31の分析ファイル
+      // 参照）。買い目への反映はしない。
+      odds_divergence: oddsDivergence,
       total: bets.total,
       weather_input: weather,
       boat1: boat1Info,
