@@ -1217,7 +1217,10 @@ def fetch_openapi_day(date_str, state):
 
 def parse_openapi_result(api_result):
     """Open API の result をアプリの result 形式に変換する。
-    戻り値: {finish, trifecta, payout, kimarite, weather}。
+    戻り値: {finish, trifecta, payout, kimarite, weather, start_times}。
+    start_times は艇番順（1〜6）の本番STリスト。フライング等で ST が無い
+    艇は null（2026-12-31：学習記録の start_times は常に null だったため、
+    Open API の start_timing を入れる）。
     未終了（全艇の place_number が null）の場合は None。
     finish は place_number 順の艇番（entry_number）リスト。アプリの finish・
     trifecta は艇番で統一されている（公式の結果表の「枠」欄も艇番で、
@@ -1273,8 +1276,23 @@ def parse_openapi_result(api_result):
         "wave": api_result.get("wave_height"),
         "_asof": "",
     }
+    # 本番ST（2026-12-31）：艇番順（1〜6）のリスト。キーと entry_number が
+    # 食い違う場合に備え entry_number で引く。ST が無い艇は null。
+    st_by_entry = {}
+    for key, r in racers.items():
+        r = r or {}
+        entry = r.get("entry_number")
+        if not isinstance(entry, int):
+            try:
+                entry = int(key)
+            except (TypeError, ValueError):
+                continue
+        st = r.get("start_timing")
+        st_by_entry[entry] = st if isinstance(st, (int, float)) else None
+    start_times = [st_by_entry.get(e) for e in range(1, 7)]
     return {"finish": finish, "trifecta": trifecta, "payout": payout,
-            "kimarite": kimarite, "weather": weather}
+            "kimarite": kimarite, "weather": weather,
+            "start_times": start_times}
 
 
 def parse_raceresult_html(html):
@@ -1751,17 +1769,26 @@ def write_venues_today(out_dir, date_str):
 
 def _apply_result(race, res, diag, rno, source, http_status=None):
     """結果を race に入れる（Open API・HTML 共通）。
-    race["result"] は {finish, payout, trifecta, kimarite, weather}、
-    race["weather"] は weather から _asof を除いたもの。"""
+    race["result"] は {finish, payout, trifecta, kimarite, weather, start_times}、
+    race["weather"] は weather から _asof を除いたもの。
+    wind_class は結果の気象（Open API・HTML とも）には無いため、sui TSV 由来の
+    既存値があれば保持する（2026-12-31：結果取得で上書きされて消え、学習記録
+    2,507 件中 wind_class が 0 件だった）。start_times は Open API 経路でのみ
+    入る（HTML 経路は None）。"""
     race["result"] = {"finish": res["finish"],
                       "payout": res["payout"],
                       "trifecta": res["trifecta"],
                       "kimarite": res.get("kimarite"),
-                      "weather": res.get("weather")}
+                      "weather": res.get("weather"),
+                      "start_times": res.get("start_times")}
     sanitize_result(race)
     if res.get("weather"):
         w = dict(res["weather"])
         w.pop("_asof", None)
+        if w.get("wind_class") is None:
+            old_wc = (race.get("weather") or {}).get("wind_class")
+            if old_wc is not None:
+                w["wind_class"] = old_wc
         race["weather"] = w
     diag(rno, "result", "ok" if race["result"] else "invalid_result",
          http_status=http_status,
