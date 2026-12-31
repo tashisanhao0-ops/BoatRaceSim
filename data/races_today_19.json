@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "last_updated": "2026-12-31T09:21:59+09:00",
+  "last_updated": "2026-12-31T14:04:36+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -299,7 +299,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 2,
@@ -592,7 +592,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 3,
@@ -885,7 +885,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 4,
@@ -1178,7 +1178,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 5,
@@ -1471,7 +1471,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 6,
@@ -1771,7 +1771,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 7,
@@ -2078,7 +2078,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 8,
@@ -2378,7 +2378,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 9,
@@ -2678,7 +2678,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 10,
@@ -2978,7 +2978,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 11,
@@ -3278,7 +3278,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     },
     {
       "rno": 12,
@@ -3571,7 +3571,7 @@
       "prev_inside_win": false,
       "prev_big_payout": false,
       "night_temp_drop": false,
-      "tide": null
+      "tide": "toward_low"
     }
   ],
   "source": "boatrace.jp 公式出走表・直前情報・結果（直前情報は race.boatcast.jp のTSVを主経路とし、取れない場合は公式HTMLにフォールバック）。カード類のデータは使っていない。",
@@ -3582,6 +3582,9 @@
     "grade": "一般",
     "day": "3日目",
     "nighter": "N",
-    "tide_times": null
+    "tide_times": {
+      "low": "21:08",
+      "high": "14:27"
+    }
   }
 }
