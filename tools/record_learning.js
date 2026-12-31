@@ -169,6 +169,26 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
   const stDiff12 = (exhSt['1'] != null && exhSt['2'] != null)
     ? round4(exhSt['1'] - exhSt['2']) : null;
   const windClass = (race.weather && race.weather.wind_class) || null;
+  // オリジナル展示（2026-12-31・P1）：boatcast bc_oriten の項目名・値を
+  // そのまま記録する。スコア化はしない。無い場・計測できなかったレース・
+  // 未取得のレースは status/items/boats が null のまま。項目は場によって
+  // 違う（桐生は半周ラップ／まわり足／直線、多くは一周／まわり足／直線、
+  // 住之江・徳山は一周／まわり足の2項目）ため、項目名をキーにして残す。
+  const oritenItems = Array.isArray(race.oriten_items) ? race.oriten_items : null;
+  const oritenStatus = race.oriten_status || null;
+  const oritenByWaku = {};
+  for (const w of ['1', '2', '3', '4', '5', '6']) {
+    const b = race.boats.find(x => String(x.waku) === w) || {};
+    if (b.oriten && typeof b.oriten === 'object') {
+      const vals = {};
+      for (const k of Object.keys(b.oriten)) {
+        vals[k] = (typeof b.oriten[k] === 'number') ? round4(b.oriten[k]) : null;
+      }
+      oritenByWaku[w] = vals;
+    } else {
+      oritenByWaku[w] = null;
+    }
+  }
   const res = race.result;
   const hit = bets.bets.some(b => b.combo === res.trifecta);
   // 厳選（2026-12-25・試験導入）：同じシムで mode 'mochi' の買い目も計算する。
@@ -230,6 +250,10 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
       // ST差lookupの再集計用。展示が無い艇は null。
       exhibition_st: exhSt,
       st_diff_12: stDiff12,
+      // オリジナル展示（2026-12-31・P1）：boatcast bc_oriten の項目名・値。
+      // status "1"＝計測あり、"2"＝計測できず、null＝無い場・未取得。
+      // スコア化はしない。相関を測ってから次のステップで検討する。
+      oriten: { status: oritenStatus, items: oritenItems, boats: oritenByWaku },
       // フォーメーション（2026-12-18）：条件を満たしたレースは prediction に
       // formation: true と軸2艇・確率合計・順序比を記録する。満たさない
       // レースは formation: false。合計金額は total（600 または 800）。

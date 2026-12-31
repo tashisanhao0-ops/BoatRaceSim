@@ -301,5 +301,46 @@ check('T9-3 start_times が無いレースは null のまま', () => {
   }
 });
 
+// ---- T10: オリジナル展示（2026-12-31・P1） ----
+resetTmp();
+const withOriten = JSON.parse(JSON.stringify(raceFile));
+withOriten.date = '2026-12-16';
+withOriten.races = withOriten.races.slice(0, 2);
+// 1レース目に丸亀のオリ展（ 一周／まわり足／直線）を入れる。2レース目は無し。
+withOriten.races[0].oriten_status = '1';
+withOriten.races[0].oriten_items = ['一周', 'まわり足', '直線'];
+const oritenVals = [
+  { '一周': 36.89, 'まわり足': 5.21, '直線': 6.95 },
+  { '一周': 37.12, 'まわり足': 5.44, '直線': 7.02 },
+  { '一周': 36.75, 'まわり足': 5.02, '直線': 6.88 },
+  { '一周': 37.40, 'まわり足': 5.60, '直線': 7.11 },
+  { '一周': 37.05, 'まわり足': 5.33, '直線': 6.97 },
+  { '一周': 36.98, 'まわり足': 5.18, '直線': 7.05 },
+];
+withOriten.races[0].boats.forEach((b, i) => { b.oriten = oritenVals[i]; });
+writeJson(path.join(TMP, 'data/races_today_15.json'), withOriten);
+fs.copyFileSync(path.join(ROOT, 'data/venues.json'), path.join(TMP, 'data/venues.json'));
+fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(TMP, 'index.html'));
+writeJson(path.join(TMP, 'data/boat_learning.json'), { version: 1, records: [], summary: null });
+const out10 = runRecorder(['--date', '2026-12-16']);
+console.log(out10.trim().split('\n')[0]);
+const learned10 = JSON.parse(fs.readFileSync(path.join(TMP, 'data/boat_learning.json'), 'utf8'));
+check('T10-1 オリ展が prediction.oriten に入る', () => {
+  assert.strictEqual(learned10.records.length, 2);
+  const o = learned10.records[0].prediction.oriten;
+  assert.strictEqual(o.status, '1');
+  assert.deepStrictEqual(o.items, ['一周', 'まわり足', '直線']);
+  assert.deepStrictEqual(o.boats['1'], { '一周': 36.89, 'まわり足': 5.21, '直線': 6.95 });
+  assert.deepStrictEqual(o.boats['3'], { '一周': 36.75, 'まわり足': 5.02, '直線': 6.88 });
+});
+check('T10-2 オリ展が無いレースは null のまま・落ちない', () => {
+  const o = learned10.records[1].prediction.oriten;
+  assert.strictEqual(o.status, null);
+  assert.strictEqual(o.items, null);
+  for (const w of ['1', '2', '3', '4', '5', '6']) {
+    assert.strictEqual(o.boats[w], null, `${w}枠`);
+  }
+});
+
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
