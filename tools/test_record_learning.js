@@ -25,12 +25,18 @@
  *  T5 決まり手集計: 決まり手つきの合成レースファイルで、by_kimarite が
  *     決まり手ごとのレース数・的中率を出すこと。
  *  T6 結果なしスキップ: 結果が無いレースは追記されない（でっち上げない）。
+ *  T12 番組種別（2026-12-31・P2・9番）: grade の正規化（準優勝戦が
+ *     優勝戦に誤分類されないこと）・レコードへの program 記録・
+ *     summary.by_program（番組種別ごとのレース数・的中率・回収率・
+ *     1コース勝率・厳選の内訳）。古いレコード（program 無し）は
+ *     grade から正規化して寄せる。
  */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const assert = require('assert');
+const { normalizeProgram, recomputeSummary } = require('./record_learning');
 
 const ROOT = path.resolve(__dirname, '..');
 const RECORDER = path.join(__dirname, 'record_learning.js');
@@ -477,6 +483,100 @@ check('T11-4 既存レコード（M1・オッズ無し）の bets は expected n
     assert.strictEqual(rec.prediction.odds_divergence.bets_with_odds, 0,
       `${rec.rno}R bets_with_odds`);
   }
+});
+
+// ---- T12: 番組種別（2026-12-31・P2・9番） ----
+check('T12-1 normalizeProgram：準優勝戦が優勝戦に誤分類されない', () => {
+  assert.strictEqual(normalizeProgram('優勝戦'), '優勝戦');
+  assert.strictEqual(normalizeProgram('準優勝戦'), '準優勝戦');
+  assert.strictEqual(normalizeProgram('準優'), '準優勝戦');
+  assert.strictEqual(normalizeProgram('準優勝戦（進入固定）'), '準優勝戦');
+  assert.strictEqual(normalizeProgram('優勝戦（進入固定）'), '優勝戦');
+  assert.strictEqual(normalizeProgram('予選選抜'), '予選選抜');
+  assert.strictEqual(normalizeProgram('予選'), '予選');
+  assert.strictEqual(normalizeProgram('予選（進入固定）'), '予選');
+  assert.strictEqual(normalizeProgram('予選・企画'), '企画');
+  assert.strictEqual(normalizeProgram('予選・企画（進入固定）'), '企画');
+  assert.strictEqual(normalizeProgram('企画'), '企画');
+  assert.strictEqual(normalizeProgram(''), '不明');
+  assert.strictEqual(normalizeProgram(null), '不明');
+  assert.strictEqual(normalizeProgram(undefined), '不明');
+});
+
+resetTmp();
+const withProgram = JSON.parse(JSON.stringify(raceFile));
+withProgram.date = '2026-12-16';
+withProgram.races = withProgram.races.slice(0, 3);
+withProgram.races[0].grade = '準優勝戦';
+withProgram.races[1].grade = '優勝戦';
+withProgram.races[2].grade = '予選・企画';
+writeJson(path.join(TMP, 'data/races_today_15.json'), withProgram);
+fs.copyFileSync(path.join(ROOT, 'data/venues.json'), path.join(TMP, 'data/venues.json'));
+fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(TMP, 'index.html'));
+writeJson(path.join(TMP, 'data/boat_learning.json'), { version: 1, records: [], summary: null });
+const out12 = runRecorder(['--date', '2026-12-16']);
+console.log(out12.trim().split('\n')[0]);
+const learned12 = JSON.parse(fs.readFileSync(path.join(TMP, 'data/boat_learning.json'), 'utf8'));
+check('T12-2 レコードに program が入る（grade はそのまま残る）', () => {
+  assert.strictEqual(learned12.records.length, 3);
+  assert.strictEqual(learned12.records[0].program, '準優勝戦');
+  assert.strictEqual(learned12.records[0].grade, '準優勝戦');
+  assert.strictEqual(learned12.records[1].program, '優勝戦');
+  assert.strictEqual(learned12.records[1].grade, '優勝戦');
+  assert.strictEqual(learned12.records[2].program, '企画');
+  assert.strictEqual(learned12.records[2].grade, '予選・企画');
+});
+check('T12-3 summary.by_program が番組種別ごとの数字を出す', () => {
+  const bp = learned12.summary.by_program;
+  assert.ok(bp, 'by_program がある');
+  assert.strictEqual(bp['準優勝戦'].races, 1);
+  assert.strictEqual(bp['優勝戦'].races, 1);
+  assert.strictEqual(bp['企画'].races, 1);
+  assert.strictEqual(bp['予選'], undefined);
+  for (const prog of ['準優勝戦', '優勝戦', '企画']) {
+    const b = bp[prog];
+    assert.strictEqual(b.hits, 0, `${prog} hits`);
+    assert.strictEqual(b.hit_rate, 0, `${prog} hit_rate`);
+    assert.strictEqual(b.total_cost, 600, `${prog} total_cost`);
+    assert.strictEqual(b.total_payout, 0, `${prog} total_payout`);
+    assert.strictEqual(b.recovery_rate, 0, `${prog} recovery_rate`);
+    // 1コース勝率はフィクスチャの結果と一致する。
+    const race = withProgram.races.find(r => normalizeProgram(r.grade) === prog);
+    const c1 = race.result.finish[0] === 1 ? 1 : 0;
+    assert.strictEqual(b.course1_win, c1, `${prog} course1_win`);
+    assert.strictEqual(b.course1_win_rate, c1, `${prog} course1_win_rate`);
+    // 厳選の内訳も入る（買ったかどうかは問わず構造だけ）。
+    assert.strictEqual(typeof b.mochi.bought, 'number', `${prog} mochi.bought`);
+    assert.strictEqual(typeof b.mochi.hit_rate, 'number', `${prog} mochi.hit_rate`);
+    assert.strictEqual(typeof b.mochi.recovery_rate, 'number', `${prog} mochi.recovery_rate`);
+  }
+});
+check('T12-4 古いレコード（program 無し）は grade から正規化して寄せる', () => {
+  const oldRecs = [
+    { date: '2026-12-15', jcd: '15', venue: '丸亀', rno: 1, grade: '準優勝戦',
+      hit: true, cost: 600, payout_received: 2000, loss_type: '的中',
+      result: { finish: [1, 2, 3, 4, 5, 6] },
+      prediction: { win_prob: { '1': 0.7 },
+        mochi: { buy: true, hit: true, cost: 600, payout_received: 2000 } } },
+    { date: '2026-12-15', jcd: '15', venue: '丸亀', rno: 2, grade: '予選・企画',
+      hit: false, cost: 600, payout_received: 0, loss_type: '軸が飛んだ',
+      result: { finish: [2, 1, 3, 4, 5, 6] },
+      prediction: { win_prob: { '1': 0.5 },
+        mochi: { buy: false, hit: false, cost: 0, payout_received: 0 } } },
+  ];
+  const s = recomputeSummary(oldRecs);
+  assert.strictEqual(s.by_program['準優勝戦'].races, 1);
+  assert.strictEqual(s.by_program['準優勝戦'].hits, 1);
+  assert.strictEqual(s.by_program['準優勝戦'].hit_rate, 1);
+  assert.strictEqual(s.by_program['準優勝戦'].recovery_rate, 3.3333);
+  assert.strictEqual(s.by_program['準優勝戦'].course1_win, 1);
+  assert.strictEqual(s.by_program['準優勝戦'].course1_win_rate, 1);
+  assert.strictEqual(s.by_program['準優勝戦'].mochi.bought, 1);
+  assert.strictEqual(s.by_program['準優勝戦'].mochi.recovery_rate, 3.3333);
+  assert.strictEqual(s.by_program['企画'].races, 1);
+  assert.strictEqual(s.by_program['企画'].hits, 0);
+  assert.strictEqual(s.by_program['企画'].course1_win, 0);
+  assert.strictEqual(s.by_program['企画'].mochi.bought, 0);
 });
 
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);

@@ -152,12 +152,13 @@ def fetch_openapi_day(date_str, cache, session, interval):
 def grade_from_subtitle(subtitle):
     """Same grade rule as tools/parse_raceresult.py (from the race
     name): 優勝戦 / 準優勝戦 > 予選 (予選 / 特賞) > other named races
-    are 企画."""
+    are 企画. 「準優勝戦」は「優勝戦」を部分文字列に含むため、準優の
+    判定を先にする（逆の順序だと準優勝戦が優勝戦に誤分類される）。"""
     s = subtitle or ""
+    if "準優勝戦" in s or "準優" in s:
+        return "準優勝戦"
     if "優勝戦" in s:
         return "優勝戦"
-    if "準優勝戦" in s:
-        return "準優勝戦"
     if "予選" in s or "特賞" in s:
         return "予選"
     return "企画"

@@ -42,7 +42,7 @@
  * - 負け方の分類（loss_type）はレコード自身のフィールドから導く。
  *   定義は OPERATIONS.md §5 を参照。
  * - summary は全レコードから毎回再計算する（全体＋場別＋決まり手別＋
- *   負け方別）。既存レコードには触らない（M1 の calibration_note 等は残る）。
+ *   番組種別別＋負け方別）。既存レコードには触らない（M1 の calibration_note 等は残る）。
  */
 
 'use strict';
@@ -61,6 +61,25 @@ const LOSS_WINNER_LONGSHOT = '勝ち馬が予想外';
 const LOSS_AXIS_WIN_LEGS_MISS = '軸1着・ヒモ外れ';
 const LOSS_AXIS_PLACED_NO_WIN = '軸は絡んだが勝てず';
 const LOSS_AXIS_OUT = '軸が飛んだ';
+
+// 番組種別（2026-12-31・P2・9番）：race.grade（出走表タイトル由来）を
+// 集計用の5区分＋不明に正規化する。「（進入固定）」は種別ではないので
+// 除く。「予選・企画」は企画に寄せる（結果ページ側の分類「企画」と
+// 同じ意味）。「準優勝戦」は「優勝戦」を部分文字列に含むため、準優の
+// 判定を先にする――フェッチャー側の grade_from_title も同じ順序に
+// 直してある（2026-12-31以前の記録は準優勝戦が優勝戦に誤分類された
+// まま残るため、過去分の by_program は Open API subtitle との照合で
+// 別途集計した。詳細は boatrace-program-distinction-2026-12-31.md）。
+function normalizeProgram(grade) {
+  const g = String(grade || '').replace(/（進入固定）/g, '');
+  if (g.includes('準優勝戦') || g.includes('準優')) return '準優勝戦';
+  if (g.includes('優勝戦')) return '優勝戦';
+  if (g.startsWith('予選選抜')) return '予選選抜';
+  // 「予選・企画」は「予選」から始まるため、企画の判定を先にする。
+  if (g === '企画' || g.startsWith('予選・企画')) return '企画';
+  if (g.startsWith('予選')) return '予選';
+  return '不明';
+}
 
 function parseArgs(argv) {
   const args = { date: null, dataDir: 'data', learning: 'data/boat_learning.json',
@@ -261,6 +280,9 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
     title: venue.title || '',
     rno: race.rno,
     grade: race.grade || '',
+    // 番組種別（2026-12-31・P2・9番）：grade を正規化したもの。grade は
+    // そのまま残す（後方互換）。summary.by_program の集計キーになる。
+    program: normalizeProgram(race.grade),
     deadline: race.deadline || '',
     data_source: 'auto',
     prediction: {
@@ -358,11 +380,32 @@ function recomputeSummary(records) {
   let c1PredSum = 0;
   const byVenue = {};
   const byKimarite = {};
+  const byProgram = {};
   const lossTypes = {};
   for (const r of records) {
     if (r.result && r.result.finish && r.result.finish[0] === 1) c1Win++;
     if (r.prediction && r.prediction.win_prob) {
       c1PredSum += r.prediction.win_prob['1'] || 0;
+    }
+    // 番組種別別（2026-12-31・P2・9番）：program が無い古いレコードは
+    // grade から正規化して寄せる（過去分の誤分類は直らないが、区分が
+    // 付かないよりはまし。過去分の正しい集計は Open API 照合の分析
+    // ファイルを参照）。
+    const prog = r.program || normalizeProgram(r.grade || '');
+    const bp = byProgram[prog] || (byProgram[prog] = { races: 0, hits: 0,
+      total_cost: 0, total_payout: 0, course1_win: 0,
+      mochi_bought: 0, mochi_hits: 0, mochi_cost: 0, mochi_payout: 0 });
+    bp.races++;
+    if (r.hit) bp.hits++;
+    bp.total_cost += r.cost || 0;
+    bp.total_payout += r.payout_received || 0;
+    if (r.result && r.result.finish && r.result.finish[0] === 1) bp.course1_win++;
+    const mm = r.prediction && r.prediction.mochi;
+    if (mm && mm.buy) {
+      bp.mochi_bought++;
+      if (mm.hit) bp.mochi_hits++;
+      bp.mochi_cost += mm.cost || 0;
+      bp.mochi_payout += mm.payout_received || 0;
     }
     const jcd = r.jcd;
     const bv = byVenue[jcd] || (byVenue[jcd] = { venue: r.venue, races: 0, hits: 0,
@@ -386,6 +429,24 @@ function recomputeSummary(records) {
   for (const km of Object.keys(byKimarite)) {
     const bk = byKimarite[km];
     bk.hit_rate = bk.races ? round4(bk.hits / bk.races) : 0;
+  }
+  for (const prog of Object.keys(byProgram)) {
+    const bp = byProgram[prog];
+    bp.hit_rate = bp.races ? round4(bp.hits / bp.races) : 0;
+    bp.recovery_rate = bp.total_cost ? round4(bp.total_payout / bp.total_cost) : 0;
+    bp.course1_win_rate = bp.races ? round4(bp.course1_win / bp.races) : 0;
+    bp.mochi = {
+      bought: bp.mochi_bought,
+      hits: bp.mochi_hits,
+      hit_rate: bp.mochi_bought ? round4(bp.mochi_hits / bp.mochi_bought) : 0,
+      total_cost: bp.mochi_cost,
+      total_payout: bp.mochi_payout,
+      recovery_rate: bp.mochi_cost ? round4(bp.mochi_payout / bp.mochi_cost) : 0,
+    };
+    delete bp.mochi_bought;
+    delete bp.mochi_hits;
+    delete bp.mochi_cost;
+    delete bp.mochi_payout;
   }
   // 厳選の累計（2026-12-25・試験導入）：prediction.mochi があるレコードだけ
   // 集計する。導入前のレコードには無いため、records は「厳選を記録した
@@ -423,6 +484,7 @@ function recomputeSummary(records) {
     course1_win_prob_pred_mean: n ? round4(c1PredSum / n) : 0,
     by_venue: byVenue,
     by_kimarite: byKimarite,
+    by_program: byProgram,
     loss_types: lossTypes,
     mochi: mochi,
     note: note,
@@ -506,4 +568,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { classifyLoss, recomputeSummary, venueEscapeBase, isValidResult, buildRecord };
+module.exports = { classifyLoss, recomputeSummary, venueEscapeBase, isValidResult, buildRecord, normalizeProgram };
