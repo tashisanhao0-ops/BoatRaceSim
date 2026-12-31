@@ -104,6 +104,7 @@ function reconstructRace(prog, jcd) {
       exhibition_time: pr.exhibition_time,
       exhibition_st: pr.start_timing,
       exhibition_f: false,
+      tilt: (typeof pr.tilt_adjustment === 'number') ? pr.tilt_adjustment : null,
       f: r.flying_count || 0,
       session_results: [],
     });
