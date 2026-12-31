@@ -33,12 +33,31 @@ function loadEngine(p) {
   const html = fs.readFileSync(p, 'utf8');
   const m = html.match(/\/\*__SIM_ENGINE_START__\*\/([\s\S]*?)\/\*__SIM_ENGINE_END__\*\//);
   if (!m) throw new Error('sim engine block not found in ' + p);
+  // 場別 trial base が無い古いエンジン（2026-12-31以前）でも回せるよう、
+  // trialBaseForJcd / setTrialBase / trialBaseNational は typeof 判定で
+  // 存在確認してから返す（無い場合は undefined になり、呼び出し側で無視する）。
   const factory = new Function(m[1] +
     '; return { simulateRace, generateBets, defaultSeed,' +
-    ' setBase: function (v) { VENUE_ESCAPE_BASE = v; } };');
+    ' trialBaseForJcd: (typeof trialBaseForJcd === "function" ? trialBaseForJcd : undefined),' +
+    ' setBase: function (v) { VENUE_ESCAPE_BASE = v; },' +
+    ' setTrialBase: (typeof VENUE_TRIAL_BASE === "undefined" ? undefined : function (v) { VENUE_TRIAL_BASE = v; }),' +
+    ' trialBaseNational: (typeof VENUE_TRIAL_BASE_NATIONAL === "undefined" ? undefined : function () {' +
+    '   return { 1: VENUE_TRIAL_BASE_NATIONAL[1],' +
+    '     2: VENUE_TRIAL_BASE_NATIONAL[2],' +
+    '     3: VENUE_TRIAL_BASE_NATIONAL[3],' +
+    '     4: VENUE_TRIAL_BASE_NATIONAL[4],' +
+    '     5: VENUE_TRIAL_BASE_NATIONAL[5],' +
+    '     6: VENUE_TRIAL_BASE_NATIONAL[6] }; }) };');
   return factory();
 }
 const engine = loadEngine(indexPath);
+
+// --trialbase venue（既定）：場別 trial_base を使う。
+// --trialbase national：全国値だけを使う（全国修正と場別化の分解用）。
+let trialBaseMode = 'venue';
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--trialbase') trialBaseMode = args[++i];
+}
 
 const venues = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/venues.json'), 'utf8')).venues;
 function venueEscapeBase(jcd) {
@@ -46,6 +65,17 @@ function venueEscapeBase(jcd) {
   const rate = v && v.course && v.course['1'] ? v.course['1'].win_rate : null;
   if (v && typeof rate === 'number' && (v.races_n || 0) >= 100) return rate;
   return 0.551;
+}
+function venueTrialBase(jcd) {
+  if (typeof engine.trialBaseNational !== 'function' &&
+      typeof engine.trialBaseForJcd !== 'function') return null;
+  if (trialBaseMode === 'national') return engine.trialBaseNational();
+  const v = (venues || []).find(x => String(x.jcd) === String(jcd));
+  const w = v && v.trial_base && v.trial_base.weights;
+  if (v && w && (v.races_n || 0) >= 100) {
+    return { 1: w['1'], 2: w['2'], 3: w['3'], 4: w['4'], 5: w['5'], 6: w['6'] };
+  }
+  return engine.trialBaseForJcd(jcd);
 }
 
 // Open APIの1レースをエンジン入力に再構成する。
@@ -127,12 +157,19 @@ let hits = 0, cost = 0, payout = 0;
 // モデルの含意分布：1着コース -> 2着コースの確率質量（trifecta周辺化）
 const impl2 = {}; // winnerCourse -> {candCourse: mass, total: mass}
 const impl3 = {}; // 'w1-2c' -> {candCourse: mass, total: mass}
+// 1着コースの周辺分布（モデル含意 vs 実測）：trial base の較正確認用
+const implWin = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+const realWin = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
 for (const f of files) {
   const day = JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8'));
   const stadiums = (day.programs && day.programs.stadiums) || {};
   for (const jcd of Object.keys(stadiums)) {
     const racesObj = stadiums[jcd].races || {};
     engine.setBase(venueEscapeBase(jcd));
+    if (typeof engine.setTrialBase === 'function') {
+      const tb = venueTrialBase(jcd);
+      if (tb) engine.setTrialBase(tb);
+    }
     for (const rno of Object.keys(racesObj).sort((a, b) => a - b)) {
       const prog = racesObj[rno];
       const race = reconstructRace(prog, jcd);
@@ -176,6 +213,15 @@ for (const f of files) {
         hits++;
         payout += race.result.payout;
       }
+      // 1着コースの周辺分布（モデル含意 vs 実測）
+      {
+        const courseOfWaku = {};
+        race.entry.forEach((w, i) => { courseOfWaku[w] = i + 1; });
+        realWin[courseOfWaku[actual1]]++;
+        for (const w of ['1', '2', '3', '4', '5', '6']) {
+          implWin[courseOfWaku[w]] += sim.probs[w].win;
+        }
+      }
       // 含意分布：trifecta周辺化（コース基準）
       const courseOfWaku = {};
       race.entry.forEach((w, i) => { courseOfWaku[w] = i + 1; });
@@ -204,6 +250,18 @@ console.log(`A=${aNum}/${aDen} (${(aNum / aDen * 100).toFixed(2)}%)`);
 console.log(`B=${bNum}/${bDen} (${(bNum / bDen * 100).toFixed(2)}%)`);
 console.log(`C=${cNum}/${cDen} (${(cNum / cDen * 100).toFixed(2)}%)`);
 console.log(`D=hits ${hits}/${races} (${(hits / races * 100).toFixed(2)}%) cost=${cost} payout=${payout} recovery=${(payout / cost * 100).toFixed(2)}%`);
+console.log('--- winner-course shares: model implied vs real ---');
+{
+  const tot = Object.values(implWin).reduce((s, x) => s + x, 0);
+  const rtot = Object.values(realWin).reduce((s, x) => s + x, 0);
+  let mae = 0;
+  for (let c = 1; c <= 6; c++) {
+    const im = implWin[c] / tot, re = realWin[c] / rtot;
+    mae += Math.abs(im - re);
+    console.log(`  course ${c}: model=${im.toFixed(3)} real=${re.toFixed(3)} diff=${(im - re).toFixed(3)}`);
+  }
+  console.log(`  MAE=${(mae / 6).toFixed(4)} (trialbase=${trialBaseMode})`);
+}
 console.log('--- implied 2nd-course dist by winner course (model) ---');
 for (const w of [1, 2, 3, 4, 5, 6]) {
   const row = impl2[w];

@@ -94,8 +94,9 @@ function loadEngine(indexPath) {
   if (!m) throw new Error(`sim engine block not found in ${indexPath}`);
   const factory = new Function(m[1] +
     '; return { simulateRace, generateBets, defaultSeed, computeConfidence,' +
-    ' formationMetrics,' +
-    ' setBase: function (v) { VENUE_ESCAPE_BASE = v; } };');
+    ' formationMetrics, trialBaseForJcd,' +
+    ' setBase: function (v) { VENUE_ESCAPE_BASE = v; },' +
+    ' setTrialBase: function (v) { VENUE_TRIAL_BASE = v; } };');
   return factory();
 }
 
@@ -107,6 +108,21 @@ function venueEscapeBase(jcd, venues) {
     return { base: rate, fromVenues: true };
   }
   return { base: FALLBACK_ESCAPE_BASE, fromVenues: false };
+}
+
+// アプリの venueTrialBase() と同じ判定（index.html）。venues.json の
+// trial_base が優先、無ければエンジンの2年分テーブル、無ければ全国値。
+// engine.trialBaseForJcd はエンジンブロック由来（無い古いエンジンでは null）。
+function venueTrialBase(jcd, venues, engine) {
+  const v = (venues || []).find(x => x.jcd === jcd);
+  const w = v && v.trial_base && v.trial_base.weights;
+  if (v && w && (v.races_n || 0) >= MIN_VENUE_RACES) {
+    return { 1: w['1'], 2: w['2'], 3: w['3'], 4: w['4'], 5: w['5'], 6: w['6'] };
+  }
+  if (engine && typeof engine.trialBaseForJcd === 'function') {
+    return engine.trialBaseForJcd(jcd);
+  }
+  return null;
 }
 
 function weather6(w) {
@@ -421,6 +437,8 @@ function main() {
     const jcd = venue.jcd || file.match(/races_today_(\d{2})\.json/)[1];
     const baseInfo = venueEscapeBase(jcd, venues);
     engine.setBase(baseInfo.base);
+    const tb = venueTrialBase(jcd, venues, engine);
+    if (tb) engine.setTrialBase(tb);
     for (const race of venueData.races || []) {
       if (!isValidResult(race.result)) { skippedNoResult++; continue; }
       const key = `${dateStr}|${jcd}|${race.rno}`;
