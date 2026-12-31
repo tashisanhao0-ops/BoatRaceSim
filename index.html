@@ -186,6 +186,19 @@ function motorAdj(q) {
   if (q >= 25) return -3;
   return -6;
 }
+// チルト補正（2026-12-31・試験導入）：1コースはチルトで悪化、外コースは改善。
+// 2年分（2025-01-01〜2026-12-30、112,824レース）で確認。-0.5と0は同扱い（0点）。
+// 1コース：0.5→-1.5、1以上→-2。外コース（2〜6コース）：0.5→+1.5、1以上→+2.5。
+// 1.5以上は1.0と同扱い（キャップ）。チルト無し（null）は0点。
+// 展示スコアは変えない（展示の遅さ＝出足の犠牲は実在するため）。
+// コースは艇番ではなく実際の進入コース（courseOf）で見る。
+function tiltAdj(b, race) {
+  const t = (b.tilt == null) ? NaN : Number(b.tilt);
+  if (isNaN(t) || t < 0.5) return 0;
+  const capped = Math.min(t, 1);
+  if (courseOf(race, b.waku) === 1) return capped >= 1 ? -2 : -1.5;
+  return capped >= 1 ? 2.5 : 1.5;
+}
 function scoreBoat(b, race) {
   const racer = clamp(40 + b.win_rate * 8, 40, 100);
   const local = clamp((b.local_win_rate - b.win_rate) * 4, -8, 8);
@@ -223,9 +236,10 @@ function scoreBoat(b, race) {
     else if (rank >= 4) exhSt = -2;
     else exhSt = 0;
   }
-  const total = racer + local + session + motor + boat + st + exh + exhSt;
+  const tilt = tiltAdj(b, race);
+  const total = racer + local + session + motor + boat + st + exh + exhSt + tilt;
   return { total: total, sessionAvg: sessionAvg,
-    parts: { racer: racer, local: local, session: session, motor: motor, boat: boat, st: st, exh: exh, exhSt: exhSt } };
+    parts: { racer: racer, local: local, session: session, motor: motor, boat: boat, st: st, exh: exh, exhSt: exhSt, tilt: tilt } };
 }
 function scoreRace(race) {
   const out = {};
