@@ -102,6 +102,58 @@
 // の場合のみ（M4の機構。標本が小さい値は較正値として使わずフォールバックする。
 // 判定はUI側の venueEscapeBase()）。
 var VENUE_ESCAPE_BASE = 0.56;
+// 逃げ失敗時のコース別勝ち重み（trial() の base）。2026-12-31に全国一律から
+// 場別化（試験導入）。条件付けは「勝ち艇が1号艇でない時」の勝ちコース分布
+// （2年分 Open API 2024-01-01〜2026-12-15、全164,039レース）。
+// 決まり手≠逃げでの条件付けではない：1号艇も差し・まくりで勝ち、2コース艇
+// も逃げで勝つため。全国値は {1: 0.529, 2: 0.235, 3: 0.218, 4: 0.177,
+// 5: 0.104, 6: 0.040}。旧全国一律 {0.302, 0.302, 0.285, 0.235, 0.136,
+// 0.042} は 1コース重みを防御的に2コース並みにしていたが、実測では
+// 1号艇以外が1コースで勝つのは 0.67% しかない（前付けを除けば1コースに
+// 1号艇以外がいないため）。1コース重みは前付け（全レースの0.71%）内での
+// 比率から算出：前付け＆1号艇以外が勝った781レースで1コース勝率46.2%・
+// 3コース勝率19.1% → 比率2.423 × base[3]。前付けは場ごとに0〜162レース
+// と薄いため1コース重みは全国共通の比率で作る。場別の2〜6コースは
+// not1_n≈2,500〜4,000で全国値に K=500 で寄せ（シュリンケージ）、合計が
+// 従来の 1.302 になるよう正規化（風・ST差・カドの加算調整の相対的大きさを
+// 維持するため）。13/24場で全国との差が chi2 p<0.01 で有意（最大偏差は
+// 福岡の0.065）。venues.json の trial_base が優先され、無ければ下の2年分
+// テーブル、無ければ全国値。UI側は venueTrialBase() で場ごとに設定する。
+var VENUE_TRIAL_BASE = { 1: 0.529, 2: 0.235, 3: 0.218, 4: 0.177, 5: 0.104, 6: 0.040 };
+var VENUE_TRIAL_BASE_NATIONAL = { 1: 0.529, 2: 0.235, 3: 0.218, 4: 0.177, 5: 0.104, 6: 0.040 };
+const VENUE_TRIAL_BASE_2Y = {
+  '01': { 1: 0.508, 2: 0.208, 3: 0.21, 4: 0.201, 5: 0.123, 6: 0.053 }, // 桐生 (not1 n=3419)
+  '02': { 1: 0.522, 2: 0.237, 3: 0.215, 4: 0.187, 5: 0.1, 6: 0.04 }, // 戸田 (not1 n=4010)
+  '03': { 1: 0.514, 2: 0.262, 3: 0.212, 4: 0.176, 5: 0.099, 6: 0.039 }, // 江戸川 (not1 n=3236)
+  '04': { 1: 0.528, 2: 0.231, 3: 0.218, 4: 0.174, 5: 0.107, 6: 0.045 }, // 平和島 (not1 n=3521)
+  '05': { 1: 0.524, 2: 0.24, 3: 0.216, 4: 0.178, 5: 0.107, 6: 0.038 }, // 多摩川 (not1 n=3168)
+  '06': { 1: 0.545, 2: 0.218, 3: 0.225, 4: 0.167, 5: 0.108, 6: 0.039 }, // 浜名湖 (not1 n=3464)
+  '07': { 1: 0.523, 2: 0.22, 3: 0.216, 4: 0.197, 5: 0.104, 6: 0.042 }, // 蒲郡 (not1 n=3043)
+  '08': { 1: 0.49, 2: 0.24, 3: 0.202, 4: 0.204, 5: 0.115, 6: 0.051 }, // 常滑 (not1 n=3100)
+  '09': { 1: 0.515, 2: 0.245, 3: 0.213, 4: 0.181, 5: 0.109, 6: 0.04 }, // 津 (not1 n=3109)
+  '10': { 1: 0.539, 2: 0.247, 3: 0.223, 4: 0.164, 5: 0.089, 6: 0.039 }, // 三国 (not1 n=3260)
+  '11': { 1: 0.544, 2: 0.227, 3: 0.225, 4: 0.169, 5: 0.106, 6: 0.031 }, // びわこ (not1 n=3155)
+  '12': { 1: 0.528, 2: 0.25, 3: 0.218, 4: 0.172, 5: 0.1, 6: 0.035 }, // 住之江 (not1 n=2900)
+  '13': { 1: 0.537, 2: 0.224, 3: 0.222, 4: 0.18, 5: 0.102, 6: 0.036 }, // 尼崎 (not1 n=2856)
+  '14': { 1: 0.545, 2: 0.219, 3: 0.225, 4: 0.168, 5: 0.109, 6: 0.036 }, // 鳴門 (not1 n=3343)
+  '15': { 1: 0.521, 2: 0.244, 3: 0.215, 4: 0.169, 5: 0.109, 6: 0.044 }, // 丸亀 (not1 n=3122)
+  '16': { 1: 0.536, 2: 0.227, 3: 0.221, 4: 0.172, 5: 0.104, 6: 0.043 }, // 児島 (not1 n=2972)
+  '17': { 1: 0.532, 2: 0.224, 3: 0.22, 4: 0.176, 5: 0.114, 6: 0.037 }, // 宮島 (not1 n=3136)
+  '18': { 1: 0.519, 2: 0.275, 3: 0.214, 4: 0.17, 5: 0.092, 6: 0.031 }, // 徳山 (not1 n=2519)
+  '19': { 1: 0.535, 2: 0.227, 3: 0.221, 4: 0.174, 5: 0.101, 6: 0.044 }, // 下関 (not1 n=2715)
+  '20': { 1: 0.52, 2: 0.232, 3: 0.215, 4: 0.178, 5: 0.108, 6: 0.05 }, // 若松 (not1 n=2862)
+  '21': { 1: 0.517, 2: 0.203, 3: 0.213, 4: 0.202, 5: 0.119, 6: 0.048 }, // 芦屋 (not1 n=2736)
+  '22': { 1: 0.585, 2: 0.239, 3: 0.242, 4: 0.143, 5: 0.07, 6: 0.022 }, // 福岡 (not1 n=2896)
+  '23': { 1: 0.518, 2: 0.256, 3: 0.214, 4: 0.175, 5: 0.101, 6: 0.039 }, // 唐津 (not1 n=3116)
+  '24': { 1: 0.534, 2: 0.246, 3: 0.22, 4: 0.171, 5: 0.099, 6: 0.032 }, // 大村 (not1 n=2685)
+};
+// 2年分テーブルから場のベース重みを返すコピー（無ければ全国値のコピー）。
+// trial() はこの戻り値を直接変更するため、毎回コピーを返すこと。
+function trialBaseForJcd(jcd) {
+  const row = VENUE_TRIAL_BASE_2Y[jcd];
+  const src = row || VENUE_TRIAL_BASE_NATIONAL;
+  return { 1: src[1], 2: src[2], 3: src[3], 4: src[4], 5: src[5], 6: src[6] };
+}
 function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
 function mulberry32(a) {
   return function () {
@@ -482,14 +534,22 @@ function trial(race, scores, rng) {
     }));
     order = orderRest(race, 1, rest, rng);
   } else {
-    // 逃げ失敗：コース別重み（2年分実測 §6-2。勝ちコース別のnを逃げ失敗時で
-    // 条件付けしたもの）×選手力で抽選。旧：丸亀のコース別勝率を正規化
-    // （2: .329, 3: .279, 4: .219, 5: .132, 6: .041）。
-    const base = { 1: 0.302, 2: 0.302, 3: 0.285, 4: 0.235, 5: 0.136, 6: 0.042 };
-    // base[1] は防御用：1号艇がほぼ常に1コース（学習177レース全て）のため
-    // 実測は無い。2号艇が1コースに入る前付けで base[1] が未定義だと NaN に
-    // なるのを防ぐ。値は2コースと同じ保守的なもの（インの艇は最低でも
-    // 2コース並みの勝ちやすさがある、という仮定）。
+    // 逃げ失敗：コース別重み（場別。2年分実測。勝ち艇が1号艇でない時の
+    // 勝ちコース分布を条件付けしたもの）×選手力で抽選。旧：全国一律
+    // （1: .302, 2: .302, 3: .285, 4: .235, 5: .136, 6: .042。丸亀の
+    // コース別勝率を正規化したものが起源で、1コースは防御的に2コース並み）。
+    // 2026-12-31に場別化。VENUE_TRIAL_BASE は UI・記録・バックテストが
+    // 場ごとに設定する（venues.json の trial_base が優先、無ければ
+    // VENUE_TRIAL_BASE_2Y、無ければ全国値）。風・ST差・カドの加算調整が
+    // base を変更するため、必ずコピーを作ること（グローバルを直接
+    // 変更してはいけない）。
+    // base[1] は前付けの時だけ使う：1号艇以外が1コースに入る前付け
+    // （全レースの0.71%）で、1号艇以外が勝った時の1コース勝率は46.2%
+    // と高いため、全国値 0.529 と大きくしてある。通常のレースでは
+    // 1コースに1号艇以外がいないため base[1] は使われない。
+    const base = { 1: VENUE_TRIAL_BASE[1], 2: VENUE_TRIAL_BASE[2],
+      3: VENUE_TRIAL_BASE[3], 4: VENUE_TRIAL_BASE[4],
+      5: VENUE_TRIAL_BASE[5], 6: VENUE_TRIAL_BASE[6] };
     // 2差し・まくりの重み（2年分実測 §2-4・§3-4）。追い風で2差しが増え、
     // 向かい風でまくり（3・4コース）が増え、ST差が+0.03以上で2差しが増える。
     const windSpeed = race.weather ? race.weather.wind_speed : null;
@@ -1858,9 +1918,22 @@ function venueEscapeBase(jcd) {
   return { base: FALLBACK_ESCAPE_BASE, note: '場別勝率は未取得のため全体平均55.1%で計算', fromVenues: false };
 }
 
+// venues.json の trial_base から場のベース重みを返す（2026-12-31・場別化）。
+// trial_base が無い・未完成の場合は2年分テーブル、無ければ全国値。
+// 戻り値は毎回コピー（trial() の加算調整が変更するため）。
+function venueTrialBase(jcd) {
+  const v = (VENUES || []).find(x => x.jcd === jcd);
+  const w = v && v.trial_base && v.trial_base.weights;
+  if (v && w && (v.races_n || 0) >= MIN_VENUE_RACES) {
+    return { 1: w['1'], 2: w['2'], 3: w['3'], 4: w['4'], 5: w['5'], 6: w['6'] };
+  }
+  return trialBaseForJcd(jcd);
+}
+
 function applyVenue(jcd) {
   const r = venueEscapeBase(jcd);
   VENUE_ESCAPE_BASE = r.base;
+  VENUE_TRIAL_BASE = venueTrialBase(jcd);
   document.getElementById('venueNote').textContent = r.note;
 }
 
@@ -2164,11 +2237,14 @@ function dailySimKey(dateStr, jcd, rno, mode) {
 }
 // 場別係数を、現在開いている場のものに戻す（ワーカーが途中で場を
 // 切り替えたとき、開いている場のシムに使う係数がずれないようにする）。
-function restoreDailyBase(prevBase) {
+// trial base も同じ扱い（2026-12-31・場別化）。
+function restoreDailyBase(prevBase, prevTrialBase) {
   if (currentVenueJcd) {
     VENUE_ESCAPE_BASE = venueEscapeBase(currentVenueJcd).base;
+    VENUE_TRIAL_BASE = venueTrialBase(currentVenueJcd);
   } else {
     VENUE_ESCAPE_BASE = prevBase;
+    if (prevTrialBase) VENUE_TRIAL_BASE = prevTrialBase;
   }
 }
 function ensureDailySims() {
@@ -2186,17 +2262,19 @@ function ensureDailySims() {
   if (!jobs.length) { renderDailyResults(); return; }
   dailyWorking = true;
   const prevBase = VENUE_ESCAPE_BASE;
+  const prevTrialBase = venueTrialBase(currentVenueJcd || '') ;
   let i = 0;
   function step() {
     const slice = jobs.slice(i, i + 2);
     i += slice.length;
     slice.forEach(job => {
       VENUE_ESCAPE_BASE = venueEscapeBase(job.jcd).base;
+      VENUE_TRIAL_BASE = venueTrialBase(job.jcd);
       const sim = simulateRace(job.race, N_TRIALS, defaultSeed(job.date, job.race.rno));
       const bets = generateBets(job.race, sim, BETS_MODE);
       DAILY_SIMS[dailySimKey(job.date, job.jcd, job.race.rno, BETS_MODE)] = bets;
     });
-    restoreDailyBase(prevBase);
+    restoreDailyBase(prevBase, prevTrialBase);
     renderDailyResults();
     if (i < jobs.length) { setTimeout(step, 0); }
     else { dailyWorking = false; renderDailyResults(); }
@@ -2310,18 +2388,20 @@ function ensureFeaturedRaces() {
   if (!jobs.length) { FEATURED_STATE.done = true; refreshFeaturedMessage(); return; }
   featuredWorking = true;
   const prevBase = VENUE_ESCAPE_BASE;
+  const prevTrialBase = venueTrialBase(currentVenueJcd || '');
   let i = 0;
   function step() {
     const slice = jobs.slice(i, i + 2);
     i += slice.length;
     slice.forEach(job => {
       VENUE_ESCAPE_BASE = venueEscapeBase(job.jcd).base;
+      VENUE_TRIAL_BASE = venueTrialBase(job.jcd);
       const sim = simulateRace(job.race, N_TRIALS, defaultSeed(job.date, job.race.rno));
       FEATURED_CACHE[featuredKey(job.date, job.jcd, job.race.rno)] =
         featuredCandidateFromSim(job, sim);
       FEATURED_STATE.computed = Object.keys(FEATURED_CACHE).length;
     });
-    restoreDailyBase(prevBase);
+    restoreDailyBase(prevBase, prevTrialBase);
     refreshFeaturedMessage();
     if (i < jobs.length) { setTimeout(step, 0); }
     else { featuredWorking = false; FEATURED_STATE.done = true; refreshFeaturedMessage(); }
