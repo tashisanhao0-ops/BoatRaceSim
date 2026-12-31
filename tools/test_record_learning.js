@@ -8,7 +8,8 @@
  * 検証すること:
  *  T1 M1 再現: 空の学習ファイルに 12/15 丸亀 9R を追記すると、買い目・
  *     1着率・的中が現行エンジンの出力と完全一致する（0/9 的中。
- *     3R の 2-6-5 は買い目外で 10番手 3.24%。2026-12-31 の 2・3着条件付き
+ *     3R の 2-6-5 は買い目外で 18番手 1.26%（2026-12-31のモーター2連率の
+ *     再較正で 10番手 3.24% から下がった）。2026-12-31 の 2・3着条件付き
  *     補正の試験導入後の基準。R2 の 1-5-2 は 2着6コース＝実測4%のパターンで
  *     補正が意図通り確率を下げたため買い目外）。
  *     これが M1 受け入れの維持条件。エンジン文字列・決まり手・結果の
@@ -61,14 +62,18 @@ function check(name, fn) {
 
 // ---- エンジン（T1-2 の比較用。recorder と同じ defaultSeed・10,000回で回す。
 //      逃げ率基準は venues.json の丸亀 1コース勝率。recorder の venueEscapeBase
-//      と同じ判定（n>=100 なら venues.json の値、丸亀は 0.5629）） ----
+//      と同じ判定（n>=100 なら venues.json の値、丸亀は 0.5629）。
+//      2026-12-31の場別 trial base 導入により、trial base も recorder と
+//      同じく venues.json の trial_base から設定すること。設定しないと
+//      全国値で回って 1着率が食い違う。） ----
 function loadEngine() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const m = html.match(/\/\*__SIM_ENGINE_START__\*\/([\s\S]*?)\/\*__SIM_ENGINE_END__\*\//);
   if (!m) throw new Error('sim engine block not found in index.html');
   const factory = new Function(m[1] +
-    '; return { simulateRace, generateBets, defaultSeed,' +
-    ' setBase: function (v) { VENUE_ESCAPE_BASE = v; } };');
+    '; return { simulateRace, generateBets, defaultSeed, trialBaseForJcd,' +
+    ' setBase: function (v) { VENUE_ESCAPE_BASE = v; },' +
+    ' setTrialBase: function (v) { VENUE_TRIAL_BASE = v; } };');
   return factory();
 }
 function round4(x) { return Math.round(x * 10000) / 10000; }
@@ -100,6 +105,13 @@ check('T1-2 買い目・1着率・的中が現行エンジンと完全一致（0
   const venues = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/venues.json'), 'utf8'));
   const mv = venues.venues.find(x => x.jcd === '15');
   engine.setBase(mv.course['1'].win_rate);
+  // trial base も recorder と同じ判定（venues.json の trial_base）。
+  const tw = mv.trial_base && mv.trial_base.weights;
+  if (tw) {
+    engine.setTrialBase({ 1: tw['1'], 2: tw['2'], 3: tw['3'], 4: tw['4'], 5: tw['5'], 6: tw['6'] });
+  } else {
+    engine.setTrialBase(engine.trialBaseForJcd('15'));
+  }
   assert.strictEqual(learned.records.filter(r => r.hit).length, 0);
   for (const rec of learned.records) {
     const race = raceFile.races.find(r => r.rno === rec.rno);
@@ -127,7 +139,7 @@ check('T1-2 買い目・1着率・的中が現行エンジンと完全一致（0
     assert.strictEqual(rec.data_source, 'auto');
   }
   const r3 = learned.records.find(r => r.rno === 3);
-  assert.ok(!r3.prediction.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5 は無い（10番手）');
+  assert.ok(!r3.prediction.bets.some(b => b.combo === '2-6-5'), '3R の買い目に 2-6-5 は無い（18番手）');
   const r2 = learned.records.find(r => r.rno === 2);
   assert.ok(!r2.hit, '2R はハズレ');
   assert.ok(!r2.prediction.bets.some(b => b.combo === '1-5-2'), '2R の買い目に 1-5-2 は無い（39番手）');
@@ -173,6 +185,12 @@ check('T3-3 決まり手別（フィクスチャに公式の決まり手つき�
     'まくり': { races: 3, hits: 0, hit_rate: 0 },
   });
 });
+// 2026-12-31のモーター2連率の再較正（試験導入）で、6R が「勝ち馬が予想外」
+// から「軸が飛んだ」に変わった。6Rの勝ち馬3号艇はモーター2連率26.0%・
+// 艇2連率24.68%で、旧表はモーター-3＋艇-3＝-6と埋められていたが、
+// 2年分の実績では q2 25-30帯の2連対率は0.319（平均0.333）とほぼ平均。
+// 新表は-1＋-1＝-2に圧縮され、3号艇が予想の上位3艇に入るようになり、
+// 勝ち馬が「予想外」ではなくなった。軸が飛んだのは変わらない。
 check('T3-4 負け方別の合計が 9 件', () => {
   const total = Object.values(learned.summary.loss_types).reduce((a, b) => a + b, 0);
   assert.strictEqual(total, 9);
@@ -180,8 +198,7 @@ check('T3-4 負け方別の合計が 9 件', () => {
   assert.deepStrictEqual(learned.summary.loss_types, {
     '軸は絡んだが勝てず': 4,
     '軸1着・ヒモ外れ': 1,
-    '軸が飛んだ': 3,
-    '勝ち馬が予想外': 1,
+    '軸が飛んだ': 4,
   });
 });
 
@@ -225,9 +242,13 @@ check('T5-1 決まり手別のレース数・的中率', () => {
   assert.strictEqual(bk['差し'].races, 1);
   assert.strictEqual(bk['差し'].hits, 0);
   assert.strictEqual(bk['まくり'].races, 1);
-  // 2026-12-31の2・3着条件付き補正の試験導入で、3R の 4-2-6 が買い目に入り的中。
-  assert.strictEqual(bk['まくり'].hits, 1);
-  assert.strictEqual(bk['まくり'].hit_rate, 1);
+  // 2026-12-31の2・3着条件付き補正の試験導入で、3R の 4-2-6 が買い目に入り的中
+  // したが、同日のモーター2連率の再較正（試験導入）で 4-2-6 は 4番手 4.90%
+  // から 9番手 3.72% に下がり買い目から外れたため、的中は 0 に戻った。
+  // 2号艇（モーター34.78%・艇41.77%）のモーター＋艇項が旧+3から新+1に、
+  // 5号艇（モーター38.10%）が旧+3から新+1に圧縮されたため。
+  assert.strictEqual(bk['まくり'].hits, 0);
+  assert.strictEqual(bk['まくり'].hit_rate, 0);
 });
 check('T5-2 決まり手がレコードに入る', () => {
   assert.strictEqual(learned5.records[0].result.kimarite, '逃げ');
