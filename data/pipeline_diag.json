@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T18:16:00+09:00",
+  "generated_at": "2026-12-31T18:20:00+09:00",
   "date": "2026-12-31",
   "mode": "beforeinfo",
   "venues": {
@@ -62,6 +62,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）・オリ展あり（半周ラップ/まわり足/直線）"
           },
           "odds": {
             "status": "aborted",
@@ -187,13 +192,25 @@
   },
   "aborted_403": true,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-31T18:16:00+09:00",
-    "last_success_at": "2026-12-31T18:16:00+09:00",
-    "last_exhibition_at": "2026-12-31T18:02:00+09:00",
+    "last_poll_at": "2026-12-31T18:20:00+09:00",
+    "last_success_at": "2026-12-31T18:20:00+09:00",
+    "last_exhibition_at": "2026-12-31T18:20:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
-    "fetched": [],
-    "exhibition_fetched": [],
+    "fetched": [
+      {
+        "jcd": "01",
+        "rno": 8,
+        "deadline": "18:40"
+      }
+    ],
+    "exhibition_fetched": [
+      {
+        "jcd": "01",
+        "rno": 8,
+        "deadline": "18:40"
+      }
+    ],
     "next_deadline_at": "2026-12-31T18:40:00+09:00",
     "poll_expected_end_at": "2026-12-31T19:19:24+09:00"
   },
