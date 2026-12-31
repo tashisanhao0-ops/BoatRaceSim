@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T08:26:28+09:00",
+  "generated_at": "2027-01-01T08:28:25+09:00",
   "date": "2027-01-01",
   "mode": "beforeinfo",
   "venues": {
@@ -468,11 +468,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "beforeinfo": {
-            "status": "ok",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）・オリ展なし"
           }
         },
         "2": {
@@ -840,13 +835,8 @@
           },
           "beforeinfo": {
             "status": "ok",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）・オリ展あり（一周/まわり足）"
-          },
-          "odds": {
-            "status": "ok",
             "http_status": null,
-            "reason": "120通り"
+            "reason": "展示取得済みのためスキップ"
           }
         },
         "2": {
@@ -861,6 +851,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "4": {
@@ -1391,17 +1386,12 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2027-01-01T08:26:28+09:00",
-    "last_success_at": "2027-01-01T08:26:28+09:00",
-    "last_exhibition_at": "2027-01-01T08:26:28+09:00",
+    "last_poll_at": "2027-01-01T08:28:25+09:00",
+    "last_success_at": "2027-01-01T08:28:25+09:00",
+    "last_exhibition_at": "2027-01-01T08:28:25+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
-      {
-        "jcd": "14",
-        "rno": 1,
-        "deadline": "08:40"
-      },
       {
         "jcd": "18",
         "rno": 1,
@@ -1414,11 +1404,6 @@
       }
     ],
     "exhibition_fetched": [
-      {
-        "jcd": "14",
-        "rno": 1,
-        "deadline": "08:40"
-      },
       {
         "jcd": "18",
         "rno": 1,
