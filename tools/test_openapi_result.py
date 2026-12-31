@@ -55,6 +55,10 @@ def main():
     check("weather.water_temp", r["weather"]["water_temp"] == 16, r["weather"])
     check("weather.wave", r["weather"]["wave"] == 1, r["weather"])
     check("weather._asof は空文字", r["weather"]["_asof"] == "", r["weather"])
+    # 本番ST（2026-12-31）：艇番順（1〜6）の start_timing リスト。
+    check("start_times は艇番順の本番ST",
+          r["start_times"] == [0.32, 0.17, 0.09, 0.15, 0.15, 0.23],
+          r.get("start_times"))
 
     print("== T2: 丸亀5R（メイン担当が公式と照合済み） ==")
     r = u.parse_openapi_result(get_race(day, "15", 5)["result"])
@@ -74,6 +78,10 @@ def main():
     check("フライング艇（6号艇）が末尾",
           r["finish"][-1] == 6, r["finish"])
     check("kimarite", r["kimarite"] == "差し", r)
+    # フライング艇の ST は無い（null）。
+    check("フライング艇の start_times は null",
+          r["start_times"][5] is None and len(r["start_times"]) == 6,
+          r.get("start_times"))
 
     print("== T4: 失格艇あり（place=9）多摩川2R ==")
     r = u.parse_openapi_result(get_race(day, "05", 2)["result"])
@@ -150,6 +158,36 @@ def main():
         check(f"丸亀{rno}R が手動 push と一致",
               r["finish"] == fin and r["trifecta"] == tri
               and r["payout"] == pay and r["kimarite"] == km, r)
+
+    print("== T12: _apply_result で wind_class を保持（2026-12-31） ==")
+    # 結果の気象（Open API・HTML とも）には wind_class が無い。sui TSV 由来の
+    # 既存値が結果取得で上書きされて消えるバグのため、保持することを確認する。
+    diag = lambda *a, **k: None  # noqa: E731
+    res1 = u.parse_openapi_result(get_race(day, "15", 1)["result"])
+    race1 = {"rno": 1, "weather": {"temp": 10, "wind_class": "head",
+                                   "wind_speed": 3, "wind_dir": "北"}}
+    ok1 = u._apply_result(race1, res1, diag, 1, "openapi")
+    check("結果が入る", ok1 is True, race1.get("result"))
+    check("sui 由来の wind_class=head が残る",
+          (race1.get("weather") or {}).get("wind_class") == "head",
+          race1.get("weather"))
+    check("result.start_times が入る",
+          race1["result"].get("start_times") == [0.32, 0.17, 0.09, 0.15, 0.15, 0.23],
+          race1["result"].get("start_times"))
+    race2 = {"rno": 2, "weather": None}
+    ok2 = u._apply_result(race2, res1, diag, 2, "openapi")
+    check("気象が無くても落ちない", ok2 is True, race2.get("result"))
+    check("元が無ければ wind_class は無い",
+          (race2.get("weather") or {}).get("wind_class") is None,
+          race2.get("weather"))
+    res3 = dict(res1)
+    res3["weather"] = dict(res1["weather"])
+    res3["weather"]["wind_class"] = "tail"
+    race3 = {"rno": 3, "weather": {"wind_class": "head"}}
+    u._apply_result(race3, res3, diag, 3, "openapi")
+    check("結果側に wind_class があればそちらが勝つ",
+          (race3.get("weather") or {}).get("wind_class") == "tail",
+          race3.get("weather"))
 
     print(f"\nPASS {PASS} / FAIL {FAIL}")
     return 0 if FAIL == 0 else 1

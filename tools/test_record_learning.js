@@ -265,5 +265,41 @@ check('T7 本命信頼度が記録される（top3sum・boat1win・grade）', ()
   }
 });
 
+// ---- T9: 本番ST・wind_class が学習記録に入る（2026-12-31・P0） ----
+resetTmp();
+const withSt = JSON.parse(JSON.stringify(raceFile));
+withSt.date = '2026-12-16';
+withSt.races = withSt.races.slice(0, 2);
+withSt.races[0].weather = { ...withSt.races[0].weather, wind_class: 'head' };
+withSt.races[0].result = { ...withSt.races[0].result,
+  start_times: [0.32, 0.17, 0.09, 0.15, 0.15, 0.23] };
+withSt.races[1].result = { ...withSt.races[1].result,
+  start_times: [0.10, 0.20, 0.30, 0.40, 0.50, 0.60] };
+writeJson(path.join(TMP, 'data/races_today_15.json'), withSt);
+fs.copyFileSync(path.join(ROOT, 'data/venues.json'), path.join(TMP, 'data/venues.json'));
+fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(TMP, 'index.html'));
+writeJson(path.join(TMP, 'data/boat_learning.json'), { version: 1, records: [], summary: null });
+const out9 = runRecorder(['--date', '2026-12-16']);
+console.log(out9.trim().split('\n')[0]);
+const learned9 = JSON.parse(fs.readFileSync(path.join(TMP, 'data/boat_learning.json'), 'utf8'));
+check('T9-1 本番STが result.start_times に入る', () => {
+  assert.strictEqual(learned9.records.length, 2);
+  assert.deepStrictEqual(learned9.records[0].result.start_times,
+    [0.32, 0.17, 0.09, 0.15, 0.15, 0.23]);
+  assert.deepStrictEqual(learned9.records[1].result.start_times,
+    [0.10, 0.20, 0.30, 0.40, 0.50, 0.60]);
+});
+check('T9-2 wind_class が prediction・weather_input に入る', () => {
+  assert.strictEqual(learned9.records[0].prediction.wind_class, 'head');
+  assert.strictEqual(learned9.records[0].prediction.weather_input.wind_class, 'head');
+  assert.strictEqual(learned9.records[0].result.weather.wind_class, 'head');
+});
+check('T9-3 start_times が無いレースは null のまま', () => {
+  // M1 の9レース（フィクスチャに start_times 無し）は null のまま。
+  for (const rec of learned.records) {
+    assert.strictEqual(rec.result.start_times, null, `${rec.rno}R start_times`);
+  }
+});
+
 console.log(failures === 0 ? 'ALL PASS' : `${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

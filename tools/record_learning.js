@@ -267,7 +267,10 @@ function buildRecord(engine, race, venue, dateStr, baseInfo) {
       trifecta: res.trifecta,
       payout: res.payout,
       kimarite: res.kimarite ?? null,
-      start_times: null,
+      // 本番ST（2026-12-31）：Open API 経路の race.result.start_times
+      //（艇番順のリスト、ST 無しの艇は null）をそのまま残す。無い場合は null。
+      // ST サンプリングの較正材料にする。過去分は後入れしない。
+      start_times: (Array.isArray(res.start_times) ? res.start_times : null),
       weather: weather,
       source: 'boatrace.jp 公式結果ページ',
     },
