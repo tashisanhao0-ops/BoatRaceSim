@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "last_updated": "2026-12-31T11:49:26+09:00",
+  "last_updated": "2026-12-31T11:54:07+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -1757,8 +1757,8 @@
         2,
         3,
         4,
-        5,
-        6
+        6,
+        5
       ],
       "boats": [
         {
@@ -1829,8 +1829,8 @@
               "finish": 6
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.72,
+          "exhibition_st": 0.21,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -1895,8 +1895,8 @@
               "finish": 4
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.73,
+          "exhibition_st": 0.11,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -1968,8 +1968,8 @@
               "finish": 5
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.82,
+          "exhibition_st": 0.12,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -2034,8 +2034,8 @@
               "finish": 4
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.79,
+          "exhibition_st": 0.14,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -2093,8 +2093,8 @@
               "finish": 4
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.81,
+          "exhibition_st": 0.21,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -2159,8 +2159,8 @@
               "finish": 6
             }
           ],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.76,
+          "exhibition_st": 0.24,
           "exhibition_f": false,
           "tilt": null
         }
