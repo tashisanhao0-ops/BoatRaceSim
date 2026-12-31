@@ -1,11 +1,137 @@
 {
-  "generated_at": "2026-12-31T19:18:00+09:00",
+  "generated_at": "2026-12-31T19:33:50+09:00",
   "date": "2026-12-31",
   "mode": "beforeinfo",
   "venues": {
     "01": {
       "name": "桐生",
       "title": "第5回ドラキリュウナイトカップ・最終日",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "no_data",
+            "http_status": null,
+            "reason": "未確定（Open API に結果なし）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）・オリ展あり（半周ラップ/まわり足/直線）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
+    },
+    "02": {
+      "name": "戸田",
+      "title": "第45回ゴールドカップ・デイリースポーツ杯・最終日",
       "status": "ok",
       "races": {
         "1": {
@@ -76,11 +202,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "aborted",
-            "http_status": null,
-            "reason": "403が5回連続したため残りの取得を打ち切る"
           }
         },
         "11": {
@@ -99,103 +220,1636 @@
         }
       }
     },
-    "02": {
-      "name": "戸田",
-      "status": "aborted_403",
-      "races": {}
-    },
     "04": {
       "name": "平和島",
-      "status": "aborted_403",
-      "races": {}
+      "title": "BTS横浜開設19周年記念・最終日",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "05": {
       "name": "多摩川",
-      "status": "aborted_403",
-      "races": {}
+      "title": "第41回多摩川カップ・最終日",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "06": {
       "name": "浜名湖",
-      "status": "aborted_403",
-      "races": {}
+      "title": "静岡新聞社・静岡放送New Year’s Cup・3日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "08": {
       "name": "常滑",
-      "status": "aborted_403",
-      "races": {}
+      "title": "常滑市長杯争奪2027新春特別競走・初日",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "09": {
       "name": "津",
-      "status": "aborted_403",
-      "races": {}
+      "title": "伊勢新聞社新春レース・3日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "12": {
       "name": "住之江",
-      "status": "aborted_403",
-      "races": {}
+      "title": "第15回クイーンズクライマックス／G3QCシリーズ・最終日",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        }
+      }
     },
     "14": {
       "name": "鳴門",
-      "status": "aborted_403",
-      "races": {}
+      "title": "第50回松竹杯競走・4日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "15": {
       "name": "丸亀",
-      "status": "aborted_403",
-      "races": {}
+      "title": "市長杯争奪 BOATRACEまるがめ大賞・2日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "ok",
+            "http_status": 200,
+            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）・オリ展あり（一周/まわり足/直線）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "16": {
       "name": "児島",
-      "status": "aborted_403",
-      "races": {}
+      "title": "第53回岡山県モーターボート選手権大会・4日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "17": {
       "name": "宮島",
-      "status": "aborted_403",
-      "races": {}
+      "title": "第53回日刊スポーツ栄光楯新春広島ダービー・初日",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "18": {
       "name": "徳山",
-      "status": "aborted_403",
-      "races": {}
+      "title": "九州スポーツ杯争奪西京波者決定戦・初日",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "19": {
       "name": "下関",
-      "status": "aborted_403",
-      "races": {}
+      "title": "下関市議会議長杯争奪クリスタルカップお正月特選・3日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "no_data",
+            "http_status": null,
+            "reason": "未確定（Open API に結果なし）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
+          }
+        }
+      }
     },
     "20": {
       "name": "若松",
-      "status": "aborted_403",
-      "races": {}
+      "title": "スポーツ報知杯年またぎ特選競走・5日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "beforeinfo": {
+            "status": "no_exhibition",
+            "http_status": 200,
+            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）・オリ展あり（一周/まわり足/直線）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "21": {
       "name": "芦屋",
-      "status": "aborted_403",
-      "races": {}
+      "title": "日刊スポーツ杯争奪福岡県内選手権大会・3日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "23": {
       "name": "唐津",
-      "status": "aborted_403",
-      "races": {}
+      "title": "第67回佐賀県選手権 唐津ぴ～ぷる杯・3日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "24": {
       "name": "大村",
-      "status": "aborted_403",
-      "races": {}
+      "title": "MNボートレースin大村 11 新春特選レース・初日",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "via openapi"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "no_data",
+            "http_status": null,
+            "reason": "未確定（Open API に結果なし）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     }
   },
-  "aborted_403": true,
+  "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2026-12-31T19:18:00+09:00",
-    "last_success_at": "2026-12-31T19:18:00+09:00",
-    "last_exhibition_at": "2026-12-31T19:10:00+09:00",
+    "last_poll_at": "2026-12-31T19:33:50+09:00",
+    "last_success_at": "2026-12-31T19:33:50+09:00",
+    "last_exhibition_at": "2026-12-31T19:33:50+09:00",
     "consecutive_failures": 0,
     "last_error": null,
-    "fetched": [],
-    "exhibition_fetched": [],
-    "next_deadline_at": "2026-12-31T19:42:00+09:00",
-    "poll_expected_end_at": "2026-12-31T19:19:24+09:00"
+    "fetched": [
+      {
+        "jcd": "01",
+        "rno": 10,
+        "deadline": "19:42"
+      },
+      {
+        "jcd": "15",
+        "rno": 10,
+        "deadline": "19:36"
+      },
+      {
+        "jcd": "20",
+        "rno": 10,
+        "deadline": "19:49"
+      }
+    ],
+    "exhibition_fetched": [
+      {
+        "jcd": "01",
+        "rno": 10,
+        "deadline": "19:42"
+      },
+      {
+        "jcd": "15",
+        "rno": 10,
+        "deadline": "19:36"
+      }
+    ],
+    "next_deadline_at": "2026-12-31T19:36:00+09:00",
+    "poll_expected_end_at": "2026-12-31T22:32:49+09:00"
   },
-  "updated_races": 12
+  "updated_races": 216
 }
