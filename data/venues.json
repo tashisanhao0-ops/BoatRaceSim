@@ -12,8 +12,125 @@
       "course": {
         "1": {
           "win": 3468,
-          "win_rate": 0.5096
+          "win_rate": 0.5096,
+          "quinella": 4399,
+          "quinella_rate": 0.6932,
+          "trio": 5006,
+          "trio_rate": 0.7888
+        },
+        "2": {
+          "win": 897,
+          "win_rate": 0.1318,
+          "quinella": 2353,
+          "quinella_rate": 0.3708,
+          "trio": 3496,
+          "trio_rate": 0.5509
+        },
+        "3": {
+          "win": 877,
+          "win_rate": 0.1289,
+          "quinella": 2145,
+          "quinella_rate": 0.338,
+          "trio": 3386,
+          "trio_rate": 0.5336
+        },
+        "4": {
+          "win": 863,
+          "win_rate": 0.1268,
+          "quinella": 1772,
+          "quinella_rate": 0.2792,
+          "trio": 3045,
+          "trio_rate": 0.4798
+        },
+        "5": {
+          "win": 528,
+          "win_rate": 0.0776,
+          "quinella": 1355,
+          "quinella_rate": 0.2135,
+          "trio": 2566,
+          "trio_rate": 0.4043
+        },
+        "6": {
+          "win": 230,
+          "win_rate": 0.0338,
+          "quinella": 668,
+          "quinella_rate": 0.1053,
+          "trio": 1539,
+          "trio_rate": 0.2425
         }
+      },
+      "races_seen": 6805,
+      "races_full_n": 6346,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3237,
+          "sashi": 11,
+          "makuri": 14,
+          "makurizashi": 6,
+          "nuki": 128,
+          "other": 14
+        },
+        "2": {
+          "escape": 67,
+          "sashi": 498,
+          "makuri": 241,
+          "makurizashi": 17,
+          "nuki": 61,
+          "other": 13
+        },
+        "3": {
+          "escape": 10,
+          "sashi": 121,
+          "makuri": 339,
+          "makurizashi": 326,
+          "nuki": 72,
+          "other": 9
+        },
+        "4": {
+          "escape": 6,
+          "sashi": 100,
+          "makuri": 472,
+          "makurizashi": 221,
+          "nuki": 57,
+          "other": 7
+        },
+        "5": {
+          "escape": 1,
+          "sashi": 30,
+          "makuri": 151,
+          "makurizashi": 290,
+          "nuki": 47,
+          "other": 9
+        },
+        "6": {
+          "escape": 1,
+          "sashi": 24,
+          "makuri": 68,
+          "makurizashi": 108,
+          "nuki": 22,
+          "other": 7
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.508,
+          "2": 0.208,
+          "3": 0.21,
+          "4": 0.201,
+          "5": 0.123,
+          "6": 0.053
+        },
+        "not1_n": 3419,
+        "not1_share": {
+          "1": 0.019,
+          "2": 0.2507,
+          "3": 0.2565,
+          "4": 0.2521,
+          "5": 0.1544,
+          "6": 0.0673
+        },
+        "maezuke_n": 162,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -28,8 +145,125 @@
       "course": {
         "1": {
           "win": 2982,
-          "win_rate": 0.4276
+          "win_rate": 0.4276,
+          "quinella": 3990,
+          "quinella_rate": 0.6175,
+          "trio": 4740,
+          "trio_rate": 0.7335
+        },
+        "2": {
+          "win": 1225,
+          "win_rate": 0.1757,
+          "quinella": 2649,
+          "quinella_rate": 0.4099,
+          "trio": 3800,
+          "trio_rate": 0.5881
+        },
+        "3": {
+          "win": 1100,
+          "win_rate": 0.1577,
+          "quinella": 2294,
+          "quinella_rate": 0.355,
+          "trio": 3441,
+          "trio_rate": 0.5325
+        },
+        "4": {
+          "win": 966,
+          "win_rate": 0.1385,
+          "quinella": 1949,
+          "quinella_rate": 0.3016,
+          "trio": 3145,
+          "trio_rate": 0.4867
+        },
+        "5": {
+          "win": 511,
+          "win_rate": 0.0733,
+          "quinella": 1359,
+          "quinella_rate": 0.2103,
+          "trio": 2590,
+          "trio_rate": 0.4008
+        },
+        "6": {
+          "win": 207,
+          "win_rate": 0.0297,
+          "quinella": 683,
+          "quinella_rate": 0.1057,
+          "trio": 1670,
+          "trio_rate": 0.2584
         }
+      },
+      "races_seen": 6974,
+      "races_full_n": 6462,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 2771,
+          "sashi": 3,
+          "makuri": 5,
+          "makurizashi": 0,
+          "nuki": 178,
+          "other": 8
+        },
+        "2": {
+          "escape": 21,
+          "sashi": 637,
+          "makuri": 457,
+          "makurizashi": 3,
+          "nuki": 94,
+          "other": 13
+        },
+        "3": {
+          "escape": 4,
+          "sashi": 106,
+          "makuri": 625,
+          "makurizashi": 259,
+          "nuki": 95,
+          "other": 11
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 183,
+          "makuri": 508,
+          "makurizashi": 207,
+          "nuki": 60,
+          "other": 8
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 31,
+          "makuri": 156,
+          "makurizashi": 258,
+          "nuki": 55,
+          "other": 11
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 30,
+          "makuri": 69,
+          "makurizashi": 77,
+          "nuki": 25,
+          "other": 6
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.522,
+          "2": 0.237,
+          "3": 0.215,
+          "4": 0.187,
+          "5": 0.1,
+          "6": 0.04
+        },
+        "not1_n": 4010,
+        "not1_share": {
+          "1": 0.0025,
+          "2": 0.3032,
+          "3": 0.2743,
+          "4": 0.2409,
+          "5": 0.1274,
+          "6": 0.0516
+        },
+        "maezuke_n": 35,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -44,8 +278,125 @@
       "course": {
         "1": {
           "win": 2985,
-          "win_rate": 0.4804
+          "win_rate": 0.4804,
+          "quinella": 3789,
+          "quinella_rate": 0.6834,
+          "trio": 4388,
+          "trio_rate": 0.7915
+        },
+        "2": {
+          "win": 1088,
+          "win_rate": 0.1751,
+          "quinella": 2256,
+          "quinella_rate": 0.4069,
+          "trio": 3252,
+          "trio_rate": 0.5866
+        },
+        "3": {
+          "win": 863,
+          "win_rate": 0.1389,
+          "quinella": 1920,
+          "quinella_rate": 0.3463,
+          "trio": 2980,
+          "trio_rate": 0.5375
+        },
+        "4": {
+          "win": 720,
+          "win_rate": 0.1159,
+          "quinella": 1470,
+          "quinella_rate": 0.2652,
+          "trio": 2446,
+          "trio_rate": 0.4412
+        },
+        "5": {
+          "win": 401,
+          "win_rate": 0.0645,
+          "quinella": 1054,
+          "quinella_rate": 0.1901,
+          "trio": 2060,
+          "trio_rate": 0.3716
+        },
+        "6": {
+          "win": 157,
+          "win_rate": 0.0253,
+          "quinella": 599,
+          "quinella_rate": 0.108,
+          "trio": 1506,
+          "trio_rate": 0.2716
         }
+      },
+      "races_seen": 6213,
+      "races_full_n": 5544,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 2773,
+          "sashi": 0,
+          "makuri": 0,
+          "makurizashi": 0,
+          "nuki": 203,
+          "other": 8
+        },
+        "2": {
+          "escape": 2,
+          "sashi": 620,
+          "makuri": 313,
+          "makurizashi": 0,
+          "nuki": 126,
+          "other": 27
+        },
+        "3": {
+          "escape": 0,
+          "sashi": 93,
+          "makuri": 401,
+          "makurizashi": 231,
+          "nuki": 125,
+          "other": 13
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 118,
+          "makuri": 359,
+          "makurizashi": 147,
+          "nuki": 85,
+          "other": 11
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 28,
+          "makuri": 138,
+          "makurizashi": 174,
+          "nuki": 46,
+          "other": 15
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 30,
+          "makuri": 40,
+          "makurizashi": 50,
+          "nuki": 30,
+          "other": 7
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.514,
+          "2": 0.262,
+          "3": 0.212,
+          "4": 0.176,
+          "5": 0.099,
+          "6": 0.039
+        },
+        "not1_n": 3236,
+        "not1_share": {
+          "1": 0.0022,
+          "2": 0.3362,
+          "3": 0.2667,
+          "4": 0.2225,
+          "5": 0.1239,
+          "6": 0.0485
+        },
+        "maezuke_n": 0,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -60,8 +411,125 @@
       "course": {
         "1": {
           "win": 2839,
-          "win_rate": 0.448
+          "win_rate": 0.448,
+          "quinella": 3740,
+          "quinella_rate": 0.6451,
+          "trio": 4420,
+          "trio_rate": 0.7623
+        },
+        "2": {
+          "win": 1051,
+          "win_rate": 0.1659,
+          "quinella": 2266,
+          "quinella_rate": 0.3908,
+          "trio": 3383,
+          "trio_rate": 0.5835
+        },
+        "3": {
+          "win": 986,
+          "win_rate": 0.1556,
+          "quinella": 2015,
+          "quinella_rate": 0.3475,
+          "trio": 3080,
+          "trio_rate": 0.5312
+        },
+        "4": {
+          "win": 784,
+          "win_rate": 0.1237,
+          "quinella": 1729,
+          "quinella_rate": 0.2982,
+          "trio": 2799,
+          "trio_rate": 0.4828
+        },
+        "5": {
+          "win": 487,
+          "win_rate": 0.0769,
+          "quinella": 1191,
+          "quinella_rate": 0.2054,
+          "trio": 2176,
+          "trio_rate": 0.3753
+        },
+        "6": {
+          "win": 207,
+          "win_rate": 0.0327,
+          "quinella": 655,
+          "quinella_rate": 0.113,
+          "trio": 1536,
+          "trio_rate": 0.2649
         }
+      },
+      "races_seen": 6337,
+      "races_full_n": 5798,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 2644,
+          "sashi": 1,
+          "makuri": 1,
+          "makurizashi": 0,
+          "nuki": 167,
+          "other": 9
+        },
+        "2": {
+          "escape": 18,
+          "sashi": 701,
+          "makuri": 238,
+          "makurizashi": 2,
+          "nuki": 75,
+          "other": 17
+        },
+        "3": {
+          "escape": 0,
+          "sashi": 122,
+          "makuri": 469,
+          "makurizashi": 272,
+          "nuki": 111,
+          "other": 12
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 191,
+          "makuri": 322,
+          "makurizashi": 200,
+          "nuki": 55,
+          "other": 16
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 43,
+          "makuri": 119,
+          "makurizashi": 262,
+          "nuki": 49,
+          "other": 14
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 40,
+          "makuri": 76,
+          "makurizashi": 66,
+          "nuki": 20,
+          "other": 5
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.528,
+          "2": 0.231,
+          "3": 0.218,
+          "4": 0.174,
+          "5": 0.107,
+          "6": 0.045
+        },
+        "not1_n": 3521,
+        "not1_share": {
+          "1": 0.0048,
+          "2": 0.2957,
+          "3": 0.28,
+          "4": 0.2227,
+          "5": 0.1383,
+          "6": 0.0585
+        },
+        "maezuke_n": 33,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -76,8 +544,125 @@
       "course": {
         "1": {
           "win": 3630,
-          "win_rate": 0.5344
+          "win_rate": 0.5344,
+          "quinella": 4490,
+          "quinella_rate": 0.7043,
+          "trio": 5108,
+          "trio_rate": 0.8013
+        },
+        "2": {
+          "win": 978,
+          "win_rate": 0.144,
+          "quinella": 2465,
+          "quinella_rate": 0.3867,
+          "trio": 3629,
+          "trio_rate": 0.5693
+        },
+        "3": {
+          "win": 877,
+          "win_rate": 0.1291,
+          "quinella": 2210,
+          "quinella_rate": 0.3467,
+          "trio": 3447,
+          "trio_rate": 0.5407
+        },
+        "4": {
+          "win": 722,
+          "win_rate": 0.1063,
+          "quinella": 1737,
+          "quinella_rate": 0.2725,
+          "trio": 2965,
+          "trio_rate": 0.4651
+        },
+        "5": {
+          "win": 434,
+          "win_rate": 0.0639,
+          "quinella": 1233,
+          "quinella_rate": 0.1934,
+          "trio": 2408,
+          "trio_rate": 0.3777
+        },
+        "6": {
+          "win": 156,
+          "win_rate": 0.023,
+          "quinella": 615,
+          "quinella_rate": 0.0965,
+          "trio": 1568,
+          "trio_rate": 0.246
         }
+      },
+      "races_seen": 6793,
+      "races_full_n": 6375,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3490,
+          "sashi": 1,
+          "makuri": 1,
+          "makurizashi": 0,
+          "nuki": 124,
+          "other": 10
+        },
+        "2": {
+          "escape": 7,
+          "sashi": 586,
+          "makuri": 298,
+          "makurizashi": 2,
+          "nuki": 70,
+          "other": 15
+        },
+        "3": {
+          "escape": 0,
+          "sashi": 106,
+          "makuri": 387,
+          "makurizashi": 295,
+          "nuki": 78,
+          "other": 11
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 117,
+          "makuri": 363,
+          "makurizashi": 188,
+          "nuki": 49,
+          "other": 5
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 25,
+          "makuri": 103,
+          "makurizashi": 244,
+          "nuki": 55,
+          "other": 7
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 19,
+          "makuri": 48,
+          "makurizashi": 65,
+          "nuki": 21,
+          "other": 3
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.524,
+          "2": 0.24,
+          "3": 0.216,
+          "4": 0.178,
+          "5": 0.107,
+          "6": 0.038
+        },
+        "not1_n": 3168,
+        "not1_share": {
+          "1": 0.0022,
+          "2": 0.3078,
+          "3": 0.2765,
+          "4": 0.2279,
+          "5": 0.137,
+          "6": 0.0486
+        },
+        "maezuke_n": 18,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -92,8 +677,125 @@
       "course": {
         "1": {
           "win": 3838,
-          "win_rate": 0.531
+          "win_rate": 0.531,
+          "quinella": 4752,
+          "quinella_rate": 0.7088,
+          "trio": 5328,
+          "trio_rate": 0.7947
+        },
+        "2": {
+          "win": 997,
+          "win_rate": 0.1379,
+          "quinella": 2563,
+          "quinella_rate": 0.3823,
+          "trio": 3780,
+          "trio_rate": 0.5638
+        },
+        "3": {
+          "win": 1029,
+          "win_rate": 0.1424,
+          "quinella": 2409,
+          "quinella_rate": 0.3593,
+          "trio": 3742,
+          "trio_rate": 0.5582
+        },
+        "4": {
+          "win": 751,
+          "win_rate": 0.1039,
+          "quinella": 1801,
+          "quinella_rate": 0.2686,
+          "trio": 3106,
+          "trio_rate": 0.4633
+        },
+        "5": {
+          "win": 494,
+          "win_rate": 0.0683,
+          "quinella": 1256,
+          "quinella_rate": 0.1874,
+          "trio": 2574,
+          "trio_rate": 0.3839
+        },
+        "6": {
+          "win": 174,
+          "win_rate": 0.0241,
+          "quinella": 627,
+          "quinella_rate": 0.0935,
+          "trio": 1582,
+          "trio_rate": 0.236
         }
+      },
+      "races_seen": 7228,
+      "races_full_n": 6704,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3568,
+          "sashi": 3,
+          "makuri": 9,
+          "makurizashi": 3,
+          "nuki": 192,
+          "other": 8
+        },
+        "2": {
+          "escape": 39,
+          "sashi": 536,
+          "makuri": 299,
+          "makurizashi": 18,
+          "nuki": 84,
+          "other": 21
+        },
+        "3": {
+          "escape": 18,
+          "sashi": 130,
+          "makuri": 323,
+          "makurizashi": 449,
+          "nuki": 89,
+          "other": 20
+        },
+        "4": {
+          "escape": 6,
+          "sashi": 136,
+          "makuri": 279,
+          "makurizashi": 248,
+          "nuki": 63,
+          "other": 19
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 46,
+          "makuri": 75,
+          "makurizashi": 312,
+          "nuki": 46,
+          "other": 15
+        },
+        "6": {
+          "escape": 1,
+          "sashi": 16,
+          "makuri": 42,
+          "makurizashi": 94,
+          "nuki": 17,
+          "other": 4
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.545,
+          "2": 0.218,
+          "3": 0.225,
+          "4": 0.167,
+          "5": 0.108,
+          "6": 0.039
+        },
+        "not1_n": 3464,
+        "not1_share": {
+          "1": 0.0136,
+          "2": 0.2818,
+          "3": 0.295,
+          "4": 0.2168,
+          "5": 0.1426,
+          "6": 0.0502
+        },
+        "maezuke_n": 101,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -108,8 +810,125 @@
       "course": {
         "1": {
           "win": 3990,
-          "win_rate": 0.5722
+          "win_rate": 0.5722,
+          "quinella": 4740,
+          "quinella_rate": 0.7335,
+          "trio": 5327,
+          "trio_rate": 0.8244
+        },
+        "2": {
+          "win": 863,
+          "win_rate": 0.1238,
+          "quinella": 2341,
+          "quinella_rate": 0.3623,
+          "trio": 3587,
+          "trio_rate": 0.5551
+        },
+        "3": {
+          "win": 834,
+          "win_rate": 0.1196,
+          "quinella": 2257,
+          "quinella_rate": 0.3493,
+          "trio": 3551,
+          "trio_rate": 0.5495
+        },
+        "4": {
+          "win": 771,
+          "win_rate": 0.1106,
+          "quinella": 1834,
+          "quinella_rate": 0.2838,
+          "trio": 3167,
+          "trio_rate": 0.4901
+        },
+        "5": {
+          "win": 403,
+          "win_rate": 0.0578,
+          "quinella": 1233,
+          "quinella_rate": 0.1908,
+          "trio": 2428,
+          "trio_rate": 0.3757
+        },
+        "6": {
+          "win": 163,
+          "win_rate": 0.0234,
+          "quinella": 519,
+          "quinella_rate": 0.0803,
+          "trio": 1326,
+          "trio_rate": 0.2052
         }
+      },
+      "races_seen": 6973,
+      "races_full_n": 6462,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3802,
+          "sashi": 4,
+          "makuri": 6,
+          "makurizashi": 2,
+          "nuki": 121,
+          "other": 4
+        },
+        "2": {
+          "escape": 51,
+          "sashi": 413,
+          "makuri": 306,
+          "makurizashi": 12,
+          "nuki": 70,
+          "other": 11
+        },
+        "3": {
+          "escape": 6,
+          "sashi": 95,
+          "makuri": 272,
+          "makurizashi": 374,
+          "nuki": 75,
+          "other": 12
+        },
+        "4": {
+          "escape": 4,
+          "sashi": 92,
+          "makuri": 390,
+          "makurizashi": 224,
+          "nuki": 52,
+          "other": 9
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 22,
+          "makuri": 103,
+          "makurizashi": 232,
+          "nuki": 34,
+          "other": 12
+        },
+        "6": {
+          "escape": 1,
+          "sashi": 11,
+          "makuri": 43,
+          "makurizashi": 89,
+          "nuki": 15,
+          "other": 4
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.523,
+          "2": 0.22,
+          "3": 0.216,
+          "4": 0.197,
+          "5": 0.104,
+          "6": 0.042
+        },
+        "not1_n": 3043,
+        "not1_share": {
+          "1": 0.0122,
+          "2": 0.2757,
+          "3": 0.2731,
+          "4": 0.2534,
+          "5": 0.1324,
+          "6": 0.0532
+        },
+        "maezuke_n": 86,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -124,8 +943,125 @@
       "course": {
         "1": {
           "win": 4265,
-          "win_rate": 0.5836
+          "win_rate": 0.5836,
+          "quinella": 5133,
+          "quinella_rate": 0.7458,
+          "trio": 5739,
+          "trio_rate": 0.8338
+        },
+        "2": {
+          "win": 913,
+          "win_rate": 0.1249,
+          "quinella": 2528,
+          "quinella_rate": 0.3673,
+          "trio": 3836,
+          "trio_rate": 0.5573
+        },
+        "3": {
+          "win": 750,
+          "win_rate": 0.1026,
+          "quinella": 2192,
+          "quinella_rate": 0.3185,
+          "trio": 3556,
+          "trio_rate": 0.5166
+        },
+        "4": {
+          "win": 785,
+          "win_rate": 0.1074,
+          "quinella": 1935,
+          "quinella_rate": 0.2811,
+          "trio": 3295,
+          "trio_rate": 0.4787
+        },
+        "5": {
+          "win": 437,
+          "win_rate": 0.0598,
+          "quinella": 1309,
+          "quinella_rate": 0.1902,
+          "trio": 2583,
+          "trio_rate": 0.3753
+        },
+        "6": {
+          "win": 200,
+          "win_rate": 0.0274,
+          "quinella": 669,
+          "quinella_rate": 0.0972,
+          "trio": 1640,
+          "trio_rate": 0.2383
         }
+      },
+      "races_seen": 7308,
+      "races_full_n": 6883,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 4028,
+          "sashi": 5,
+          "makuri": 5,
+          "makurizashi": 1,
+          "nuki": 177,
+          "other": 7
+        },
+        "2": {
+          "escape": 45,
+          "sashi": 509,
+          "makuri": 266,
+          "makurizashi": 6,
+          "nuki": 67,
+          "other": 20
+        },
+        "3": {
+          "escape": 6,
+          "sashi": 92,
+          "makuri": 277,
+          "makurizashi": 292,
+          "nuki": 64,
+          "other": 19
+        },
+        "4": {
+          "escape": 2,
+          "sashi": 113,
+          "makuri": 416,
+          "makurizashi": 189,
+          "nuki": 51,
+          "other": 14
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 28,
+          "makuri": 107,
+          "makurizashi": 244,
+          "nuki": 47,
+          "other": 11
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 20,
+          "makuri": 72,
+          "makurizashi": 84,
+          "nuki": 19,
+          "other": 5
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.49,
+          "2": 0.24,
+          "3": 0.202,
+          "4": 0.204,
+          "5": 0.115,
+          "6": 0.051
+        },
+        "not1_n": 3100,
+        "not1_share": {
+          "1": 0.0087,
+          "2": 0.2913,
+          "3": 0.2419,
+          "4": 0.2526,
+          "5": 0.141,
+          "6": 0.0645
+        },
+        "maezuke_n": 46,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -140,8 +1076,125 @@
       "course": {
         "1": {
           "win": 4058,
-          "win_rate": 0.5674
+          "win_rate": 0.5674,
+          "quinella": 4987,
+          "quinella_rate": 0.7439,
+          "trio": 5568,
+          "trio_rate": 0.8305
+        },
+        "2": {
+          "win": 970,
+          "win_rate": 0.1356,
+          "quinella": 2674,
+          "quinella_rate": 0.3989,
+          "trio": 3930,
+          "trio_rate": 0.5862
+        },
+        "3": {
+          "win": 829,
+          "win_rate": 0.1159,
+          "quinella": 2165,
+          "quinella_rate": 0.3229,
+          "trio": 3560,
+          "trio_rate": 0.531
+        },
+        "4": {
+          "win": 712,
+          "win_rate": 0.0996,
+          "quinella": 1803,
+          "quinella_rate": 0.2689,
+          "trio": 3134,
+          "trio_rate": 0.4675
+        },
+        "5": {
+          "win": 429,
+          "win_rate": 0.06,
+          "quinella": 1212,
+          "quinella_rate": 0.1808,
+          "trio": 2437,
+          "trio_rate": 0.3635
+        },
+        "6": {
+          "win": 155,
+          "win_rate": 0.0217,
+          "quinella": 567,
+          "quinella_rate": 0.0846,
+          "trio": 1483,
+          "trio_rate": 0.2212
         }
+      },
+      "races_seen": 7152,
+      "races_full_n": 6704,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3859,
+          "sashi": 5,
+          "makuri": 4,
+          "makurizashi": 1,
+          "nuki": 176,
+          "other": 12
+        },
+        "2": {
+          "escape": 12,
+          "sashi": 631,
+          "makuri": 221,
+          "makurizashi": 5,
+          "nuki": 86,
+          "other": 15
+        },
+        "3": {
+          "escape": 0,
+          "sashi": 107,
+          "makuri": 248,
+          "makurizashi": 381,
+          "nuki": 80,
+          "other": 13
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 154,
+          "makuri": 286,
+          "makurizashi": 209,
+          "nuki": 50,
+          "other": 13
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 41,
+          "makuri": 66,
+          "makurizashi": 264,
+          "nuki": 49,
+          "other": 9
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 24,
+          "makuri": 40,
+          "makurizashi": 68,
+          "nuki": 20,
+          "other": 3
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.515,
+          "2": 0.245,
+          "3": 0.213,
+          "4": 0.181,
+          "5": 0.109,
+          "6": 0.04
+        },
+        "not1_n": 3109,
+        "not1_share": {
+          "1": 0.0058,
+          "2": 0.3107,
+          "3": 0.2666,
+          "4": 0.229,
+          "5": 0.138,
+          "6": 0.0499
+        },
+        "maezuke_n": 32,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -156,8 +1209,125 @@
       "course": {
         "1": {
           "win": 3558,
-          "win_rate": 0.5246
+          "win_rate": 0.5246,
+          "quinella": 4535,
+          "quinella_rate": 0.718,
+          "trio": 5100,
+          "trio_rate": 0.8075
+        },
+        "2": {
+          "win": 1079,
+          "win_rate": 0.1591,
+          "quinella": 2639,
+          "quinella_rate": 0.4178,
+          "trio": 3806,
+          "trio_rate": 0.6026
+        },
+        "3": {
+          "win": 948,
+          "win_rate": 0.1398,
+          "quinella": 2231,
+          "quinella_rate": 0.3532,
+          "trio": 3443,
+          "trio_rate": 0.5451
+        },
+        "4": {
+          "win": 690,
+          "win_rate": 0.1017,
+          "quinella": 1663,
+          "quinella_rate": 0.2633,
+          "trio": 2976,
+          "trio_rate": 0.4712
+        },
+        "5": {
+          "win": 370,
+          "win_rate": 0.0546,
+          "quinella": 1009,
+          "quinella_rate": 0.1598,
+          "trio": 2178,
+          "trio_rate": 0.3448
+        },
+        "6": {
+          "win": 166,
+          "win_rate": 0.0245,
+          "quinella": 555,
+          "quinella_rate": 0.0879,
+          "trio": 1445,
+          "trio_rate": 0.2288
         }
+      },
+      "races_seen": 6782,
+      "races_full_n": 6316,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3332,
+          "sashi": 8,
+          "makuri": 10,
+          "makurizashi": 0,
+          "nuki": 176,
+          "other": 3
+        },
+        "2": {
+          "escape": 43,
+          "sashi": 730,
+          "makuri": 205,
+          "makurizashi": 6,
+          "nuki": 79,
+          "other": 16
+        },
+        "3": {
+          "escape": 0,
+          "sashi": 149,
+          "makuri": 394,
+          "makurizashi": 309,
+          "nuki": 85,
+          "other": 11
+        },
+        "4": {
+          "escape": 1,
+          "sashi": 163,
+          "makuri": 268,
+          "makurizashi": 204,
+          "nuki": 43,
+          "other": 11
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 42,
+          "makuri": 64,
+          "makurizashi": 218,
+          "nuki": 43,
+          "other": 3
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 23,
+          "makuri": 46,
+          "makurizashi": 64,
+          "nuki": 25,
+          "other": 8
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.539,
+          "2": 0.247,
+          "3": 0.223,
+          "4": 0.164,
+          "5": 0.089,
+          "6": 0.039
+        },
+        "not1_n": 3260,
+        "not1_share": {
+          "1": 0.0083,
+          "2": 0.3248,
+          "3": 0.2908,
+          "4": 0.2117,
+          "5": 0.1135,
+          "6": 0.0509
+        },
+        "maezuke_n": 68,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -172,8 +1342,125 @@
       "course": {
         "1": {
           "win": 3616,
-          "win_rate": 0.5344
+          "win_rate": 0.5344,
+          "quinella": 4613,
+          "quinella_rate": 0.7289,
+          "trio": 5174,
+          "trio_rate": 0.8175
+        },
+        "2": {
+          "win": 942,
+          "win_rate": 0.1392,
+          "quinella": 2440,
+          "quinella_rate": 0.3855,
+          "trio": 3629,
+          "trio_rate": 0.5734
+        },
+        "3": {
+          "win": 939,
+          "win_rate": 0.1388,
+          "quinella": 2222,
+          "quinella_rate": 0.3511,
+          "trio": 3467,
+          "trio_rate": 0.5478
+        },
+        "4": {
+          "win": 699,
+          "win_rate": 0.1033,
+          "quinella": 1679,
+          "quinella_rate": 0.2653,
+          "trio": 2972,
+          "trio_rate": 0.4696
+        },
+        "5": {
+          "win": 444,
+          "win_rate": 0.0656,
+          "quinella": 1211,
+          "quinella_rate": 0.1913,
+          "trio": 2375,
+          "trio_rate": 0.3753
+        },
+        "6": {
+          "win": 124,
+          "win_rate": 0.0183,
+          "quinella": 493,
+          "quinella_rate": 0.0779,
+          "trio": 1370,
+          "trio_rate": 0.2165
         }
+      },
+      "races_seen": 6766,
+      "races_full_n": 6329,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3469,
+          "sashi": 1,
+          "makuri": 3,
+          "makurizashi": 1,
+          "nuki": 141,
+          "other": 3
+        },
+        "2": {
+          "escape": 3,
+          "sashi": 590,
+          "makuri": 267,
+          "makurizashi": 1,
+          "nuki": 69,
+          "other": 12
+        },
+        "3": {
+          "escape": 0,
+          "sashi": 136,
+          "makuri": 357,
+          "makurizashi": 356,
+          "nuki": 77,
+          "other": 13
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 146,
+          "makuri": 254,
+          "makurizashi": 228,
+          "nuki": 58,
+          "other": 13
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 33,
+          "makuri": 84,
+          "makurizashi": 274,
+          "nuki": 44,
+          "other": 9
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 17,
+          "makuri": 28,
+          "makurizashi": 64,
+          "nuki": 14,
+          "other": 1
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.544,
+          "2": 0.227,
+          "3": 0.225,
+          "4": 0.169,
+          "5": 0.106,
+          "6": 0.031
+        },
+        "not1_n": 3155,
+        "not1_share": {
+          "1": 0.0032,
+          "2": 0.2979,
+          "3": 0.2976,
+          "4": 0.2212,
+          "5": 0.1407,
+          "6": 0.0393
+        },
+        "maezuke_n": 15,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -188,8 +1475,125 @@
       "course": {
         "1": {
           "win": 4016,
-          "win_rate": 0.5831
+          "win_rate": 0.5831,
+          "quinella": 4795,
+          "quinella_rate": 0.7483,
+          "trio": 5343,
+          "trio_rate": 0.8338
+        },
+        "2": {
+          "win": 949,
+          "win_rate": 0.1378,
+          "quinella": 2465,
+          "quinella_rate": 0.3847,
+          "trio": 3674,
+          "trio_rate": 0.5733
+        },
+        "3": {
+          "win": 812,
+          "win_rate": 0.1179,
+          "quinella": 2221,
+          "quinella_rate": 0.3466,
+          "trio": 3567,
+          "trio_rate": 0.5566
+        },
+        "4": {
+          "win": 639,
+          "win_rate": 0.0928,
+          "quinella": 1726,
+          "quinella_rate": 0.2694,
+          "trio": 2989,
+          "trio_rate": 0.4664
+        },
+        "5": {
+          "win": 368,
+          "win_rate": 0.0534,
+          "quinella": 1083,
+          "quinella_rate": 0.169,
+          "trio": 2218,
+          "trio_rate": 0.3461
+        },
+        "6": {
+          "win": 126,
+          "win_rate": 0.0183,
+          "quinella": 526,
+          "quinella_rate": 0.0821,
+          "trio": 1433,
+          "trio_rate": 0.2236
         }
+      },
+      "races_seen": 6887,
+      "races_full_n": 6408,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3820,
+          "sashi": 2,
+          "makuri": 2,
+          "makurizashi": 0,
+          "nuki": 154,
+          "other": 15
+        },
+        "2": {
+          "escape": 24,
+          "sashi": 579,
+          "makuri": 253,
+          "makurizashi": 11,
+          "nuki": 72,
+          "other": 10
+        },
+        "3": {
+          "escape": 3,
+          "sashi": 97,
+          "makuri": 360,
+          "makurizashi": 262,
+          "nuki": 78,
+          "other": 12
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 123,
+          "makuri": 288,
+          "makurizashi": 178,
+          "nuki": 42,
+          "other": 8
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 30,
+          "makuri": 81,
+          "makurizashi": 203,
+          "nuki": 45,
+          "other": 9
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 15,
+          "makuri": 30,
+          "makurizashi": 65,
+          "nuki": 12,
+          "other": 4
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.528,
+          "2": 0.25,
+          "3": 0.218,
+          "4": 0.172,
+          "5": 0.1,
+          "6": 0.035
+        },
+        "not1_n": 2900,
+        "not1_share": {
+          "1": 0.0052,
+          "2": 0.3245,
+          "3": 0.2797,
+          "4": 0.2203,
+          "5": 0.1269,
+          "6": 0.0434
+        },
+        "maezuke_n": 24,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -204,8 +1608,125 @@
       "course": {
         "1": {
           "win": 4115,
-          "win_rate": 0.5917
+          "win_rate": 0.5917,
+          "quinella": 4926,
+          "quinella_rate": 0.7562,
+          "trio": 5467,
+          "trio_rate": 0.8393
+        },
+        "2": {
+          "win": 831,
+          "win_rate": 0.1195,
+          "quinella": 2397,
+          "quinella_rate": 0.368,
+          "trio": 3587,
+          "trio_rate": 0.5507
+        },
+        "3": {
+          "win": 828,
+          "win_rate": 0.1191,
+          "quinella": 2192,
+          "quinella_rate": 0.3365,
+          "trio": 3555,
+          "trio_rate": 0.5457
+        },
+        "4": {
+          "win": 673,
+          "win_rate": 0.0968,
+          "quinella": 1756,
+          "quinella_rate": 0.2696,
+          "trio": 3153,
+          "trio_rate": 0.484
+        },
+        "5": {
+          "win": 379,
+          "win_rate": 0.0545,
+          "quinella": 1200,
+          "quinella_rate": 0.1842,
+          "trio": 2336,
+          "trio_rate": 0.3586
+        },
+        "6": {
+          "win": 132,
+          "win_rate": 0.019,
+          "quinella": 557,
+          "quinella_rate": 0.0855,
+          "trio": 1444,
+          "trio_rate": 0.2217
         }
+      },
+      "races_seen": 6955,
+      "races_full_n": 6514,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3973,
+          "sashi": 0,
+          "makuri": 3,
+          "makurizashi": 0,
+          "nuki": 127,
+          "other": 9
+        },
+        "2": {
+          "escape": 6,
+          "sashi": 501,
+          "makuri": 240,
+          "makurizashi": 0,
+          "nuki": 75,
+          "other": 9
+        },
+        "3": {
+          "escape": 0,
+          "sashi": 110,
+          "makuri": 278,
+          "makurizashi": 357,
+          "nuki": 76,
+          "other": 7
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 116,
+          "makuri": 316,
+          "makurizashi": 176,
+          "nuki": 60,
+          "other": 5
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 33,
+          "makuri": 76,
+          "makurizashi": 230,
+          "nuki": 34,
+          "other": 6
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 8,
+          "makuri": 39,
+          "makurizashi": 60,
+          "nuki": 21,
+          "other": 4
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.537,
+          "2": 0.224,
+          "3": 0.222,
+          "4": 0.18,
+          "5": 0.102,
+          "6": 0.036
+        },
+        "not1_n": 2856,
+        "not1_share": {
+          "1": 0.0053,
+          "2": 0.2903,
+          "3": 0.2899,
+          "4": 0.2356,
+          "5": 0.1327,
+          "6": 0.0462
+        },
+        "maezuke_n": 11,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -220,8 +1741,125 @@
       "course": {
         "1": {
           "win": 3100,
-          "win_rate": 0.4822
+          "win_rate": 0.4822,
+          "quinella": 4005,
+          "quinella_rate": 0.6749,
+          "trio": 4578,
+          "trio_rate": 0.7715
+        },
+        "2": {
+          "win": 965,
+          "win_rate": 0.1501,
+          "quinella": 2334,
+          "quinella_rate": 0.3933,
+          "trio": 3411,
+          "trio_rate": 0.5748
+        },
+        "3": {
+          "win": 996,
+          "win_rate": 0.1549,
+          "quinella": 2104,
+          "quinella_rate": 0.3546,
+          "trio": 3202,
+          "trio_rate": 0.5396
+        },
+        "4": {
+          "win": 737,
+          "win_rate": 0.1146,
+          "quinella": 1679,
+          "quinella_rate": 0.2829,
+          "trio": 2838,
+          "trio_rate": 0.4783
+        },
+        "5": {
+          "win": 487,
+          "win_rate": 0.0758,
+          "quinella": 1202,
+          "quinella_rate": 0.2026,
+          "trio": 2304,
+          "trio_rate": 0.3883
+        },
+        "6": {
+          "win": 155,
+          "win_rate": 0.0241,
+          "quinella": 544,
+          "quinella_rate": 0.0917,
+          "trio": 1469,
+          "trio_rate": 0.2476
         }
+      },
+      "races_seen": 6429,
+      "races_full_n": 5934,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 2926,
+          "sashi": 3,
+          "makuri": 1,
+          "makurizashi": 0,
+          "nuki": 154,
+          "other": 5
+        },
+        "2": {
+          "escape": 13,
+          "sashi": 573,
+          "makuri": 286,
+          "makurizashi": 3,
+          "nuki": 80,
+          "other": 10
+        },
+        "3": {
+          "escape": 2,
+          "sashi": 107,
+          "makuri": 448,
+          "makurizashi": 325,
+          "nuki": 106,
+          "other": 8
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 145,
+          "makuri": 324,
+          "makurizashi": 194,
+          "nuki": 67,
+          "other": 7
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 30,
+          "makuri": 114,
+          "makurizashi": 291,
+          "nuki": 43,
+          "other": 9
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 30,
+          "makuri": 36,
+          "makurizashi": 55,
+          "nuki": 30,
+          "other": 4
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.545,
+          "2": 0.219,
+          "3": 0.225,
+          "4": 0.168,
+          "5": 0.109,
+          "6": 0.036
+        },
+        "not1_n": 3343,
+        "not1_share": {
+          "1": 0.0039,
+          "2": 0.286,
+          "3": 0.2979,
+          "4": 0.2205,
+          "5": 0.1454,
+          "6": 0.0464
+        },
+        "maezuke_n": 27,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -236,8 +1874,125 @@
       "course": {
         "1": {
           "win": 3998,
-          "win_rate": 0.5629
+          "win_rate": 0.5629,
+          "quinella": 4949,
+          "quinella_rate": 0.7477,
+          "trio": 5486,
+          "trio_rate": 0.8288
+        },
+        "2": {
+          "win": 984,
+          "win_rate": 0.1386,
+          "quinella": 2593,
+          "quinella_rate": 0.3918,
+          "trio": 3800,
+          "trio_rate": 0.5741
+        },
+        "3": {
+          "win": 856,
+          "win_rate": 0.1205,
+          "quinella": 2168,
+          "quinella_rate": 0.3275,
+          "trio": 3481,
+          "trio_rate": 0.5259
+        },
+        "4": {
+          "win": 669,
+          "win_rate": 0.0942,
+          "quinella": 1729,
+          "quinella_rate": 0.2612,
+          "trio": 3127,
+          "trio_rate": 0.4724
+        },
+        "5": {
+          "win": 437,
+          "win_rate": 0.0615,
+          "quinella": 1175,
+          "quinella_rate": 0.1775,
+          "trio": 2328,
+          "trio_rate": 0.3517
+        },
+        "6": {
+          "win": 178,
+          "win_rate": 0.0251,
+          "quinella": 624,
+          "quinella_rate": 0.0943,
+          "trio": 1635,
+          "trio_rate": 0.247
         }
+      },
+      "races_seen": 7102,
+      "races_full_n": 6619,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3826,
+          "sashi": 2,
+          "makuri": 3,
+          "makurizashi": 0,
+          "nuki": 138,
+          "other": 9
+        },
+        "2": {
+          "escape": 18,
+          "sashi": 661,
+          "makuri": 210,
+          "makurizashi": 10,
+          "nuki": 69,
+          "other": 16
+        },
+        "3": {
+          "escape": 3,
+          "sashi": 105,
+          "makuri": 275,
+          "makurizashi": 386,
+          "nuki": 72,
+          "other": 15
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 146,
+          "makuri": 283,
+          "makurizashi": 182,
+          "nuki": 45,
+          "other": 13
+        },
+        "5": {
+          "escape": 1,
+          "sashi": 47,
+          "makuri": 71,
+          "makurizashi": 268,
+          "nuki": 38,
+          "other": 12
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 17,
+          "makuri": 52,
+          "makurizashi": 85,
+          "nuki": 21,
+          "other": 3
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.521,
+          "2": 0.244,
+          "3": 0.215,
+          "4": 0.169,
+          "5": 0.109,
+          "6": 0.044
+        },
+        "not1_n": 3122,
+        "not1_share": {
+          "1": 0.0035,
+          "2": 0.3123,
+          "3": 0.2735,
+          "4": 0.214,
+          "5": 0.1397,
+          "6": 0.057
+        },
+        "maezuke_n": 38,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -252,8 +2007,125 @@
       "course": {
         "1": {
           "win": 3701,
-          "win_rate": 0.5567
+          "win_rate": 0.5567,
+          "quinella": 4619,
+          "quinella_rate": 0.7407,
+          "trio": 5162,
+          "trio_rate": 0.8278
+        },
+        "2": {
+          "win": 876,
+          "win_rate": 0.1318,
+          "quinella": 2348,
+          "quinella_rate": 0.3765,
+          "trio": 3494,
+          "trio_rate": 0.5603
+        },
+        "3": {
+          "win": 858,
+          "win_rate": 0.1291,
+          "quinella": 2055,
+          "quinella_rate": 0.3295,
+          "trio": 3253,
+          "trio_rate": 0.5216
+        },
+        "4": {
+          "win": 660,
+          "win_rate": 0.0993,
+          "quinella": 1739,
+          "quinella_rate": 0.2789,
+          "trio": 3066,
+          "trio_rate": 0.4917
+        },
+        "5": {
+          "win": 402,
+          "win_rate": 0.0605,
+          "quinella": 1126,
+          "quinella_rate": 0.1806,
+          "trio": 2222,
+          "trio_rate": 0.3563
+        },
+        "6": {
+          "win": 168,
+          "win_rate": 0.0253,
+          "quinella": 585,
+          "quinella_rate": 0.0938,
+          "trio": 1511,
+          "trio_rate": 0.2423
         }
+      },
+      "races_seen": 6648,
+      "races_full_n": 6236,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3493,
+          "sashi": 2,
+          "makuri": 3,
+          "makurizashi": 0,
+          "nuki": 179,
+          "other": 7
+        },
+        "2": {
+          "escape": 18,
+          "sashi": 588,
+          "makuri": 189,
+          "makurizashi": 4,
+          "nuki": 66,
+          "other": 11
+        },
+        "3": {
+          "escape": 3,
+          "sashi": 105,
+          "makuri": 268,
+          "makurizashi": 391,
+          "nuki": 83,
+          "other": 8
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 151,
+          "makuri": 266,
+          "makurizashi": 174,
+          "nuki": 59,
+          "other": 10
+        },
+        "5": {
+          "escape": 1,
+          "sashi": 28,
+          "makuri": 76,
+          "makurizashi": 264,
+          "nuki": 26,
+          "other": 7
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 19,
+          "makuri": 39,
+          "makurizashi": 85,
+          "nuki": 19,
+          "other": 6
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.536,
+          "2": 0.227,
+          "3": 0.221,
+          "4": 0.172,
+          "5": 0.104,
+          "6": 0.043
+        },
+        "not1_n": 2972,
+        "not1_share": {
+          "1": 0.0057,
+          "2": 0.2927,
+          "3": 0.288,
+          "4": 0.2217,
+          "5": 0.1353,
+          "6": 0.0565
+        },
+        "maezuke_n": 33,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -268,8 +2140,125 @@
       "course": {
         "1": {
           "win": 3946,
-          "win_rate": 0.5592
+          "win_rate": 0.5592,
+          "quinella": 4779,
+          "quinella_rate": 0.7285,
+          "trio": 5335,
+          "trio_rate": 0.8133
+        },
+        "2": {
+          "win": 905,
+          "win_rate": 0.1282,
+          "quinella": 2456,
+          "quinella_rate": 0.3744,
+          "trio": 3737,
+          "trio_rate": 0.5697
+        },
+        "3": {
+          "win": 891,
+          "win_rate": 0.1263,
+          "quinella": 2348,
+          "quinella_rate": 0.3579,
+          "trio": 3720,
+          "trio_rate": 0.5671
+        },
+        "4": {
+          "win": 712,
+          "win_rate": 0.1009,
+          "quinella": 1732,
+          "quinella_rate": 0.264,
+          "trio": 2979,
+          "trio_rate": 0.4541
+        },
+        "5": {
+          "win": 472,
+          "win_rate": 0.0669,
+          "quinella": 1245,
+          "quinella_rate": 0.1898,
+          "trio": 2466,
+          "trio_rate": 0.3759
+        },
+        "6": {
+          "win": 148,
+          "win_rate": 0.021,
+          "quinella": 560,
+          "quinella_rate": 0.0854,
+          "trio": 1443,
+          "trio_rate": 0.22
         }
+      },
+      "races_seen": 7057,
+      "races_full_n": 6560,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3770,
+          "sashi": 1,
+          "makuri": 4,
+          "makurizashi": 0,
+          "nuki": 148,
+          "other": 6
+        },
+        "2": {
+          "escape": 20,
+          "sashi": 501,
+          "makuri": 288,
+          "makurizashi": 8,
+          "nuki": 77,
+          "other": 11
+        },
+        "3": {
+          "escape": 0,
+          "sashi": 104,
+          "makuri": 392,
+          "makurizashi": 298,
+          "nuki": 84,
+          "other": 13
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 114,
+          "makuri": 334,
+          "makurizashi": 205,
+          "nuki": 46,
+          "other": 13
+        },
+        "5": {
+          "escape": 2,
+          "sashi": 20,
+          "makuri": 121,
+          "makurizashi": 289,
+          "nuki": 33,
+          "other": 7
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 7,
+          "makuri": 62,
+          "makurizashi": 61,
+          "nuki": 17,
+          "other": 1
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.532,
+          "2": 0.224,
+          "3": 0.22,
+          "4": 0.176,
+          "5": 0.114,
+          "6": 0.037
+        },
+        "not1_n": 3136,
+        "not1_share": {
+          "1": 0.0051,
+          "2": 0.287,
+          "3": 0.2841,
+          "4": 0.227,
+          "5": 0.1499,
+          "6": 0.0469
+        },
+        "maezuke_n": 37,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -284,8 +2273,125 @@
       "course": {
         "1": {
           "win": 4124,
-          "win_rate": 0.6237
+          "win_rate": 0.6237,
+          "quinella": 4930,
+          "quinella_rate": 0.7952,
+          "trio": 5378,
+          "trio_rate": 0.8674
+        },
+        "2": {
+          "win": 912,
+          "win_rate": 0.1379,
+          "quinella": 2592,
+          "quinella_rate": 0.4181,
+          "trio": 3752,
+          "trio_rate": 0.6052
+        },
+        "3": {
+          "win": 680,
+          "win_rate": 0.1028,
+          "quinella": 1980,
+          "quinella_rate": 0.3194,
+          "trio": 3306,
+          "trio_rate": 0.5332
+        },
+        "4": {
+          "win": 536,
+          "win_rate": 0.0811,
+          "quinella": 1512,
+          "quinella_rate": 0.2439,
+          "trio": 2848,
+          "trio_rate": 0.4594
+        },
+        "5": {
+          "win": 285,
+          "win_rate": 0.0431,
+          "quinella": 957,
+          "quinella_rate": 0.1544,
+          "trio": 2089,
+          "trio_rate": 0.3369
+        },
+        "6": {
+          "win": 95,
+          "win_rate": 0.0144,
+          "quinella": 429,
+          "quinella_rate": 0.0692,
+          "trio": 1227,
+          "trio_rate": 0.1979
         }
+      },
+      "races_seen": 6612,
+      "races_full_n": 6200,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3913,
+          "sashi": 4,
+          "makuri": 3,
+          "makurizashi": 0,
+          "nuki": 182,
+          "other": 2
+        },
+        "2": {
+          "escape": 25,
+          "sashi": 601,
+          "makuri": 189,
+          "makurizashi": 3,
+          "nuki": 88,
+          "other": 6
+        },
+        "3": {
+          "escape": 0,
+          "sashi": 105,
+          "makuri": 262,
+          "makurizashi": 203,
+          "nuki": 98,
+          "other": 12
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 112,
+          "makuri": 238,
+          "makurizashi": 143,
+          "nuki": 38,
+          "other": 5
+        },
+        "5": {
+          "escape": 1,
+          "sashi": 29,
+          "makuri": 50,
+          "makurizashi": 167,
+          "nuki": 36,
+          "other": 2
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 16,
+          "makuri": 18,
+          "makurizashi": 48,
+          "nuki": 11,
+          "other": 2
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.519,
+          "2": 0.275,
+          "3": 0.214,
+          "4": 0.17,
+          "5": 0.092,
+          "6": 0.031
+        },
+        "not1_n": 2519,
+        "not1_share": {
+          "1": 0.0079,
+          "2": 0.3585,
+          "3": 0.2699,
+          "4": 0.2128,
+          "5": 0.1131,
+          "6": 0.0377
+        },
+        "maezuke_n": 27,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -300,8 +2406,125 @@
       "course": {
         "1": {
           "win": 4127,
-          "win_rate": 0.6068
+          "win_rate": 0.6068,
+          "quinella": 4961,
+          "quinella_rate": 0.7813,
+          "trio": 5475,
+          "trio_rate": 0.8622
+        },
+        "2": {
+          "win": 810,
+          "win_rate": 0.1191,
+          "quinella": 2311,
+          "quinella_rate": 0.3639,
+          "trio": 3555,
+          "trio_rate": 0.5598
+        },
+        "3": {
+          "win": 779,
+          "win_rate": 0.1145,
+          "quinella": 2222,
+          "quinella_rate": 0.3499,
+          "trio": 3545,
+          "trio_rate": 0.5583
+        },
+        "4": {
+          "win": 612,
+          "win_rate": 0.09,
+          "quinella": 1575,
+          "quinella_rate": 0.248,
+          "trio": 2863,
+          "trio_rate": 0.4509
+        },
+        "5": {
+          "win": 353,
+          "win_rate": 0.0519,
+          "quinella": 1062,
+          "quinella_rate": 0.1672,
+          "trio": 2186,
+          "trio_rate": 0.3443
+        },
+        "6": {
+          "win": 159,
+          "win_rate": 0.0234,
+          "quinella": 569,
+          "quinella_rate": 0.0896,
+          "trio": 1426,
+          "trio_rate": 0.2246
         }
+      },
+      "races_seen": 6801,
+      "races_full_n": 6350,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3889,
+          "sashi": 3,
+          "makuri": 2,
+          "makurizashi": 0,
+          "nuki": 182,
+          "other": 12
+        },
+        "2": {
+          "escape": 34,
+          "sashi": 494,
+          "makuri": 184,
+          "makurizashi": 5,
+          "nuki": 85,
+          "other": 8
+        },
+        "3": {
+          "escape": 7,
+          "sashi": 100,
+          "makuri": 243,
+          "makurizashi": 333,
+          "nuki": 86,
+          "other": 10
+        },
+        "4": {
+          "escape": 1,
+          "sashi": 102,
+          "makuri": 272,
+          "makurizashi": 184,
+          "nuki": 46,
+          "other": 7
+        },
+        "5": {
+          "escape": 2,
+          "sashi": 18,
+          "makuri": 74,
+          "makurizashi": 206,
+          "nuki": 42,
+          "other": 11
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 14,
+          "makuri": 54,
+          "makurizashi": 62,
+          "nuki": 22,
+          "other": 7
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.535,
+          "2": 0.227,
+          "3": 0.221,
+          "4": 0.174,
+          "5": 0.101,
+          "6": 0.044
+        },
+        "not1_n": 2715,
+        "not1_share": {
+          "1": 0.007,
+          "2": 0.2932,
+          "3": 0.2869,
+          "4": 0.2243,
+          "5": 0.13,
+          "6": 0.0586
+        },
+        "maezuke_n": 47,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -316,8 +2539,125 @@
       "course": {
         "1": {
           "win": 3911,
-          "win_rate": 0.5798
+          "win_rate": 0.5798,
+          "quinella": 4771,
+          "quinella_rate": 0.7543,
+          "trio": 5335,
+          "trio_rate": 0.8435
+        },
+        "2": {
+          "win": 855,
+          "win_rate": 0.1268,
+          "quinella": 2299,
+          "quinella_rate": 0.3635,
+          "trio": 3531,
+          "trio_rate": 0.5583
+        },
+        "3": {
+          "win": 778,
+          "win_rate": 0.1153,
+          "quinella": 2179,
+          "quinella_rate": 0.3445,
+          "trio": 3472,
+          "trio_rate": 0.5489
+        },
+        "4": {
+          "win": 648,
+          "win_rate": 0.0961,
+          "quinella": 1676,
+          "quinella_rate": 0.265,
+          "trio": 2901,
+          "trio_rate": 0.4587
+        },
+        "5": {
+          "win": 393,
+          "win_rate": 0.0583,
+          "quinella": 1123,
+          "quinella_rate": 0.1775,
+          "trio": 2176,
+          "trio_rate": 0.344
+        },
+        "6": {
+          "win": 187,
+          "win_rate": 0.0277,
+          "quinella": 602,
+          "quinella_rate": 0.0952,
+          "trio": 1560,
+          "trio_rate": 0.2466
         }
+      },
+      "races_seen": 6745,
+      "races_full_n": 6325,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3662,
+          "sashi": 7,
+          "makuri": 3,
+          "makurizashi": 0,
+          "nuki": 206,
+          "other": 6
+        },
+        "2": {
+          "escape": 29,
+          "sashi": 519,
+          "makuri": 214,
+          "makurizashi": 6,
+          "nuki": 69,
+          "other": 18
+        },
+        "3": {
+          "escape": 4,
+          "sashi": 80,
+          "makuri": 357,
+          "makurizashi": 238,
+          "nuki": 90,
+          "other": 9
+        },
+        "4": {
+          "escape": 2,
+          "sashi": 143,
+          "makuri": 276,
+          "makurizashi": 156,
+          "nuki": 62,
+          "other": 9
+        },
+        "5": {
+          "escape": 1,
+          "sashi": 32,
+          "makuri": 81,
+          "makurizashi": 228,
+          "nuki": 49,
+          "other": 2
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 35,
+          "makuri": 52,
+          "makurizashi": 66,
+          "nuki": 26,
+          "other": 8
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.52,
+          "2": 0.232,
+          "3": 0.215,
+          "4": 0.178,
+          "5": 0.108,
+          "6": 0.05
+        },
+        "not1_n": 2862,
+        "not1_share": {
+          "1": 0.0063,
+          "2": 0.2935,
+          "3": 0.2715,
+          "4": 0.2264,
+          "5": 0.1373,
+          "6": 0.065
+        },
+        "maezuke_n": 45,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -332,8 +2672,125 @@
       "course": {
         "1": {
           "win": 4081,
-          "win_rate": 0.6002
+          "win_rate": 0.6002,
+          "quinella": 4845,
+          "quinella_rate": 0.7634,
+          "trio": 5384,
+          "trio_rate": 0.8483
+        },
+        "2": {
+          "win": 689,
+          "win_rate": 0.1013,
+          "quinella": 2112,
+          "quinella_rate": 0.3328,
+          "trio": 3346,
+          "trio_rate": 0.5272
+        },
+        "3": {
+          "win": 736,
+          "win_rate": 0.1083,
+          "quinella": 2116,
+          "quinella_rate": 0.3334,
+          "trio": 3339,
+          "trio_rate": 0.5261
+        },
+        "4": {
+          "win": 717,
+          "win_rate": 0.1055,
+          "quinella": 1800,
+          "quinella_rate": 0.2836,
+          "trio": 3013,
+          "trio_rate": 0.4747
+        },
+        "5": {
+          "win": 422,
+          "win_rate": 0.0621,
+          "quinella": 1256,
+          "quinella_rate": 0.1979,
+          "trio": 2470,
+          "trio_rate": 0.3892
+        },
+        "6": {
+          "win": 172,
+          "win_rate": 0.0253,
+          "quinella": 565,
+          "quinella_rate": 0.089,
+          "trio": 1489,
+          "trio_rate": 0.2346
         }
+      },
+      "races_seen": 6799,
+      "races_full_n": 6347,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3836,
+          "sashi": 1,
+          "makuri": 3,
+          "makurizashi": 0,
+          "nuki": 212,
+          "other": 11
+        },
+        "2": {
+          "escape": 21,
+          "sashi": 378,
+          "makuri": 192,
+          "makurizashi": 3,
+          "nuki": 77,
+          "other": 18
+        },
+        "3": {
+          "escape": 1,
+          "sashi": 72,
+          "makuri": 286,
+          "makurizashi": 298,
+          "nuki": 72,
+          "other": 7
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 88,
+          "makuri": 392,
+          "makurizashi": 175,
+          "nuki": 52,
+          "other": 10
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 33,
+          "makuri": 111,
+          "makurizashi": 242,
+          "nuki": 28,
+          "other": 8
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 22,
+          "makuri": 48,
+          "makurizashi": 83,
+          "nuki": 15,
+          "other": 4
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.517,
+          "2": 0.203,
+          "3": 0.213,
+          "4": 0.202,
+          "5": 0.119,
+          "6": 0.048
+        },
+        "not1_n": 2736,
+        "not1_share": {
+          "1": 0.0044,
+          "2": 0.2489,
+          "3": 0.2686,
+          "4": 0.2621,
+          "5": 0.1535,
+          "6": 0.0625
+        },
+        "maezuke_n": 39,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -348,8 +2805,125 @@
       "course": {
         "1": {
           "win": 3875,
-          "win_rate": 0.5737
+          "win_rate": 0.5737,
+          "quinella": 4666,
+          "quinella_rate": 0.7486,
+          "trio": 5217,
+          "trio_rate": 0.837
+        },
+        "2": {
+          "win": 991,
+          "win_rate": 0.1467,
+          "quinella": 2582,
+          "quinella_rate": 0.4142,
+          "trio": 3824,
+          "trio_rate": 0.6135
+        },
+        "3": {
+          "win": 1001,
+          "win_rate": 0.1482,
+          "quinella": 2387,
+          "quinella_rate": 0.383,
+          "trio": 3580,
+          "trio_rate": 0.5744
+        },
+        "4": {
+          "win": 563,
+          "win_rate": 0.0834,
+          "quinella": 1516,
+          "quinella_rate": 0.2432,
+          "trio": 2898,
+          "trio_rate": 0.4649
+        },
+        "5": {
+          "win": 263,
+          "win_rate": 0.0389,
+          "quinella": 971,
+          "quinella_rate": 0.1558,
+          "trio": 2125,
+          "trio_rate": 0.3409
+        },
+        "6": {
+          "win": 80,
+          "win_rate": 0.0118,
+          "quinella": 344,
+          "quinella_rate": 0.0552,
+          "trio": 1055,
+          "trio_rate": 0.1693
         }
+      },
+      "races_seen": 6754,
+      "races_full_n": 6233,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3624,
+          "sashi": 1,
+          "makuri": 3,
+          "makurizashi": 0,
+          "nuki": 222,
+          "other": 6
+        },
+        "2": {
+          "escape": 22,
+          "sashi": 563,
+          "makuri": 311,
+          "makurizashi": 1,
+          "nuki": 78,
+          "other": 16
+        },
+        "3": {
+          "escape": 1,
+          "sashi": 121,
+          "makuri": 550,
+          "makurizashi": 196,
+          "nuki": 122,
+          "other": 11
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 103,
+          "makuri": 248,
+          "makurizashi": 140,
+          "nuki": 63,
+          "other": 9
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 26,
+          "makuri": 69,
+          "makurizashi": 123,
+          "nuki": 41,
+          "other": 4
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 3,
+          "makuri": 23,
+          "makurizashi": 36,
+          "nuki": 16,
+          "other": 2
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.585,
+          "2": 0.239,
+          "3": 0.242,
+          "4": 0.143,
+          "5": 0.07,
+          "6": 0.022
+        },
+        "not1_n": 2896,
+        "not1_share": {
+          "1": 0.0041,
+          "2": 0.3377,
+          "3": 0.3453,
+          "4": 0.1944,
+          "5": 0.0908,
+          "6": 0.0276
+        },
+        "maezuke_n": 36,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -364,8 +2938,125 @@
       "course": {
         "1": {
           "win": 3819,
-          "win_rate": 0.5571
+          "win_rate": 0.5571,
+          "quinella": 4727,
+          "quinella_rate": 0.7443,
+          "trio": 5304,
+          "trio_rate": 0.8351
+        },
+        "2": {
+          "win": 1040,
+          "win_rate": 0.1517,
+          "quinella": 2621,
+          "quinella_rate": 0.4127,
+          "trio": 3818,
+          "trio_rate": 0.6012
+        },
+        "3": {
+          "win": 832,
+          "win_rate": 0.1214,
+          "quinella": 2140,
+          "quinella_rate": 0.337,
+          "trio": 3496,
+          "trio_rate": 0.5505
+        },
+        "4": {
+          "win": 681,
+          "win_rate": 0.0993,
+          "quinella": 1608,
+          "quinella_rate": 0.2532,
+          "trio": 2902,
+          "trio_rate": 0.4569
+        },
+        "5": {
+          "win": 394,
+          "win_rate": 0.0575,
+          "quinella": 1144,
+          "quinella_rate": 0.1801,
+          "trio": 2321,
+          "trio_rate": 0.3655
+        },
+        "6": {
+          "win": 150,
+          "win_rate": 0.0219,
+          "quinella": 462,
+          "quinella_rate": 0.0727,
+          "trio": 1212,
+          "trio_rate": 0.1908
         }
+      },
+      "races_seen": 6855,
+      "races_full_n": 6351,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 3552,
+          "sashi": 8,
+          "makuri": 11,
+          "makurizashi": 1,
+          "nuki": 173,
+          "other": 13
+        },
+        "2": {
+          "escape": 70,
+          "sashi": 603,
+          "makuri": 233,
+          "makurizashi": 10,
+          "nuki": 110,
+          "other": 14
+        },
+        "3": {
+          "escape": 8,
+          "sashi": 123,
+          "makuri": 286,
+          "makurizashi": 312,
+          "nuki": 95,
+          "other": 8
+        },
+        "4": {
+          "escape": 3,
+          "sashi": 128,
+          "makuri": 289,
+          "makurizashi": 187,
+          "nuki": 61,
+          "other": 13
+        },
+        "5": {
+          "escape": 1,
+          "sashi": 31,
+          "makuri": 88,
+          "makurizashi": 223,
+          "nuki": 43,
+          "other": 8
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 11,
+          "makuri": 47,
+          "makurizashi": 66,
+          "nuki": 22,
+          "other": 4
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.518,
+          "2": 0.256,
+          "3": 0.214,
+          "4": 0.175,
+          "5": 0.101,
+          "6": 0.039
+        },
+        "not1_n": 3116,
+        "not1_share": {
+          "1": 0.0154,
+          "2": 0.3248,
+          "3": 0.267,
+          "4": 0.2185,
+          "5": 0.1261,
+          "6": 0.0481
+        },
+        "maezuke_n": 100,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     },
     {
@@ -380,8 +3071,125 @@
       "course": {
         "1": {
           "win": 4478,
-          "win_rate": 0.6223
+          "win_rate": 0.6223,
+          "quinella": 5275,
+          "quinella_rate": 0.7947,
+          "trio": 5780,
+          "trio_rate": 0.8707
+        },
+        "2": {
+          "win": 875,
+          "win_rate": 0.1239,
+          "quinella": 2570,
+          "quinella_rate": 0.3872,
+          "trio": 3842,
+          "trio_rate": 0.5788
+        },
+        "3": {
+          "win": 769,
+          "win_rate": 0.1089,
+          "quinella": 2291,
+          "quinella_rate": 0.3451,
+          "trio": 3650,
+          "trio_rate": 0.5499
+        },
+        "4": {
+          "win": 591,
+          "win_rate": 0.0837,
+          "quinella": 1602,
+          "quinella_rate": 0.2413,
+          "trio": 2965,
+          "trio_rate": 0.4467
+        },
+        "5": {
+          "win": 340,
+          "win_rate": 0.0481,
+          "quinella": 1060,
+          "quinella_rate": 0.1597,
+          "trio": 2274,
+          "trio_rate": 0.3426
+        },
+        "6": {
+          "win": 108,
+          "win_rate": 0.0153,
+          "quinella": 478,
+          "quinella_rate": 0.072,
+          "trio": 1403,
+          "trio_rate": 0.2114
         }
+      },
+      "races_seen": 7064,
+      "races_full_n": 6638,
+      "kimarite_by_course": {
+        "1": {
+          "escape": 4188,
+          "sashi": 2,
+          "makuri": 0,
+          "makurizashi": 1,
+          "nuki": 180,
+          "other": 10
+        },
+        "2": {
+          "escape": 15,
+          "sashi": 583,
+          "makuri": 186,
+          "makurizashi": 4,
+          "nuki": 67,
+          "other": 20
+        },
+        "3": {
+          "escape": 1,
+          "sashi": 101,
+          "makuri": 226,
+          "makurizashi": 358,
+          "nuki": 73,
+          "other": 10
+        },
+        "4": {
+          "escape": 0,
+          "sashi": 99,
+          "makuri": 288,
+          "makurizashi": 149,
+          "nuki": 44,
+          "other": 11
+        },
+        "5": {
+          "escape": 0,
+          "sashi": 14,
+          "makuri": 56,
+          "makurizashi": 219,
+          "nuki": 39,
+          "other": 12
+        },
+        "6": {
+          "escape": 0,
+          "sashi": 8,
+          "makuri": 22,
+          "makurizashi": 61,
+          "nuki": 10,
+          "other": 7
+        }
+      },
+      "trial_base": {
+        "weights": {
+          "1": 0.534,
+          "2": 0.246,
+          "3": 0.22,
+          "4": 0.171,
+          "5": 0.099,
+          "6": 0.032
+        },
+        "not1_n": 2685,
+        "not1_share": {
+          "1": 0.0045,
+          "2": 0.3225,
+          "3": 0.2864,
+          "4": 0.2197,
+          "5": 0.1266,
+          "6": 0.0402
+        },
+        "maezuke_n": 23,
+        "method": "P(win course | winner waku!=1), shrunk toward national with K=500; course 1 from national mae-zuke ratio 2.423 x base[3]; rescaled to sum 1.302. 2y Open API 2024-01-01..2026-12-15."
       }
     }
   ],
@@ -553,7 +3361,8 @@
       "2年分実測（Boatrace Open API 2024-01-01〜2026-12-15、全164,171レース）。条件付き統計レポート ~/workspace/boat-race/conditional-stats.md §5-1。",
       "course は1コースの勝数のみ（2年分集計はコース別勝率を1コースしか持たない）。2〜6コースの値は無い。",
       "暫定値。M3バックフィルの集計が完了すれば、そちらの集計で上書きされる。",
-      "全場 races_n>=100 のため、アプリと recorder は全場この値を使う（0.56フォールバックは使われない）。"
+      "全場 races_n>=100 のため、アプリと recorder は全場この値を使う（0.56フォールバックは使われない）。",
+      "trial_base (2026-12-31): 場別コース別入着率の反映。trial() の逃げ失敗時ベース重みを場別化。条件付けは勝ち艇≠1号艇での勝ちコース分布（逃げ失敗＝1号艇が勝たなかった時。決まり手≠逃げでの条件付けではない：1号艇も差し・まくりで勝ち、2コース艇も逃げで勝つため）。nが小さいセルは全国値に K=500 で寄せ、合計が従来の 1.302 になるよう正規化。1コース重みは前付け（0.71%）が薄いため全国の前付け内比率（1コース勝率46.2% / 3コース勝率19.1% = 2.423）から算出。win は失格艇のあるレースも含む（勝ち艇が特定できる分）。quinella/trio は全艇の着順が揃ったレースのみ。"
     ]
   }
 }
