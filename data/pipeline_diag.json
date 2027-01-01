@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T18:38:53+09:00",
+  "generated_at": "2027-01-01T18:40:03+09:00",
   "date": "2027-01-01",
   "mode": "beforeinfo",
   "venues": {
@@ -168,8 +168,13 @@
           },
           "beforeinfo": {
             "status": "ok",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）・オリ展あり（一周/まわり足/直線）"
+            "http_status": null,
+            "reason": "展示取得済みのためスキップ"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "10": {
@@ -638,16 +643,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "beforeinfo": {
-            "status": "no_exhibition",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）・オリ展なし"
-          },
-          "odds": {
-            "status": "no_odds",
-            "http_status": null,
-            "reason": "オッズ表が無い／パース失敗（前回値を保持）"
           }
         },
         "9": {
@@ -1034,6 +1029,11 @@
             "status": "no_exhibition",
             "http_status": 200,
             "reason": "via boatcast-tsv（展示タイム取得 0/6艇）・オリ展なし"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "10": {
@@ -1128,11 +1128,6 @@
             "status": "ok",
             "http_status": null,
             "reason": "展示取得済みのためスキップ"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
           }
         },
         "9": {
@@ -1140,6 +1135,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "10": {
@@ -1383,6 +1383,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "5": {
@@ -1390,6 +1395,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "6": {
@@ -1446,9 +1456,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2027-01-01T18:38:53+09:00",
-    "last_success_at": "2027-01-01T18:38:53+09:00",
-    "last_exhibition_at": "2027-01-01T18:38:53+09:00",
+    "last_poll_at": "2027-01-01T18:40:03+09:00",
+    "last_success_at": "2027-01-01T18:40:03+09:00",
+    "last_exhibition_at": "2027-01-01T18:40:03+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
@@ -1456,11 +1466,6 @@
         "jcd": "07",
         "rno": 9,
         "deadline": "18:52"
-      },
-      {
-        "jcd": "15",
-        "rno": 8,
-        "deadline": "18:40"
       },
       {
         "jcd": "19",
@@ -1485,7 +1490,7 @@
         "deadline": "18:46"
       }
     ],
-    "next_deadline_at": "2027-01-01T18:40:00+09:00",
+    "next_deadline_at": "2027-01-01T18:46:00+09:00",
     "poll_expected_end_at": "2027-01-01T19:05:00+09:00"
   },
   "updated_races": 180
