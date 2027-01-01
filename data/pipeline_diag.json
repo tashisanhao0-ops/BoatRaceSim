@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T18:46:00+09:00",
+  "generated_at": "2027-01-01T18:47:00+09:00",
   "date": "2027-01-01",
   "mode": "beforeinfo",
   "venues": {
@@ -1376,8 +1376,8 @@
           },
           "beforeinfo": {
             "status": "ok",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）・オリ展あり（一周/まわり足/直線）"
+            "http_status": null,
+            "reason": "展示取得済みのためスキップ"
           }
         },
         "5": {
@@ -1441,9 +1441,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2027-01-01T18:46:00+09:00",
-    "last_success_at": "2027-01-01T18:46:00+09:00",
-    "last_exhibition_at": "2027-01-01T18:46:00+09:00",
+    "last_poll_at": "2027-01-01T18:47:00+09:00",
+    "last_success_at": "2027-01-01T18:47:00+09:00",
+    "last_exhibition_at": "2027-01-01T18:47:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
