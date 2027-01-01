@@ -1,6 +1,6 @@
 {
-  "date": "2027-01-01",
-  "last_updated": "2027-01-01T20:23:19+09:00",
+  "date": "2027-01-02",
+  "last_updated": "2027-01-02T04:29:16+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -10,7 +10,7 @@
   "races": [
     {
       "rno": 1,
-      "deadline": "15:23",
+      "deadline": "15:19",
       "distance": 1800,
       "grade": "予選",
       "fixed_entry": false,
@@ -322,14 +322,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": null,
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -338,7 +331,7 @@
     },
     {
       "rno": 2,
-      "deadline": "15:49",
+      "deadline": "15:48",
       "distance": 1800,
       "grade": "予選",
       "fixed_entry": false,
@@ -615,14 +608,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "晴",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -922,14 +908,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "晴",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -938,7 +917,7 @@
     },
     {
       "rno": 4,
-      "deadline": "16:45",
+      "deadline": "16:42",
       "distance": 1800,
       "grade": "予選",
       "fixed_entry": false,
@@ -1229,14 +1208,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "晴",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -1543,14 +1515,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "晴",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -1843,14 +1808,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "晴",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -2157,14 +2115,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "晴",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -2471,14 +2422,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "晴",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -2792,14 +2736,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "晴",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -3099,14 +3036,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "晴",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -3406,14 +3336,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "晴",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -3720,14 +3643,7 @@
           "tilt": null
         }
       ],
-      "weather": {
-        "temp": null,
-        "condition": "晴",
-        "wind_speed": null,
-        "wind_dir": null,
-        "water_temp": null,
-        "wave": null
-      },
+      "weather": null,
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -3740,9 +3656,9 @@
     "jcd": "15",
     "name": "丸亀",
     "title": "市長杯争奪 BOATRACEまるがめ大賞・3日目",
-    "grade": "一般",
+    "grade": "",
     "day": "3日目",
-    "nighter": "N",
+    "nighter": "",
     "tide_times": null
   }
 }
