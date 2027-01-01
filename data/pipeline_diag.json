@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T22:32:01+09:00",
+  "generated_at": "2027-01-01T22:34:01+09:00",
   "date": "2027-01-01",
   "mode": "beforeinfo",
   "venues": {
@@ -1364,9 +1364,9 @@
             "reason": "既存JSONを土台にした（racelist未取得）"
           },
           "result": {
-            "status": "no_data",
+            "status": "ok",
             "http_status": null,
-            "reason": "未確定（Open API に結果なし）"
+            "reason": "via openapi"
           }
         },
         "12": {
@@ -1391,9 +1391,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2027-01-01T22:32:01+09:00",
-    "last_success_at": "2027-01-01T22:32:01+09:00",
-    "last_exhibition_at": "2027-01-01T22:32:01+09:00",
+    "last_poll_at": "2027-01-01T22:34:01+09:00",
+    "last_success_at": "2027-01-01T22:34:01+09:00",
+    "last_exhibition_at": "2027-01-01T22:34:01+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
