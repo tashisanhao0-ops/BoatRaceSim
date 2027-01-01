@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T21:44:01+09:00",
+  "generated_at": "2027-01-01T21:46:00+09:00",
   "date": "2027-01-01",
   "mode": "beforeinfo",
   "venues": {
@@ -1353,11 +1353,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "10": {
@@ -1367,14 +1362,9 @@
             "reason": "既存JSONを土台にした（racelist未取得）"
           },
           "beforeinfo": {
-            "status": "no_exhibition",
-            "http_status": 200,
-            "reason": "via boatcast-tsv（展示タイム取得 0/6艇）・オリ展なし"
-          },
-          "odds": {
             "status": "ok",
-            "http_status": null,
-            "reason": "120通り"
+            "http_status": 200,
+            "reason": "via boatcast-tsv（展示タイム取得 6/6艇）・オリ展あり（一周/まわり足/直線）"
           }
         },
         "11": {
@@ -1382,6 +1372,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "12": {
@@ -1396,9 +1391,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2027-01-01T21:44:01+09:00",
-    "last_success_at": "2027-01-01T21:44:01+09:00",
-    "last_exhibition_at": "2027-01-01T21:24:00+09:00",
+    "last_poll_at": "2027-01-01T21:46:00+09:00",
+    "last_success_at": "2027-01-01T21:46:00+09:00",
+    "last_exhibition_at": "2027-01-01T21:46:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
@@ -1408,7 +1403,13 @@
         "deadline": "21:51"
       }
     ],
-    "exhibition_fetched": [],
+    "exhibition_fetched": [
+      {
+        "jcd": "24",
+        "rno": 10,
+        "deadline": "21:51"
+      }
+    ],
     "next_deadline_at": "2027-01-01T21:51:00+09:00",
     "poll_expected_end_at": "2027-01-01T23:22:07+09:00"
   },
