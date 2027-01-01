@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T18:40:03+09:00",
+  "generated_at": "2027-01-01T18:40:50+09:00",
   "date": "2027-01-01",
   "mode": "beforeinfo",
   "venues": {
@@ -1128,6 +1128,11 @@
             "status": "ok",
             "http_status": null,
             "reason": "展示取得済みのためスキップ"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "9": {
@@ -1456,9 +1461,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2027-01-01T18:40:03+09:00",
-    "last_success_at": "2027-01-01T18:40:03+09:00",
-    "last_exhibition_at": "2027-01-01T18:40:03+09:00",
+    "last_poll_at": "2027-01-01T18:40:50+09:00",
+    "last_success_at": "2027-01-01T18:40:50+09:00",
+    "last_exhibition_at": "2027-01-01T18:40:50+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
