@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T16:35:20+09:00",
+  "generated_at": "2027-01-01T16:37:22+09:00",
   "date": "2027-01-01",
   "mode": "beforeinfo",
   "venues": {
@@ -144,6 +144,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "7": {
@@ -644,6 +649,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "odds": {
+            "status": "no_odds",
+            "http_status": null,
+            "reason": "オッズ表が無い／パース失敗（前回値を保持）"
           }
         },
         "7": {
@@ -1446,9 +1456,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2027-01-01T16:35:20+09:00",
-    "last_success_at": "2027-01-01T16:35:20+09:00",
-    "last_exhibition_at": "2027-01-01T16:35:20+09:00",
+    "last_poll_at": "2027-01-01T16:37:22+09:00",
+    "last_success_at": "2027-01-01T16:37:22+09:00",
+    "last_exhibition_at": "2027-01-01T16:37:22+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
