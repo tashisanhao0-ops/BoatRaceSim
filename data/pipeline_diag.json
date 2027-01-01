@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T19:58:11+09:00",
+  "generated_at": "2027-01-01T20:00:18+09:00",
   "date": "2027-01-01",
   "mode": "beforeinfo",
   "venues": {
@@ -174,11 +174,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "beforeinfo": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "展示取得済みのためスキップ"
           }
         },
         "12": {
@@ -1055,11 +1050,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "odds": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "60通り"
           }
         }
       }
@@ -1392,9 +1382,21 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "no_data",
+            "http_status": null,
+            "reason": "未確定（Open API に結果なし）"
           }
         },
         "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
           "racelist": {
             "status": "skipped",
             "http_status": null,
@@ -1404,13 +1406,6 @@
             "status": "ok",
             "http_status": null,
             "reason": "120通り"
-          }
-        },
-        "8": {
-          "racelist": {
-            "status": "skipped",
-            "http_status": null,
-            "reason": "既存JSONを土台にした（racelist未取得）"
           }
         },
         "9": {
@@ -1446,17 +1441,12 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2027-01-01T19:58:11+09:00",
-    "last_success_at": "2027-01-01T19:58:11+09:00",
-    "last_exhibition_at": "2027-01-01T19:58:11+09:00",
+    "last_poll_at": "2027-01-01T20:00:18+09:00",
+    "last_success_at": "2027-01-01T20:00:18+09:00",
+    "last_exhibition_at": "2027-01-01T20:00:18+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
-      {
-        "jcd": "07",
-        "rno": 11,
-        "deadline": "20:00"
-      },
       {
         "jcd": "15",
         "rno": 11,
@@ -1475,17 +1465,12 @@
     ],
     "exhibition_fetched": [
       {
-        "jcd": "07",
-        "rno": 11,
-        "deadline": "20:00"
-      },
-      {
         "jcd": "19",
         "rno": 11,
         "deadline": "20:08"
       }
     ],
-    "next_deadline_at": "2027-01-01T20:00:00+09:00",
+    "next_deadline_at": "2027-01-01T20:08:00+09:00",
     "poll_expected_end_at": "2027-01-01T20:05:00+09:00"
   },
   "updated_races": 180
