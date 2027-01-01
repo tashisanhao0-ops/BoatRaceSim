@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T21:32:00+09:00",
+  "generated_at": "2027-01-01T21:34:01+09:00",
   "date": "2027-01-01",
   "mode": "beforeinfo",
   "venues": {
@@ -1375,6 +1375,11 @@
             "status": "no_exhibition",
             "http_status": 200,
             "reason": "via boatcast-tsv（展示タイム取得 0/6艇）・オリ展なし"
+          },
+          "odds": {
+            "status": "ok",
+            "http_status": null,
+            "reason": "120通り"
           }
         },
         "11": {
@@ -1396,8 +1401,8 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2027-01-01T21:32:00+09:00",
-    "last_success_at": "2027-01-01T21:32:00+09:00",
+    "last_poll_at": "2027-01-01T21:34:01+09:00",
+    "last_success_at": "2027-01-01T21:34:01+09:00",
     "last_exhibition_at": "2027-01-01T21:24:00+09:00",
     "consecutive_failures": 0,
     "last_error": null,
