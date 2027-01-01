@@ -1,6 +1,6 @@
 {
   "date": "2027-01-01",
-  "last_updated": "2027-01-01T15:26:00+09:00",
+  "last_updated": "2027-01-01T15:30:31+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -311,10 +311,10 @@
       "entry": [
         1,
         2,
+        6,
         3,
         4,
-        5,
-        6
+        5
       ],
       "boats": [
         {
@@ -336,7 +336,7 @@
           "boat_quinella": 41.56,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.09,
           "exhibition_f": false,
           "tilt": -0.5
         },
@@ -359,8 +359,8 @@
           "boat_quinella": 35.71,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.08,
+          "exhibition_f": true,
           "tilt": -0.5
         },
         {
@@ -382,8 +382,8 @@
           "boat_quinella": 34.83,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.17,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -405,8 +405,8 @@
           "boat_quinella": 29.73,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.1,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -428,8 +428,8 @@
           "boat_quinella": 38.55,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.02,
+          "exhibition_f": true,
           "tilt": -0.5
         },
         {
@@ -451,8 +451,8 @@
           "boat_quinella": 39.56,
           "session_results": [],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.04,
+          "exhibition_f": true,
           "tilt": -0.5
         }
       ],
