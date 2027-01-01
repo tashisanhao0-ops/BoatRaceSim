@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T18:32:28+09:00",
+  "generated_at": "2027-01-01T18:33:20+09:00",
   "date": "2027-01-01",
   "mode": "beforeinfo",
   "venues": {
@@ -1441,9 +1441,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2027-01-01T18:32:28+09:00",
-    "last_success_at": "2027-01-01T18:32:28+09:00",
-    "last_exhibition_at": "2027-01-01T18:32:28+09:00",
+    "last_poll_at": "2027-01-01T18:33:20+09:00",
+    "last_success_at": "2027-01-01T18:33:20+09:00",
+    "last_exhibition_at": "2027-01-01T18:33:20+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
