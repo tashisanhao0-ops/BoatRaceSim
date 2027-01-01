@@ -1,6 +1,6 @@
 {
   "date": "2027-01-01",
-  "last_updated": "2027-01-01T18:21:53+09:00",
+  "last_updated": "2027-01-01T18:27:56+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -4907,7 +4907,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.25,
           "exhibition_f": false,
           "tilt": null
         },
@@ -4994,7 +4994,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.1,
           "exhibition_f": false,
           "tilt": null
         },
@@ -5081,7 +5081,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.08,
           "exhibition_f": false,
           "tilt": null
         },
@@ -5154,7 +5154,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.27,
           "exhibition_f": false,
           "tilt": null
         },
@@ -5227,7 +5227,7 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.17,
           "exhibition_f": false,
           "tilt": null
         },
@@ -5300,12 +5300,20 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_st": 0.21,
           "exhibition_f": false,
           "tilt": null
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 3.0,
+        "condition": "晴",
+        "wind_speed": 5,
+        "wind_dir": "北西",
+        "wind_class": "head",
+        "water_temp": 11.0,
+        "wave": 5
+      },
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
