@@ -1,11 +1,11 @@
 {
-  "generated_at": "2027-01-02T07:19:14+09:00",
+  "generated_at": "2027-01-02T07:24:00+09:00",
   "date": "2027-01-02",
   "mode": "beforeinfo",
   "venues": {
     "01": {
       "name": "桐生",
-      "title": "",
+      "title": "第60回スポーツニッポン杯 第55回群馬ダービー・初日",
       "status": "ok",
       "races": {
         "1": {
@@ -96,7 +96,7 @@
     },
     "03": {
       "name": "江戸川",
-      "title": "",
+      "title": "第45回新春金盃だるま家カップスタ展10時10分！・初日",
       "status": "ok",
       "races": {
         "1": {
@@ -187,7 +187,7 @@
     },
     "06": {
       "name": "浜名湖",
-      "title": "",
+      "title": "静岡新聞社・静岡放送New Year’s Cup・5日目",
       "status": "ok",
       "races": {
         "1": {
@@ -278,7 +278,7 @@
     },
     "07": {
       "name": "蒲郡",
-      "title": "",
+      "title": "中日スポーツ杯争奪 新春特別覇者決定戦・2日目",
       "status": "ok",
       "races": {
         "1": {
@@ -369,8 +369,94 @@
     },
     "08": {
       "name": "常滑",
-      "status": "aborted_403",
-      "races": {}
+      "title": "常滑市長杯争奪2027新春特別競走・3日目",
+      "status": "ok",
+      "races": {
+        "1": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "2": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "3": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "4": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "5": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "6": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "7": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "8": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "9": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "10": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "11": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        },
+        "12": {
+          "racelist": {
+            "status": "skipped",
+            "http_status": null,
+            "reason": "既存JSONを土台にした（racelist未取得）"
+          }
+        }
+      }
     },
     "09": {
       "name": "津",
@@ -435,15 +521,15 @@
   },
   "aborted_403": true,
   "poll_heartbeat": {
-    "last_poll_at": "2027-01-02T07:19:14+09:00",
-    "last_success_at": "2027-01-02T07:19:14+09:00",
+    "last_poll_at": "2027-01-02T07:24:00+09:00",
+    "last_success_at": "2027-01-02T07:24:00+09:00",
     "last_exhibition_at": "2027-01-01T22:40:01+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [],
     "exhibition_fetched": [],
-    "next_deadline_at": "2027-01-02T10:28:00+09:00",
+    "next_deadline_at": "2027-01-02T10:16:00+09:00",
     "poll_expected_end_at": "2027-01-02T08:05:00+09:00"
   },
-  "updated_races": 48
+  "updated_races": 60
 }
