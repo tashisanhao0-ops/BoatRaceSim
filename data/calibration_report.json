@@ -1,6 +1,6 @@
 {
   "generated": "tools/calibrate.py（M4）",
-  "races_n": 3040,
+  "races_n": 3041,
   "by_venue": {
     "15 丸亀": {
       "races": 137,
@@ -107,12 +107,12 @@
       "recovery_rate": 1.0473
     },
     "24 大村": {
-      "races": 152,
-      "hits": 50,
-      "total_cost": 91800,
-      "total_payout": 62350,
-      "hit_rate": 0.3289,
-      "recovery_rate": 0.6792
+      "races": 153,
+      "hits": 51,
+      "total_cost": 92400,
+      "total_payout": 62710,
+      "hit_rate": 0.3333,
+      "recovery_rate": 0.6787
     },
     "07 蒲郡": {
       "races": 155,
@@ -202,9 +202,9 @@
       "hit_rate": 0.1628
     },
     "逃げ": {
-      "races": 1638,
-      "hits": 560,
-      "hit_rate": 0.3419
+      "races": 1639,
+      "hits": 561,
+      "hit_rate": 0.3423
     },
     "差し": {
       "races": 390,
@@ -229,25 +229,25 @@
   },
   "loss_types": {
     "軸は絡んだが勝てず": 443,
-    "的中": 742,
+    "的中": 743,
     "軸が飛んだ": 336,
     "勝ち馬が予想外": 390,
     "軸1着・ヒモ外れ": 1129
   },
   "trifecta": {
-    "hits": 742,
-    "hit_rate": 0.2441
+    "hits": 743,
+    "hit_rate": 0.2443
   },
   "recovery": {
-    "total_cost": 1861800,
-    "total_payout": 1338550,
-    "recovery_rate": 0.719,
+    "total_cost": 1862400,
+    "total_payout": 1338910,
+    "recovery_rate": 0.7189,
     "note": "nが小さい間の回収率は偶然のブレが大きく、期待値ではない。"
   },
   "calibration_curve": [
     {
       "band": "0-10%",
-      "n_boats": 9895,
+      "n_boats": 9898,
       "wins": 469,
       "mean_pred": 0.0485,
       "actual_win_rate": 0.0474,
@@ -255,11 +255,11 @@
     },
     {
       "band": "10-20%",
-      "n_boats": 4724,
+      "n_boats": 4726,
       "wins": 706,
       "mean_pred": 0.1386,
       "actual_win_rate": 0.1494,
-      "gap": 0.0109
+      "gap": 0.0108
     },
     {
       "band": "20-30%",
@@ -287,52 +287,52 @@
     },
     {
       "band": "50%以上",
-      "n_boats": 2101,
-      "wins": 1348,
+      "n_boats": 2102,
+      "wins": 1349,
       "mean_pred": 0.6678,
-      "actual_win_rate": 0.6416,
-      "gap": -0.0262
+      "actual_win_rate": 0.6418,
+      "gap": -0.026
     }
   ],
   "by_waku": [
     {
       "waku": 1,
-      "n_races": 3040,
+      "n_races": 3041,
       "mean_pred_win": 0.5826,
-      "actual_wins": 1696,
-      "actual_win_rate": 0.5579
+      "actual_wins": 1697,
+      "actual_win_rate": 0.558
     },
     {
       "waku": 2,
-      "n_races": 3040,
+      "n_races": 3041,
       "mean_pred_win": 0.1255,
       "actual_wins": 432,
       "actual_win_rate": 0.1421
     },
     {
       "waku": 3,
-      "n_races": 3040,
+      "n_races": 3041,
       "mean_pred_win": 0.1184,
       "actual_wins": 364,
       "actual_win_rate": 0.1197
     },
     {
       "waku": 4,
-      "n_races": 3040,
-      "mean_pred_win": 0.0962,
+      "n_races": 3041,
+      "mean_pred_win": 0.0963,
       "actual_wins": 283,
       "actual_win_rate": 0.0931
     },
     {
       "waku": 5,
-      "n_races": 3040,
+      "n_races": 3041,
       "mean_pred_win": 0.0553,
       "actual_wins": 185,
-      "actual_win_rate": 0.0609
+      "actual_win_rate": 0.0608
     },
     {
       "waku": 6,
-      "n_races": 3040,
+      "n_races": 3041,
       "mean_pred_win": 0.022,
       "actual_wins": 80,
       "actual_win_rate": 0.0263
@@ -349,10 +349,10 @@
       },
       {
         "band": "30〜40%",
-        "n_races": 1399,
+        "n_races": 1400,
         "mean_pred_1win": 0.6009,
-        "actual_1win_rate": 0.5504,
-        "gap": -0.0505
+        "actual_1win_rate": 0.5507,
+        "gap": -0.0502
       },
       {
         "band": "40%以上",
@@ -386,10 +386,10 @@
       },
       {
         "band": "60%以上",
-        "n_races": 1473,
-        "mean_pred_1win": 0.7185,
-        "actual_1win_rate": 0.6911,
-        "gap": -0.0274
+        "n_races": 1474,
+        "mean_pred_1win": 0.7184,
+        "actual_1win_rate": 0.6913,
+        "gap": -0.0271
       }
     ]
   },

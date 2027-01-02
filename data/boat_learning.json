@@ -484176,17 +484176,210 @@
       "cost": 600,
       "payout_received": 480,
       "loss_type": "的中"
+    },
+    {
+      "date": "2027-01-02",
+      "jcd": "24",
+      "venue": "大村",
+      "title": "MNボートレースin大村 11 新春特選レース・3日目",
+      "rno": 10,
+      "grade": "予選",
+      "program": "予選",
+      "deadline": "21:51",
+      "data_source": "auto",
+      "prediction": {
+        "engine": "sim v0（tools/record_learning.js。index.html のエンジンをそのまま使用。逃げ率基準 大村62.2%）",
+        "seed": 2027010210,
+        "trials": 10000,
+        "mode": "prob",
+        "confidence": {
+          "top3sum": 0.6837,
+          "boat1win": 0.6446,
+          "grade": "A"
+        },
+        "pairSum": 0.5562,
+        "wind_class": "cross",
+        "exhibition_st": {
+          "1": 0.04,
+          "2": 0.05,
+          "3": 0.17,
+          "4": 0.19,
+          "5": 0.29,
+          "6": 0.21
+        },
+        "st_diff_12": -0.01,
+        "oriten": {
+          "status": null,
+          "items": null,
+          "boats": {
+            "1": null,
+            "2": null,
+            "3": null,
+            "4": null,
+            "5": null,
+            "6": null
+          }
+        },
+        "formation": {
+          "formation": false
+        },
+        "mochi": {
+          "tier": "skip",
+          "buy": false,
+          "points": 0,
+          "stake": 100,
+          "cost": 0,
+          "bets": [],
+          "skip_reason": "本命信頼度A（上位3つの合計0.684・1号艇1着率64.5%）で、配当がつきにくいため厳選は見送り。",
+          "hit": false,
+          "payout_received": 0
+        },
+        "win_prob": {
+          "1": 0.6446,
+          "2": 0.1118,
+          "3": 0.0674,
+          "4": 0.1227,
+          "5": 0.043,
+          "6": 0.0105
+        },
+        "quinella_prob": {
+          "1": 0.7411,
+          "2": 0.3254,
+          "3": 0.0708,
+          "4": 0.7985,
+          "5": 0.0515,
+          "6": 0.0127
+        },
+        "trio_prob": {
+          "1": 0.9032,
+          "2": 0.8978,
+          "3": 0.084,
+          "4": 0.9883,
+          "5": 0.0955,
+          "6": 0.0312
+        },
+        "escape_rate": 0.6456,
+        "scenario": {
+          "escape": 0.6456,
+          "course2": 0.1217,
+          "course3": 0.1115,
+          "course4": 0.0676,
+          "course5": 0.0431,
+          "course6": 0.0105
+        },
+        "bets": [
+          {
+            "combo": "1-4-2",
+            "prob": 0.4602,
+            "odds": 6.5,
+            "expected": 2.9913,
+            "adjusted": false
+          },
+          {
+            "combo": "1-2-4",
+            "prob": 0.1449,
+            "odds": 6,
+            "expected": 0.8694,
+            "adjusted": false
+          },
+          {
+            "combo": "2-4-1",
+            "prob": 0.0786,
+            "odds": 26.2,
+            "expected": 2.0593,
+            "adjusted": false
+          },
+          {
+            "combo": "4-1-2",
+            "prob": 0.0573,
+            "odds": 14.9,
+            "expected": 0.8538,
+            "adjusted": false
+          },
+          {
+            "combo": "4-2-1",
+            "prob": 0.0406,
+            "odds": 22.3,
+            "expected": 0.9054,
+            "adjusted": false
+          },
+          {
+            "combo": "3-4-2",
+            "prob": 0.0269,
+            "odds": 170.6,
+            "expected": 4.5891,
+            "adjusted": false
+          }
+        ],
+        "odds_divergence": {
+          "bets_with_odds": 6,
+          "odds_updated_at": "2027-01-02T21:50:01+09:00",
+          "mean_ev": 2.0447,
+          "max_ev": 4.5891,
+          "mean_log_div": 0.4907
+        },
+        "total": 600,
+        "weather_input": {
+          "condition": "雨",
+          "temp": 7,
+          "water_temp": 11,
+          "wave": 8,
+          "wind_dir": "南",
+          "wind_speed": 9,
+          "wind_class": "cross"
+        },
+        "boat1": {
+          "motor_quinella": 33.83,
+          "win_rate": 5.46,
+          "score": 86.84
+        }
+      },
+      "result": {
+        "finish": [
+          1,
+          4,
+          2,
+          3,
+          5,
+          6
+        ],
+        "trifecta": "1-4-2",
+        "payout": 360,
+        "kimarite": "逃げ",
+        "start_times": [
+          0.02,
+          0.06,
+          0.13,
+          0.04,
+          -0.07,
+          -0.14
+        ],
+        "weather": {
+          "condition": "雨",
+          "temp": 7,
+          "water_temp": 11,
+          "wave": 8,
+          "wind_dir": "南",
+          "wind_speed": 9,
+          "wind_class": "cross"
+        },
+        "source": "boatrace.jp 公式結果ページ"
+      },
+      "hit": true,
+      "cost": 600,
+      "payout_received": 360,
+      "loss_type": "的中"
     }
   ],
   "summary": {
-    "races": 3040,
-    "hits": 742,
-    "hit_rate": 0.2441,
-    "total_cost": 1861800,
-    "total_payout": 1338550,
-    "recovery_rate": 0.719,
-    "course1_win_actual": 1696,
-    "course1_win_rate_actual": 0.5579,
+    "races": 3041,
+    "hits": 743,
+    "hit_rate": 0.2443,
+    "total_cost": 1862400,
+    "total_payout": 1338910,
+    "recovery_rate": 0.7189,
+    "course1_win_actual": 1697,
+    "course1_win_rate_actual": 0.558,
     "course1_win_prob_pred_mean": 0.5826,
     "by_venue": {
       "10": {
@@ -484415,19 +484608,19 @@
       },
       "24": {
         "venue": "大村",
-        "races": 152,
-        "hits": 50,
-        "total_cost": 91800,
-        "total_payout": 62350,
+        "races": 153,
+        "hits": 51,
+        "total_cost": 92400,
+        "total_payout": 62710,
         "loss_types": {
           "軸1着・ヒモ外れ": 65,
-          "的中": 50,
+          "的中": 51,
           "軸は絡んだが勝てず": 15,
           "軸が飛んだ": 10,
           "勝ち馬が予想外": 12
         },
-        "hit_rate": 0.3289,
-        "recovery_rate": 0.6792
+        "hit_rate": 0.3333,
+        "recovery_rate": 0.6787
       },
       "03": {
         "venue": "江戸川",
@@ -484581,9 +484774,9 @@
         "hit_rate": 0.1628
       },
       "逃げ": {
-        "races": 1638,
-        "hits": 560,
-        "hit_rate": 0.3419
+        "races": 1639,
+        "hits": 561,
+        "hit_rate": 0.3423
       },
       "差し": {
         "races": 390,
@@ -484608,14 +484801,14 @@
     },
     "by_program": {
       "予選": {
-        "races": 1443,
-        "hits": 356,
-        "total_cost": 879400,
-        "total_payout": 650570,
-        "course1_win": 737,
-        "hit_rate": 0.2467,
-        "recovery_rate": 0.7398,
-        "course1_win_rate": 0.5107,
+        "races": 1444,
+        "hits": 357,
+        "total_cost": 880000,
+        "total_payout": 650930,
+        "course1_win": 738,
+        "hit_rate": 0.2472,
+        "recovery_rate": 0.7397,
+        "course1_win_rate": 0.5111,
         "mochi": {
           "bought": 91,
           "hits": 25,
@@ -484700,13 +484893,13 @@
     },
     "loss_types": {
       "軸は絡んだが勝てず": 443,
-      "的中": 742,
+      "的中": 743,
       "軸が飛んだ": 336,
       "勝ち馬が予想外": 390,
       "軸1着・ヒモ外れ": 1129
     },
     "mochi": {
-      "records": 1624,
+      "records": 1625,
       "bought": 190,
       "hits": 49,
       "hit_rate": 0.2579,
@@ -484714,6 +484907,6 @@
       "total_payout": 109010,
       "recovery_rate": 0.8597
     },
-    "note": "n=3040。較正レビューの対象（丸亀300レース・全場1,000レースのどちらか早い方に到達）。"
+    "note": "n=3041。較正レビューの対象（丸亀300レース・全場1,000レースのどちらか早い方に到達）。"
   }
 }
