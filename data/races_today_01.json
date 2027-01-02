@@ -1,6 +1,6 @@
 {
   "date": "2027-01-02",
-  "last_updated": "2027-01-02T18:28:23+09:00",
+  "last_updated": "2027-01-02T18:30:06+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -2525,14 +2525,14 @@
           "boat_no": 68,
           "boat_quinella": 37.5,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.86,
           "exhibition_st": 0.17,
           "exhibition_f": false,
           "tilt": null,
           "oriten": {
             "半周ラップ": 18.62,
-            "まわり足": null,
-            "直線": null
+            "まわり足": 4.5,
+            "直線": 7.74
           }
         },
         {
@@ -2553,14 +2553,14 @@
           "boat_no": 16,
           "boat_quinella": 69.23,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.98,
           "exhibition_st": 0.07,
           "exhibition_f": false,
           "tilt": null,
           "oriten": {
             "半周ラップ": 19.29,
-            "まわり足": null,
-            "直線": null
+            "まわり足": 4.81,
+            "直線": 7.86
           }
         },
         {
@@ -2581,14 +2581,14 @@
           "boat_no": 26,
           "boat_quinella": 18.18,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.86,
           "exhibition_st": 0.19,
           "exhibition_f": false,
           "tilt": 0.5,
           "oriten": {
             "半周ラップ": 19.08,
-            "まわり足": null,
-            "直線": null
+            "まわり足": 5.03,
+            "直線": 7.76
           }
         },
         {
@@ -2609,14 +2609,14 @@
           "boat_no": 18,
           "boat_quinella": 16.67,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.83,
           "exhibition_st": 0.38,
           "exhibition_f": false,
           "tilt": null,
           "oriten": {
             "半周ラップ": 18.74,
-            "まわり足": null,
-            "直線": null
+            "まわり足": 4.74,
+            "直線": 7.72
           }
         },
         {
@@ -2637,14 +2637,14 @@
           "boat_no": 47,
           "boat_quinella": 50.0,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.97,
           "exhibition_st": 0.18,
           "exhibition_f": false,
           "tilt": null,
           "oriten": {
             "半周ラップ": 18.44,
-            "まわり足": null,
-            "直線": null
+            "まわり足": 4.63,
+            "直線": 7.68
           }
         },
         {
@@ -2665,14 +2665,14 @@
           "boat_no": 39,
           "boat_quinella": 7.14,
           "session_results": [],
-          "exhibition_time": null,
+          "exhibition_time": 6.97,
           "exhibition_st": 0.31,
           "exhibition_f": false,
           "tilt": null,
           "oriten": {
             "半周ラップ": 19.06,
-            "まわり足": null,
-            "直線": null
+            "まわり足": 4.82,
+            "直線": 7.73
           }
         }
       ],
