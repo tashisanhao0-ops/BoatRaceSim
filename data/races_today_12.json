@@ -1,6 +1,6 @@
 {
   "date": "2027-01-02",
-  "last_updated": "2027-01-02T16:21:33+09:00",
+  "last_updated": "2027-01-02T16:27:24+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -3878,10 +3878,14 @@
           "boat_no": 86,
           "boat_quinella": 32.9,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
+          "exhibition_time": 6.83,
+          "exhibition_st": 0.16,
+          "exhibition_f": true,
+          "tilt": -0.5,
+          "oriten": {
+            "一周": 36.95,
+            "まわり足": 11.36
+          }
         },
         {
           "waku": 2,
@@ -3901,10 +3905,14 @@
           "boat_no": 28,
           "boat_quinella": 40.31,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
+          "exhibition_time": 6.76,
+          "exhibition_st": 0.04,
+          "exhibition_f": true,
+          "tilt": -0.5,
+          "oriten": {
+            "一周": 36.28,
+            "まわり足": 11.21
+          }
         },
         {
           "waku": 3,
@@ -3924,10 +3932,14 @@
           "boat_no": 90,
           "boat_quinella": 32.73,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
+          "exhibition_time": 6.89,
+          "exhibition_st": 0.16,
+          "exhibition_f": true,
+          "tilt": -0.5,
+          "oriten": {
+            "一周": 37.13,
+            "まわり足": 11.47
+          }
         },
         {
           "waku": 4,
@@ -3947,10 +3959,14 @@
           "boat_no": 36,
           "boat_quinella": 32.62,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
+          "exhibition_time": 6.88,
+          "exhibition_st": 0.07,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": -0.5,
+          "oriten": {
+            "一周": 37.05,
+            "まわり足": 11.42
+          }
         },
         {
           "waku": 5,
@@ -3970,10 +3986,14 @@
           "boat_no": 66,
           "boat_quinella": 36.2,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
+          "exhibition_time": 6.79,
+          "exhibition_st": 0.12,
+          "exhibition_f": true,
+          "tilt": -0.5,
+          "oriten": {
+            "一周": 36.79,
+            "まわり足": 11.39
+          }
         },
         {
           "waku": 6,
@@ -3993,13 +4013,25 @@
           "boat_no": 11,
           "boat_quinella": 36.11,
           "session_results": [],
-          "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
+          "exhibition_time": 6.77,
+          "exhibition_st": 0.1,
+          "exhibition_f": true,
+          "tilt": -0.5,
+          "oriten": {
+            "一周": 37.07,
+            "まわり足": 11.29
+          }
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 5.0,
+        "condition": null,
+        "wind_speed": 1,
+        "wind_dir": "北",
+        "wind_class": "tail",
+        "water_temp": 7.0,
+        "wave": 1
+      },
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
@@ -4129,7 +4161,12 @@
           "6-5-4": 1598.0
         },
         "updated_at": "2027-01-02T16:20:00+09:00"
-      }
+      },
+      "oriten_status": "1",
+      "oriten_items": [
+        "一周",
+        "まわり足"
+      ]
     }
   ],
   "source": "boatrace.jp 公式出走表・直前情報・結果（直前情報は race.boatcast.jp のTSVを主経路とし、取れない場合は公式HTMLにフォールバック）。カード類のデータは使っていない。",
