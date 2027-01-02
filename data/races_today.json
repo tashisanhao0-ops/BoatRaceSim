@@ -1,6 +1,6 @@
 {
   "date": "2027-01-02",
-  "last_updated": "2027-01-02T16:47:02+09:00",
+  "last_updated": "2027-01-02T16:53:08+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -2034,9 +2034,9 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
+          "exhibition_st": 0.05,
+          "exhibition_f": true,
+          "tilt": 0.5
         },
         {
           "waku": 2,
@@ -2079,8 +2079,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.01,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -2131,9 +2131,9 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
+          "exhibition_st": 0.05,
+          "exhibition_f": true,
+          "tilt": -0.5
         },
         {
           "waku": 4,
@@ -2176,8 +2176,8 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.05,
+          "exhibition_f": true,
           "tilt": null
         },
         {
@@ -2228,9 +2228,9 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
-          "tilt": null
+          "exhibition_st": 0.09,
+          "exhibition_f": true,
+          "tilt": 1.0
         },
         {
           "waku": 6,
@@ -2273,12 +2273,20 @@
             }
           ],
           "exhibition_time": null,
-          "exhibition_st": null,
-          "exhibition_f": false,
+          "exhibition_st": 0.16,
+          "exhibition_f": true,
           "tilt": null
         }
       ],
-      "weather": null,
+      "weather": {
+        "temp": 5.0,
+        "condition": "晴",
+        "wind_speed": 7,
+        "wind_dir": "西",
+        "wind_class": "head",
+        "water_temp": 13.0,
+        "wave": 7
+      },
       "result": null,
       "prev_inside_win": false,
       "prev_big_payout": false,
