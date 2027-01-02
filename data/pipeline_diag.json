@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T17:43:25+09:00",
+  "generated_at": "2027-01-02T17:44:53+09:00",
   "date": "2027-01-02",
   "mode": "beforeinfo",
   "venues": {
@@ -34,11 +34,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "5": {
@@ -339,11 +334,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "6": {
@@ -782,11 +772,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         }
       }
@@ -913,11 +898,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "5": {
@@ -1307,11 +1287,6 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
-          },
-          "result": {
-            "status": "ok",
-            "http_status": null,
-            "reason": "via openapi"
           }
         },
         "5": {
@@ -1589,6 +1564,11 @@
             "status": "skipped",
             "http_status": null,
             "reason": "既存JSONを土台にした（racelist未取得）"
+          },
+          "result": {
+            "status": "no_data",
+            "http_status": null,
+            "reason": "未確定（Open API に結果なし）"
           }
         },
         "2": {
@@ -1683,9 +1663,9 @@
   },
   "aborted_403": false,
   "poll_heartbeat": {
-    "last_poll_at": "2027-01-02T17:43:25+09:00",
-    "last_success_at": "2027-01-02T17:43:25+09:00",
-    "last_exhibition_at": "2027-01-02T17:43:25+09:00",
+    "last_poll_at": "2027-01-02T17:44:53+09:00",
+    "last_success_at": "2027-01-02T17:44:53+09:00",
+    "last_exhibition_at": "2027-01-02T17:44:53+09:00",
     "consecutive_failures": 0,
     "last_error": null,
     "fetched": [
