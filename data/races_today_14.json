@@ -1,6 +1,6 @@
 {
   "date": "2027-01-02",
-  "last_updated": "2027-01-02T12:12:20+09:00",
+  "last_updated": "2027-01-02T12:17:03+09:00",
   "notes": [
     "boatrace.jp 公式出走表・直前情報・結果から取得。カード類のデータは使っていない。",
     "潮位は boatcast の水面気象TSV の満潮・干潮時刻から判定（取れない場合は null）。",
@@ -5153,10 +5153,15 @@
               "finish": 1
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.96,
           "exhibition_st": 0.09,
           "exhibition_f": true,
-          "tilt": null
+          "tilt": null,
+          "oriten": {
+            "一周": null,
+            "まわり足": 6.27,
+            "直線": 7.2
+          }
         },
         {
           "waku": 2,
@@ -5233,10 +5238,15 @@
               "finish": 4
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.96,
           "exhibition_st": 0.06,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": null,
+          "oriten": {
+            "一周": null,
+            "まわり足": 6.1,
+            "直線": 7.34
+          }
         },
         {
           "waku": 3,
@@ -5306,10 +5316,15 @@
               "finish": 6
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.96,
           "exhibition_st": 0.12,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": null,
+          "oriten": {
+            "一周": null,
+            "まわり足": 6.23,
+            "直線": 7.44
+          }
         },
         {
           "waku": 4,
@@ -5386,10 +5401,15 @@
               "finish": 5
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 7.03,
           "exhibition_st": 0.08,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": null,
+          "oriten": {
+            "一周": null,
+            "まわり足": 6.37,
+            "直線": 7.43
+          }
         },
         {
           "waku": 5,
@@ -5466,10 +5486,15 @@
               "finish": 2
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 6.94,
           "exhibition_st": 0.04,
           "exhibition_f": false,
-          "tilt": null
+          "tilt": null,
+          "oriten": {
+            "一周": null,
+            "まわり足": 6.2,
+            "直線": 7.27
+          }
         },
         {
           "waku": 6,
@@ -5539,10 +5564,15 @@
               "finish": 6
             }
           ],
-          "exhibition_time": null,
+          "exhibition_time": 7.04,
           "exhibition_st": 0.11,
           "exhibition_f": false,
-          "tilt": -0.5
+          "tilt": -0.5,
+          "oriten": {
+            "一周": null,
+            "まわり足": 6.57,
+            "直線": 7.03
+          }
         }
       ],
       "weather": {
@@ -5683,7 +5713,13 @@
           "6-5-4": 370.2
         },
         "updated_at": "2027-01-02T12:09:44+09:00"
-      }
+      },
+      "oriten_status": "1",
+      "oriten_items": [
+        "一周",
+        "まわり足",
+        "直線"
+      ]
     },
     {
       "rno": 10,
